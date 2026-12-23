@@ -1,0 +1,37 @@
+#!/bin/sh
+# Enforce Conventional Commits on the commit subject line.
+# Share via tracked `.githooks/` and activate with:
+#   git config core.hooksPath .githooks
+#
+# SECURITY NOTE: Local Git hooks can always be bypassed with `git commit --no-verify`.
+# Always enforce the same check server-side in CI/CD (e.g., GitHub Actions + branch protection).
+
+commit_msg_file="$1"
+
+if [ -z "$commit_msg_file" ] || [ ! -f "$commit_msg_file" ]; then
+  echo "ERROR: commit-msg hook expected path to commit message file." >&2
+  exit 1
+fi
+
+# Read the first non-comment, non-blank line as the commit subject.
+subject=$(grep -v '^#' "$commit_msg_file" | sed '/^[[:space:]]*$/d' | head -n 1)
+
+# Allow standard Git-generated merge and revert commit messages.
+case "$subject" in
+  Merge\ *|Revert\ \"*\")
+    exit 0
+    ;;
+esac
+
+pattern='^(feat|fix|chore|docs|refactor|test|ci|build|perf|style|revert)(\([a-z0-9._/-]+\))?(!)?: .{5,}$'
+
+if ! printf '%s\n' "$subject" | grep -Eq "$pattern"; then
+  echo "ERROR: Commit message rejected by .githooks/commit-msg." >&2
+  echo "  Got:      \"$subject\"" >&2
+  echo "  Expected: <type>(optional-scope): <summary of at least 5 chars>" >&2
+  echo "  Types:    feat, fix, chore, docs, refactor, test, ci, build, perf, style, revert" >&2
+  echo "  Example:  feat(auth): enforce short-lived OIDC tokens" >&2
+  echo "" >&2
+  echo "NOTE: Skipping local hooks with --no-verify does NOT bypass server-side CI checks." >&2
+  exit 1
+fi

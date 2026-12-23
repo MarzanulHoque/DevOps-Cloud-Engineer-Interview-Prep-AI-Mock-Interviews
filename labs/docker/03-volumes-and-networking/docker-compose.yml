@@ -1,0 +1,59 @@
+# Lab 03 — Docker Volumes, Custom Bridge Networking & Compose v2
+# Matches lectures s04-l02..s04-l18 (Volumes & Networking) and s05-l13..s05-l18 (Docker Compose).
+# Note: Modern Compose Specification omits the deprecated top-level `version:` key.
+
+services:
+  web:
+    image: nginx:1.27-alpine
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      # Read-only bind mount: edits on host appear immediately; container cannot mutate host files.
+      - ./html:/usr/share/nginx/html:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - app_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-appdb}
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-devpass}
+    volumes:
+      # Named volume: managed by Docker, survives `docker compose down`, wiped only with `down -v`.
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - app_net
+      # Multi-tier isolation example: attach `db` ONLY to `backend_net` (with `internal: true`),
+      # and attach an API service to both `app_net` and `backend_net` so `web` cannot reach `db`.
+      # - backend_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-appdb}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+
+networks:
+  app_net:
+    driver: bridge
+  # Internal network example (equivalent to `docker network create --internal backend_net`):
+  # Containers on `backend_net` can talk to each other by DNS name (`db`),
+  # but have zero outbound internet route and cannot be reached directly from external networks.
+  # backend_net:
+  #   driver: bridge
+  #   internal: true

@@ -1,0 +1,11 @@
+{
+  "name": "docker-lab-multi-stage-nonroot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-dependency Node.js HTTP service demonstrating multi-stage builds, non-root runtime, healthchecks, and capability dropping",
+  "main": "app.js",
+  "scripts": {
+    "build": "node -e \"const fs=require('fs'); fs.mkdirSync('build',{recursive:true}); fs.writeFileSync('build/manifest.json', JSON.stringify({service:'docker-lab-multi-stage-nonroot',builtAt:new Date().toISOString(),node:process.version},null,2)+'\\n');\"",
+    "start": "node app.js"
+  }
+}

@@ -1,0 +1,7 @@
+# Exclude local dependencies, VCS metadata, secrets, and logs from the Docker build context.
+node_modules
+.git
+.env
+.env.*
+*.log
+build

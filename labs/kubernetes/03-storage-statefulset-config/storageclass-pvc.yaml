@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo-data
+  labels:
+    app.kubernetes.io/part-of: k8s-lab-03
+---
+# Cluster-scoped StorageClass for dynamic CSI provisioning.
+# Note: StorageClasses do NOT have a metadata.namespace field.
+#
+# Swap `provisioner` & `parameters` to match your environment:
+#   - AWS EKS:  provisioner: ebs.csi.aws.com (parameters: type: gp3, encrypted: "true")
+#   - GCP GKE:  provisioner: pd.csi.storage.gke.io (parameters: type: pd-ssd)
+#   - Azure AKS: provisioner: disk.csi.azure.com (parameters: skuName: Premium_LRS)
+#   - Local kind/k3s: provisioner: rancher.io/local-path
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: fast-gp3-wffc
+provisioner: ebs.csi.aws.com
+# WaitForFirstConsumer delays disk creation until a Pod using the PVC is scheduled,
+# guaranteeing the zonal block disk is created in the SAME Availability Zone as the Pod.
+volumeBindingMode: WaitForFirstConsumer
+# Retain keeps the underlying cloud disk after PVC deletion so prod data isn't wiped accidentally.
+reclaimPolicy: Retain
+allowVolumeExpansion: true
+parameters:
+  type: gp3
+  encrypted: "true"
+---
+# Namespaced PersistentVolumeClaim requesting 10Gi of ReadWriteOnce (single-node) storage.
+# Because fast-gp3-wffc uses WaitForFirstConsumer, this standalone PVC remains `Pending`
+# by design until a Pod mounts it and gets scheduled onto a node.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: standalone-app-data
+  namespace: demo-data
+  labels:
+    app.kubernetes.io/part-of: k8s-lab-03
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: fast-gp3-wffc
+  resources:
+    requests:
+      storage: 10Gi

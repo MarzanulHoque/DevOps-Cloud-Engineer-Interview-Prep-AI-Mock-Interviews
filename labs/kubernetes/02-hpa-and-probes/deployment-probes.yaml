@@ -1,0 +1,75 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo-web
+  labels:
+    app.kubernetes.io/part-of: k8s-lab-02
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-api
+  namespace: demo-web
+  labels:
+    app: orders-api
+    tier: backend
+spec:
+  # Initial replica count matches PDB minAvailable: 2.
+  # Tip: In GitOps (Argo CD / Flux) with HPA enabled, omit spec.replicas
+  # or configure ignoreDifferences so Git syncs do not overwrite HPA scaling.
+  replicas: 2
+  selector:
+    matchLabels:
+      app: orders-api
+  template:
+    metadata:
+      labels:
+        app: orders-api
+        tier: backend
+    spec:
+      containers:
+        - name: orders-api
+          image: nginx:1.27-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
+          # REQUIRED for HPA Utilization targets:
+          # HPA calculates averageUtilization = currentUsage / resources.requests.
+          # Without cpu/memory requests, HPA reports <unknown> and refuses to scale!
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          # 1. startupProbe: holds off readiness & liveness until slow boot finishes
+          # (up to 30 * 5s = 150s max startup window without false liveness restarts).
+          startupProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 5
+            failureThreshold: 30
+            timeoutSeconds: 2
+          # 2. readinessProbe: gates Service EndpointSlice membership.
+          # Failing readiness removes the Pod from traffic WITHOUT restarting it.
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          # 3. livenessProbe: restarts the container if the process deadlocks.
+          # WARNING: Never check external dependencies (DB, Redis, downstream APIs)
+          # in a livenessProbe—a brief DB blip triggers a cascading restart storm!
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 2
+            failureThreshold: 3

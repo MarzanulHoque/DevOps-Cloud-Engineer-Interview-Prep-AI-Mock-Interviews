@@ -1,0 +1,36 @@
+# Ingress routes external L7 HTTP/HTTPS traffic to internal ClusterIP Services.
+# NOTE: An Ingress resource is passive YAML in etcd—it does nothing unless an
+# Ingress Controller is running in the cluster and matches `ingressClassName`.
+#
+# Important ecosystem status (2026):
+# - Community `kubernetes/ingress-nginx` was archived in March 2026; do NOT
+#   adopt it for greenfield clusters.
+# - For NGINX Ingress workloads today, use the actively maintained F5
+#   `nginxinc/kubernetes-ingress` controller (which also uses `ingressClassName: nginx`
+#   when configured as the cluster class), or migrate to Gateway API
+#   (e.g., F5 NGINX Gateway Fabric or Envoy Gateway—see gateway-httproute.yaml).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web-api-ingress
+  namespace: demo-web
+  labels:
+    app: web-api
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: web-api.example.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web-api
+                port:
+                  number: 80
+  # Uncomment after creating a TLS Secret (e.g., via cert-manager):
+  # tls:
+  #   - hosts:
+  #       - web-api.example.local
+  #     secretName: web-api-tls

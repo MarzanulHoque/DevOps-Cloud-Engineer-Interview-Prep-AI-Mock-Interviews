@@ -1,0 +1,71 @@
+# ClusterIP Service (default): internal-only Virtual IP + CoreDNS record.
+#
+# Full Kubernetes FQDN pattern:
+#   <service-name>.<namespace>.svc.cluster.local
+#
+# For this Service:
+#   web-api.demo-web.svc.cluster.local
+#
+# Inside the demo-web namespace, Pods can resolve the short name "web-api".
+# Pods in other namespaces MUST use "web-api.demo-web" or the full FQDN
+# "web-api.demo-web.svc.cluster.local".
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-api
+  namespace: demo-web
+  labels:
+    app: web-api
+spec:
+  type: ClusterIP
+  selector:
+    app: web-api
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: http
+---
+# NodePort Service: opens static port 30080 on every worker node's IP.
+# Useful for local clusters (kind/minikube/Docker Desktop) or behind an on-prem LB.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-api-nodeport
+  namespace: demo-web
+  labels:
+    app: web-api
+spec:
+  type: NodePort
+  selector:
+    app: web-api
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: http
+      nodePort: 30080
+# ---
+# LoadBalancer Service (commented example for EKS / AKS / GKE):
+# Provisions a dedicated cloud L4 load balancer (e.g., AWS NLB, Azure LB, GCP LB).
+# Avoid creating one LoadBalancer Service per HTTP microservice—cost grows fast!
+# Instead, front HTTP/S Services with one shared Ingress or Gateway API Gateway.
+#
+# apiVersion: v1
+# kind: Service
+# metadata:
+#   name: web-api-lb
+#   namespace: demo-web
+#   annotations:
+#     # Example AWS NLB internal/IP-target annotations:
+#     # service.beta.kubernetes.io/aws-load-balancer-type: "external"
+#     # service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: "ip"
+# spec:
+#   type: LoadBalancer
+#   selector:
+#     app: web-api
+#   ports:
+#     - name: http
+#       protocol: TCP
+#       port: 80
+#       targetPort: http

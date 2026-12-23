@@ -1,0 +1,53 @@
+# Gateway API (gateway.networking.k8s.io/v1) replaces annotation-heavy Ingress
+# with role-oriented resources:
+#   1. GatewayClass -> Infrastructure provider (controller implementation)
+#   2. Gateway      -> Platform/ops team (listeners, ports, TLS certificates)
+#   3. HTTPRoute    -> Application team (routes, headers, native 90/10 canary splits)
+#
+# Prerequisite: Install Gateway API CRDs and a Gateway controller (e.g.,
+# F5 NGINX Gateway Fabric, Envoy Gateway, Cilium, or cloud Gateway controller).
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: web-gateway
+  namespace: demo-web
+  labels:
+    app.kubernetes.io/part-of: k8s-lab-01
+spec:
+  # Matches the GatewayClass installed by your controller (e.g. nginx, envoy)
+  gatewayClassName: nginx
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: web-api-canary-route
+  namespace: demo-web
+  labels:
+    app: web-api
+spec:
+  parentRefs:
+    - name: web-gateway
+      namespace: demo-web
+  hostnames:
+    - web-api.example.local
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      # Native weighted canary split without vendor-specific annotations:
+      # 90% to stable `web-api`, 10% to `web-api-canary` (deploy canary Service when testing).
+      backendRefs:
+        - name: web-api
+          port: 80
+          weight: 90
+        - name: web-api-canary
+          port: 80
+          weight: 10

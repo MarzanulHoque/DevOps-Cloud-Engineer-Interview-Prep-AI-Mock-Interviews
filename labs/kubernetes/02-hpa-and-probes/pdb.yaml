@@ -1,0 +1,20 @@
+# PodDisruptionBudget protects minimum healthy replicas during VOLUNTARY
+# disruptions such as `kubectl drain`, managed node group upgrades, or
+# Cluster Autoscaler / Karpenter consolidation.
+#
+# Note: A PDB cannot stop INVOLUNTARY failures (node crash, hardware failure, OOMKill).
+# Specify either `minAvailable` OR `maxUnavailable`—never both.
+# Avoid setting `minAvailable: 100%` or `minAvailable` >= single-replica count,
+# otherwise `kubectl drain` will block indefinitely during cluster upgrades!
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: orders-api-pdb
+  namespace: demo-web
+  labels:
+    app: orders-api
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: orders-api

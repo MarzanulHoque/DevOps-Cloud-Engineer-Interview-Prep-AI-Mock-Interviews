@@ -1,0 +1,84 @@
+# NetworkPolicies act as L3/L4 pod-level firewalls.
+# PREREQUISITE: Enforced only by NetworkPolicy-aware CNIs (Calico, Cilium,
+# AWS VPC CNI Network Policy, Azure NPM). Basic Flannel ignores them silently!
+#
+# 1. Default-deny BOTH Ingress and Egress for ALL Pods in namespace `demo-sec`.
+#    Once selected, only traffic explicitly matched by allow policies is permitted.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: demo-sec
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+# 2. CRITICAL DNS GOTCHA: Because `default-deny-all` blocks Egress, CoreDNS lookups
+#    will time out unless UDP & TCP port 53 to `kube-dns` in `kube-system` are allowed.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns-egress
+  namespace: demo-sec
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+# 3. Allow `app: frontend` Pods in `demo-sec` to call `app: api` Pods on TCP 8080 (Ingress).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-frontend-to-api
+  namespace: demo-sec
+spec:
+  podSelector:
+    matchLabels:
+      app: api
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: frontend
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+# 4. Pair with explicit Egress on `app: frontend` so `default-deny-all` Egress
+#    does not drop outbound frontend -> api:8080 connections.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-frontend-egress-to-api
+  namespace: demo-sec
+spec:
+  podSelector:
+    matchLabels:
+      app: frontend
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: api
+      ports:
+        - protocol: TCP
+          port: 8080
