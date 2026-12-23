@@ -1,0 +1,2737 @@
+{
+  "courseTitle": "DevOps & Cloud Engineer Interview Prep (AI Mock Interviews)",
+  "totalSections": 19,
+  "totalItems": 371,
+  "sections": [
+    {
+      "sectionNumber": 1,
+      "header": "Introduction - DevOps & Cloud Interview Guide 1 lecture • 4min",
+      "itemCount": 1,
+      "items": [
+        {
+          "title": "Introduction - Cloud and DevOps Interview Guide",
+          "duration": "4:22",
+          "isPreview": true,
+          "isRolePlay": false,
+          "description": "Master cloud and DevOps interviews by revising fundamentals across AWS, Azure, and Google Cloud, covering continuous integration, infrastructure as code, containers, and observability."
+        }
+      ]
+    },
+    {
+      "sectionNumber": 2,
+      "header": "DevOps Fundamentals - CI/CD, IaC & Observability 9 lectures • 52min",
+      "itemCount": 9,
+      "items": [
+        {
+          "title": "Ready to Learn DevOps Fundamentals? [RESOURCES LINKED INSIDE]",
+          "duration": "0:18",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": ""
+        },
+        {
+          "title": "01 DevOps Fundamentals",
+          "duration": "1:29",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Discover DevOps fundamentals, including culture and practices, the evolution from waterfall and agile to DevOps, and practices like continuous integration, deployment, delivery, infrastructure as code, standardization, Docker, Kubernetes, and observability."
+        },
+        {
+          "title": "01 01 What is DevOps?",
+          "duration": "13:38",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "DevOps unites development and operations teams to deliver software faster and safer through collaboration, quick feedback, automation, and practices like version control, continuous integration, continuous delivery, infrastructure as code, observability."
+        },
+        {
+          "title": "01 02 How Did We Evolve to DevOps?",
+          "duration": "5:22",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore the evolution from waterfall to agile to DevOps, and how automation, CI/CD, testing, and infrastructure provisioning enable collaboration, shared responsibility, and continuous delivery for faster, reliable software."
+        },
+        {
+          "title": "01 03 What is Continuous Integration (CI) and Continuous Deployment (CD)?",
+          "duration": "6:26",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore continuous integration, delivery, and deployment (CI/CD): automated builds, tests, and deployments via pipelines; compare continuous delivery with continuous deployment and the role of automation and gates."
+        },
+        {
+          "title": "01 04 What is Infrastructure as Code?",
+          "duration": "7:16",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Define and manage cloud infrastructure with code, automating provisioning and configuration to create repeatable, scalable environments across dev, qa, staging, and production using Terraform, Pulumi, Ansible, Chef, Puppet."
+        },
+        {
+          "title": "01 05 What is Standardization? How do Containers & Container Orchestration Help?",
+          "duration": "8:31",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how standardization enables uniform deployment across languages and environments by using docker container images and Kubernetes for deployment, scaling, and healing with a single run command."
+        },
+        {
+          "title": "01 06 What is Observability?",
+          "duration": "7:32",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore observability by combining logs, metrics, and traces to diagnose issues across microservices. Learn how OpenTelemetry standardizes telemetry and integrates with tools like Prometheus, Grafana, and cloud monitoring services."
+        },
+        {
+          "title": "01 07 Can DevOps Be Done Without Cloud?",
+          "duration": "1:40",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "DevOps can be done without cloud, using on-prem or hybrid setups, applying continuous integration, deployment, observability, and infrastructure as code with tools like Jenkins, Git, Docker, Kubernetes, and Terraform."
+        }
+      ]
+    },
+    {
+      "sectionNumber": 3,
+      "header": "Docker Basics - Architecture, Images & Commands 26 lectures • 2hr 1min",
+      "itemCount": 26,
+      "items": [
+        {
+          "title": "Ready to Review Docker Part 1 - [RESOURCES LINKED INSIDE]",
+          "duration": "1:14",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": ""
+        },
+        {
+          "title": "01 Docker Fundamentals",
+          "duration": "1:09",
+          "isPreview": true,
+          "isRolePlay": false,
+          "description": "Explore Docker fundamentals by contrasting traditional deployment with container-based approaches, learn to create and push container images to registries, and compare containers with virtual machines for DevOps and microservices."
+        },
+        {
+          "title": "01 01 What was the Traditional Deployment Approach Before Containers?",
+          "duration": "5:30",
+          "isPreview": true,
+          "isRolePlay": false,
+          "description": "Examine the traditional document-based deployment, detailing hardware, OS, software, and dependencies, plus manual setup across dev, QA, stage, and prod environments, highlighting automation gaps before containers."
+        },
+        {
+          "title": "01 02 Can you explain the sequence of steps in creating and deploying a Containe",
+          "duration": "4:29",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Build a container image, push it to a container registry, and deploy by pulling into any environment, using Docker's standardized packaging, deployment, and lightweight containers."
+        },
+        {
+          "title": "01 03 Compare Virtual Machines (VM) and Containers",
+          "duration": "4:45",
+          "isPreview": true,
+          "isRolePlay": false,
+          "description": "Compare virtual machines and containers: VMs are full OS systems on a hypervisor, while containers share the host OS; contrast performance, boot time, resource usage, image size, and security."
+        },
+        {
+          "title": "01 04 Explain Important Components in Container Architecture",
+          "duration": "9:19",
+          "isPreview": true,
+          "isRolePlay": false,
+          "description": "Explore container architecture by examining container images, engines, and registries, including repositories and cloud registries like Docker Hub, ECR, Artifact Registry, and Azure Container Registry."
+        },
+        {
+          "title": "01 05 Why is Containerization important for DevOps and Microservices?",
+          "duration": "4:33",
+          "isPreview": true,
+          "isRolePlay": false,
+          "description": "Containerization packages apps and dependencies into images to run identically across dev, test, production, and cloud, enabling consistent environments, faster deployment, and scalable microservices."
+        },
+        {
+          "title": "02 Building Docker Images",
+          "duration": "1:57",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore building Docker images from Dockerfile fundamentals to advanced techniques, including base image selection, entrypoint vs cmd, add vs copy, tagging, layering, multi-stage builds, and immutability."
+        },
+        {
+          "title": "02 01 What is a Dockerfile? How do you build a Docker image?",
+          "duration": "7:07",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Understand what a Dockerfile is and how to build a Docker image by specifying a base image, working directory, file copies, dependencies, port, and run commands."
+        },
+        {
+          "title": "02 02 What is a Base Image?",
+          "duration": "4:30",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Understand base images as the starting point for building Docker images, with options like Ubuntu, Alpine, and Scratch influencing size, security, and startup time."
+        },
+        {
+          "title": "02 03 What is the difference between ENTRYPOINT and CMD in a Dockerfile? explain",
+          "duration": "5:52",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore the difference between entrypoint and cmd in a Dockerfile, define the main executable, and learn how to override behavior with docker run."
+        },
+        {
+          "title": "02 04 Difference between ADD and COPY in a Dockerfile",
+          "duration": "1:26",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore the difference between add and copy in a Dockerfile, comparing how copy handles simple file and directory transfers while add supports URL downloads and automatic extraction of compressed files."
+        },
+        {
+          "title": "02 05 How do you tag a Container image? Why is tagging important?",
+          "duration": "4:39",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Tag container images during build with docker build -t or add tags later using docker tag to manage versions across environments, enable rollback, and identify latest releases."
+        },
+        {
+          "title": "02 06 How can you design Dockerfiles to maximize layer reuse?",
+          "duration": "9:19",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Design dockerfiles to maximize layer reuse by leveraging a layered build and caching, placing dependencies before code to keep npm install or similar steps cached."
+        },
+        {
+          "title": "02 07 What is a multi stage build, and how can it be used to reduce the size of",
+          "duration": "5:53",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Discover how multi-stage builds in Docker reduce container size by building with a full toolchain and running with a minimal runtime image, boosting security and faster deployments."
+        },
+        {
+          "title": "02 08 Is it possible to make changes to an existing Container image?",
+          "duration": "3:31",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Understand that container images are immutable; modify a running container and commit a new image using docker run, docker exec, and docker commit."
+        },
+        {
+          "title": "02 09 What is the purpose of the .dockerignore file?",
+          "duration": "2:21",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explain how the dockerignore file prevents specific files and directories from being copied into container images, making them lightweight by excluding patterns such as node_modules and target directories."
+        },
+        {
+          "title": "02 10 What Are Alternatives to Writing Dockerfile?",
+          "duration": "3:26",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore alternatives to writing dockerfiles, such as Jib and Buildpacks, that automate image building with layer caching, security features, and multi-language support."
+        },
+        {
+          "title": "02 11 What is OCI and Why Is It Important?",
+          "duration": "3:02",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore what the OCI is and why it matters, defining open, vendor-neutral image, runtime, and distribution specs to enable standard container images and push-pull to registries, boosting interoperability across tools."
+        },
+        {
+          "title": "03 Managing Docker Containers",
+          "duration": "0:57",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore Docker container management through essential commands, covering image creation and usage, lifecycle, resource limits, and system metrics like CPU, memory, disk space, and events."
+        },
+        {
+          "title": "03 01 Quick Review of Container Image Creation and Usage",
+          "duration": "5:42",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Build, tag, push, pull, and run a container image using docker build, docker push, docker pull, and docker run. Learn how the docker CLI and daemon handle authentication and caching."
+        },
+        {
+          "title": "03 02 Explain important container management commands",
+          "duration": "16:15",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn essential docker container management commands, from pulling public or private images and registry authentication to running containers in detached or interactive modes, port mapping, and pruning unused resources."
+        },
+        {
+          "title": "03 03 How do you set memory & CPU usage for containers & get Memory, & CPU Usage",
+          "duration": "3:49",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "set memory and cpu usage limits for containers using the --memory flag and the --cpus flag, and monitor per-container usage with Docker stats by container ID or name."
+        },
+        {
+          "title": "03 04 Explain the Docker Container Lifecycle",
+          "duration": "2:51",
+          "isPreview": true,
+          "isRolePlay": false,
+          "description": "Explore the docker container lifecycle from create to remove, covering start, run (pull, create, start), stop, kill, pause, unpause, restart, and remove commands."
+        },
+        {
+          "title": "03 05 How do you get all the system level information about docker? Like events",
+          "duration": "5:10",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn to retrieve system level Docker information and monitor usage with Docker info, Docker system df, Docker events, Docker stats, Docker inspect, and prune commands to reclaim space."
+        },
+        {
+          "title": "How to remember things for a long time?",
+          "duration": "1:51",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Use active learning and regular review to remember cloud and devops concepts long-term, by taking notes and revisiting them to master programming languages, frameworks, and cloud platforms."
+        }
+      ]
+    },
+    {
+      "sectionNumber": 4,
+      "header": "Docker Volumes & Networking 18 lectures • 1hr 3min",
+      "itemCount": 18,
+      "items": [
+        {
+          "title": "Ready to Review Docker - [RESOURCES LINKED INSIDE]",
+          "duration": "0:43",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": ""
+        },
+        {
+          "title": "04 Persisting Data in Docker",
+          "duration": "1:28",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn why data persistence matters for containers and how to implement it in Docker with volumes and bind mounts, plus sharing data and recovering data."
+        },
+        {
+          "title": "04 01 Why is Data Persistence needed for Containers?",
+          "duration": "2:10",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Use persistent storage to keep data for stateful apps, since containers are ephemeral and lose data on restart; support databases, file storage, and message brokers with backup and recovery."
+        },
+        {
+          "title": "04 02 What is a Volume in Docker?",
+          "duration": "8:18",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explain how docker volumes provide persistent storage, enabling data sharing between containers with named and anonymous volumes, and demonstrate mapping volumes with the -v option."
+        },
+        {
+          "title": "04 03 Explain Commands used to manage Volumes",
+          "duration": "2:50",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn to create, list, inspect, and remove docker volumes, including named and anonymous types, view detailed volume data in json, and prune unused volumes."
+        },
+        {
+          "title": "04 04 Explain Bind Mounts with an example",
+          "duration": "4:13",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Describe bind mounts by mapping a host directory into a container to enable real-time data sharing for development and local testing."
+        },
+        {
+          "title": "04 05 Docker Volumes vs Bind Mounts",
+          "duration": "2:17",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Compare Docker volumes and bind mounts: volumes are Docker-managed and portable, stored in Docker's internal storage, while bind mounts map host files and tightly couple to the host."
+        },
+        {
+          "title": "04 06 Is it possible to share data between Multiple Containers?",
+          "duration": "4:38",
+          "isPreview": true,
+          "isRolePlay": false,
+          "description": "Explore how to share data between multiple containers using Docker volumes, bind mounts, and volumes from, with practical steps to create, mount, and reuse shared data."
+        },
+        {
+          "title": "04 07 How can you recover data after accidentally deleting a Container?",
+          "duration": "1:31",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Use volumes or bind mounts to recover data after accidentally deleting a container. Back up data regularly if you do not use volumes or bind mounts; host directories persist independently."
+        },
+        {
+          "title": "04 08 What are Volume Drivers?",
+          "duration": "4:14",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Understand how docker volume drivers extend storage beyond the local file system, enabling data sharing across hosts with NFS and cloud backends like EBS, Azure File Share, and Google Cloud."
+        },
+        {
+          "title": "05 Docker Networking",
+          "duration": "1:37",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore docker networking essentials, including host, bridge, and none networks, custom bridge isolation, multi-network connections, DNS-based service discovery, and cross-network communication techniques."
+        },
+        {
+          "title": "05 01 Why do we need Container Networking?",
+          "duration": "3:24",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore why container networking is essential for enabling communication between containers, the host, and external systems, including the default bridge network and port publishing to control access."
+        },
+        {
+          "title": "05 02 What are the Networking Options in Docker?",
+          "duration": "11:37",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore Docker networking options including bridge, host, none, overlay, and macvlan; learn how container names enable service discovery, network isolation, port mapping, and cross-host communication."
+        },
+        {
+          "title": "05 03 Give Examples of Network Management Commands in Docker?",
+          "duration": "2:32",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore essential Docker network management commands, including creating custom bridge and overlay networks, listing networks, inspecting details with Docker network inspect, removing unused networks, and viewing containers connected to networks."
+        },
+        {
+          "title": "05 04 How can containers be isolated using a custom Bridge Network?",
+          "duration": "2:33",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Create a custom bridge network called isolated network, attach containers to it with the --network flag, and let them communicate by container name while remaining isolated from other networks."
+        },
+        {
+          "title": "05 05 Can a container be connected to multiple networks? If yes, how?",
+          "duration": "1:33",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "A container can connect to multiple networks by using the --network flag at creation and the docker network connect command for additional networks."
+        },
+        {
+          "title": "05 06 What is DNS based service discovery in Docker networks?",
+          "duration": "4:07",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Discover how Docker's embedded DNS enables DNS-based service discovery in user-defined bridge and overlay networks, letting containers resolve names to IPs and communicate by container name."
+        },
+        {
+          "title": "05 07 What happens when two containers are in different networks?",
+          "duration": "3:27",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Two containers on different Docker networks stay isolated and cannot communicate. Enable communication by connecting both to a common network, publishing a host port, or using overlay or macvlan networks."
+        }
+      ]
+    },
+    {
+      "sectionNumber": 5,
+      "header": "Docker Security, Compose & Internals 25 lectures • 1hr 37min",
+      "itemCount": 25,
+      "items": [
+        {
+          "title": "Ready to Review Docker - [RESOURCES LINKED INSIDE]",
+          "duration": "0:54",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": ""
+        },
+        {
+          "title": "06 Docker Security",
+          "duration": "1:12",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore docker security fundamentals, including non-root containers, capability removal, health checks, content trust, CVEs, and image scanning with Trivy for secure cloud and DevOps interview prep."
+        },
+        {
+          "title": "06 01 Why is Container Security Important?",
+          "duration": "1:40",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Container security matters because shared OS kernel vulnerabilities affect all containers. Use signed base images from trusted sources, and implement logging, access control, and auditing to meet PCI, HIPAA, GDPR."
+        },
+        {
+          "title": "06 02 What are the Best Practices with Securing Containers?",
+          "duration": "4:44",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Use official base images and minimal images; scan for vulnerabilities in CI; run containers as non-root with least privilege; manage secrets securely."
+        },
+        {
+          "title": "06 03 How can you run a Container as Non Root User?",
+          "duration": "1:49",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn to run a container as a non-root user by creating a group and user in the Dockerfile, setting the home directory, owning the app directory, and avoiding root."
+        },
+        {
+          "title": "06 04 How do you remove Linux capabilities from a container?",
+          "duration": "3:12",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Drop all Linux capabilities in a container by default, then add only the necessary ones with cap add, starting with cap drop=ALL and selectively enabling required capabilities."
+        },
+        {
+          "title": "06 05 How do you check the Health of a Container?",
+          "duration": "6:21",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn Docker health checks to verify containers, using interval, timeout, retries, and start period, with http, tcp, or custom scripts."
+        },
+        {
+          "title": "06 06 Explain Docker Content Trust (DCT) and how it enhances container security?",
+          "duration": "3:42",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Enable docker content trust by setting the environment variable to 1 to pull only signed images, and use notary to verify image integrity, publisher identity, and the latest tag."
+        },
+        {
+          "title": "06 07 What are CVEs (Common Vulnerabilities and Exposures)?",
+          "duration": "2:58",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore CVEs, their unique identifiers, and how MITRE maintains standardized vulnerability data to help developers and DevOps assess, share, and remediate open source and container risks."
+        },
+        {
+          "title": "06 08 What is Docker Image Vulnerability Scanning?",
+          "duration": "4:00",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how docker image vulnerability scanning detects risks from misconfigurations in dockerfile, and hardcoded secrets, and how to shift left by integrating scanners into ci/cd with docker scout and trivy."
+        },
+        {
+          "title": "06 09 How can you scan Docker images with Trivy?",
+          "duration": "3:03",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Scan docker images for vulnerabilities with Trivy, covering OS packages and dependencies, interpreting CVE identifiers, severities, and fixes, plus upgrades, multi-stage builds, and CI integration."
+        },
+        {
+          "title": "07 Docker Compose",
+          "duration": "1:30",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how docker compose runs multiple containers locally, compare it with docker swarm and kubernetes, and configure services, volumes, networks, and environment variables using docker-compose.yaml."
+        },
+        {
+          "title": "07 01 What is the need for Docker Compose?",
+          "duration": "8:40",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Use Docker Compose to manage multiple containers with a single docker-compose.yml that defines services, networks, and dependencies, enabling one-command up and down for consistent microservices setups."
+        },
+        {
+          "title": "07 02 How is Docker Compose different from Docker Swarm or Kubernetes?",
+          "duration": "4:34",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore how Docker Compose targets local development with a single host for multi-container setups, and compare it to Docker Swarm and Kubernetes for cluster orchestration, multi-cloud support, and enterprise-grade production."
+        },
+        {
+          "title": "07 03 Explain docker compose.yml, with an example",
+          "duration": "11:03",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how docker-compose.yml defines services, networks, and volumes to run multiple containers as a single app, using environment variables and depends_on for coordinated startup."
+        },
+        {
+          "title": "07 04 How can you use Docker Compose to launch and tear down applications?",
+          "duration": "4:10",
+          "isPreview": true,
+          "isRolePlay": false,
+          "description": "Launch all services defined in the docker-compose.yaml with Docker Compose up, and manage their lifecycle with down, restart, scale, build, and logs."
+        },
+        {
+          "title": "07 05 What is the use of .env files in Docker Compose?",
+          "duration": "3:49",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how dot env files separate environment configurations from docker compose files and auto load variables like ports, image names, and volumes, and use dev.env with docker compose up."
+        },
+        {
+          "title": "07 06 Docker Compose FAQ",
+          "duration": "4:05",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore docker compose questions: default networks, build versus image, environment variables and env files, and scaling. Learn production usage, Kubernetes as an alternative, and the v1 to v2 transition."
+        },
+        {
+          "title": "08 Advanced Docker Concepts",
+          "duration": "1:18",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore advanced Docker concepts by mastering container isolation with namespaces and cgroups, troubleshooting non-running containers, and comparing cloud deployment options like IaaS, serverless, PaaS, and orchestration."
+        },
+        {
+          "title": "08 01 Docker FAQ",
+          "duration": "5:17",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore docker faq topics, including that expose is documentation and ports are published with -p. Learn to run commands in a container with docker exec and no-cache builds."
+        },
+        {
+          "title": "08 02 Give Examples of Minimal Docker Base Images",
+          "duration": "3:43",
+          "isPreview": true,
+          "isRolePlay": false,
+          "description": "Explore minimal docker base images like scratch, busybox, alpine, distroless, and debian slim for lean containers and production deployments."
+        },
+        {
+          "title": "08 03 How would you troubleshoot a container if it is not running?",
+          "duration": "2:24",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn to troubleshoot a container not running by checking environment variables, cmd/entrypoint, and volume mounts, then inspect logs, events, resource usage, and Docker engine logs."
+        },
+        {
+          "title": "08 04 How Do Namespaces and Control Groups Enable Container Isolation?",
+          "duration": "5:14",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how namespaces and control groups enable container isolation within the Linux kernel, providing process, network, and filesystem separation, independent hostname, and user identities, while cgroups limit resources per container."
+        },
+        {
+          "title": "08 05 How can you run Containers in the Cloud?",
+          "duration": "6:40",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore how to run containers in the cloud across AWS, Azure, and Google Cloud, from self-managed virtual machines to serverless containers and managed container orchestration."
+        },
+        {
+          "title": "Technology Change is an Opportunity",
+          "duration": "1:20",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "View technology change as an opportunity to boost employability and creativity by learning new tools and methodologies that foster innovative solutions and stronger problem solving, preparing you for long-term success."
+        }
+      ]
+    },
+    {
+      "sectionNumber": 6,
+      "header": "Docker Cheat Sheet - Last Minute Revision 4 lectures • 18min",
+      "itemCount": 4,
+      "items": [
+        {
+          "title": "09 Docker Cheat Sheet",
+          "duration": "1:26",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Master Docker essentials with a cheat sheet covering system commands, image creation, container lifecycle, volumes, networks, troubleshooting, plus Docker Compose and Docker Hub."
+        },
+        {
+          "title": "09 01 System Commands, Basic Commands, Common Options",
+          "duration": "5:02",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Review docker system commands, docker system df, prune, and basic docker run usage, including ps, pull, build, and essential options like -d, -p, -v, -e, -network, and --rm."
+        },
+        {
+          "title": "09 02 Container Lifecycle, Images and Volumes, Network, Troubleshooting and more",
+          "duration": "8:09",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore Docker container lifecycle commands, image and volume management, network setup, and practical troubleshooting techniques to monitor, inspect, and debug containerized applications."
+        },
+        {
+          "title": "09 03 Docker Compose & Docker Hub",
+          "duration": "3:21",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn docker compose from validating a compose yaml with docker compose config to starting, scaling, and managing services with up, logs, ps, and down, docker hub login, search, and push."
+        }
+      ]
+    },
+    {
+      "sectionNumber": 7,
+      "header": "Kubernetes Core - Architecture, Services & Scaling 52 lectures • 3hr 38min",
+      "itemCount": 52,
+      "items": [
+        {
+          "title": "Ready to Learn Kubernetes - [RESOURCES LINKED INSIDE]",
+          "duration": "1:23",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": ""
+        },
+        {
+          "title": "01 Kubernetes Landscape",
+          "duration": "1:10",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore the Kubernetes landscape, including microservices architecture and its challenges, and learn how to run Kubernetes across local, cloud, hybrid, and multi-cloud environments for DevOps, with release cycles."
+        },
+        {
+          "title": "01 01 What are the Challenges faced in Microservices Architecture?",
+          "duration": "4:13",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore the challenges of microservices architecture, including scaling, service discovery, load balancing, resiliency, release management, configuration management, security, and observability."
+        },
+        {
+          "title": "01 02 Why is Kubernetes important for DevOps and Microservices?",
+          "duration": "14:27",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Kubernetes is a container orchestration platform that standardizes deployment and scaling of microservices across environments, enabling service discovery, load balancing, and observability via declarative YAML and infrastructure as code."
+        },
+        {
+          "title": "01 03 What Features does Kubernetes provide?",
+          "duration": "8:58",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore Kubernetes core features, including automatic scaling of apps and infrastructure, service discovery, load balancing, self-healing, rolling updates, storage orchestration, secret management, multi-tenancy with namespaces, and batch job support."
+        },
+        {
+          "title": "Role Play - What Features does Kubernetes provide?",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "01 04 How can your run Kubernetes?",
+          "duration": "6:34",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore how to run Kubernetes across local, on-prem, and cloud environments, from lightweight setups (minikube, docker desktop, kind) to self-managed, OpenShift, and cloud managed services like EKS, GKE, AKS."
+        },
+        {
+          "title": "01 05 Give an overview of Cloud managed Kubernetes Options?",
+          "duration": "5:43",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore managed Kubernetes options like EKS, GKE, and Azure Kubernetes Service, plus serverless Fargate for ECS and EKS, and hybrid multi-cloud deployments with EKS Anywhere, GKE Enterprise, and Azure Arc."
+        },
+        {
+          "title": "Role Play - Give an overview of Cloud-managed Kubernetes Options?",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "01 06 How does Kubernetes Release Cycle work?",
+          "duration": "3:07",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Kubernetes releases use semantic versioning (major.minor.patch) with three minor releases per year, progressing through alpha, beta, and ga, and patch updates for security fixes with about a year of support."
+        },
+        {
+          "title": "02 Kubernetes Fundamentals",
+          "duration": "2:05",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore Kubernetes fundamentals, including the physical architecture with master and worker nodes, the deployment model with deployments, replica sets, pods, and services, and the background processes for deployments and upgrades."
+        },
+        {
+          "title": "02 01 Explain Kubernetes Physical Architecture",
+          "duration": "9:42",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore Kubernetes physical architecture, distinguishing master (control plane) and worker (data plane) nodes, and outline core components such as container runtime, kubelet, kube proxy, API server, scheduler, and etcd."
+        },
+        {
+          "title": "Role Play - Explain Kubernetes Physical Architecture",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "02 02 What is the role of Deployment, ReplicaSet and a Pod?",
+          "duration": "10:49",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "See how Kubernetes deployment creates and manages replica sets and pods to perform rolling updates from v1 to v2 while preserving the desired number of pods."
+        },
+        {
+          "title": "What is the role of Deployment, ReplicaSet and a Pod",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "02 03 Explain Kubernetes Logical View when a Microservice is Deployed",
+          "duration": "4:57",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore the Kubernetes logical view of deploying a microservice with v1 and v2, each four pods, via deployments, replica sets, and a service that routes to pods."
+        },
+        {
+          "title": "Kubernetes Logical View when a Microservice is Deployed",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "02 04 What happens in the background when you create a Deployment?",
+          "duration": "6:04",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Understand the background of creating a deployment: kubectl creates the deployment object, etcd stores it, deployment controller spawns a replica set and pod, scheduler schedules, kubelet runs."
+        },
+        {
+          "title": "02 05 What happens in the background when you Scale your Deployment?",
+          "duration": "4:02",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Scale your deployment to 16 replicas with kubectl scale deployment; the Kubernetes API server patches etcd, the deployment controller reconciles the change, and the scheduler assigns new pods."
+        },
+        {
+          "title": "02 06 What happens in the background when you update the image in a Deployment?",
+          "duration": "4:44",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Trigger a rolling update with kubectl set image to v2; the API server validates and stores the change in etcd, and the deployment controller replaces pods while monitoring rollout."
+        },
+        {
+          "title": "03 Kubernetes Services and Networking",
+          "duration": "1:18",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore Kubernetes services and networking, including why we need a service, service types, and practical discovery scenarios; understand fully qualified domain name, DNS components, and compare ingress with load balancer."
+        },
+        {
+          "title": "03 01 Why do we need a Kubernetes Service?",
+          "duration": "2:10",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Understand why a Kubernetes service provides stable networking with a stable IP address and DNS name for ephemeral pods, and enables load balancing across active ports via a deployed service."
+        },
+        {
+          "title": "Why do we need a Kubernetes Service",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "03 02 What are the different Types of Services?",
+          "duration": "5:37",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore cluster ip, node port, and load balancer in Kubernetes to understand internal communication, external access via node ip, and public access via cloud load balancer."
+        },
+        {
+          "title": "What are the different Types of Services",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "03 03 Kubernetes Services Scenarios",
+          "duration": "8:14",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore Kubernetes services scenarios, including why not to use pod IPs, how load balancers and cloud controllers work, and traffic flow via cluster IP, node port, and external name."
+        },
+        {
+          "title": "03 04 What is the need for Fully Qualified Domain Name (FQDN)?",
+          "duration": "4:06",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore the need for domain names (FQDN), how DNS resolves them, and how Kubernetes uses FQDNs like currency exchange dot default dot service dot cluster dot local for service discovery."
+        },
+        {
+          "title": "03 05 How does a Service help with Service Discovery?",
+          "duration": "4:28",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how Kubernetes service discovery uses a cluster IP and DNS name to provide a stable access point, load balancing requests across healthy pods and avoiding hard-coded IPs."
+        },
+        {
+          "title": "03 06 Give a Practical Example of Service Discovery",
+          "duration": "11:42",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore how a currency exchange deployment creates a cluster IP and DNS name, while CoreDNS, endpoints, kube-proxy, and iptables load balance across two pods."
+        },
+        {
+          "title": "03 07 Why do we need an Ingress?",
+          "duration": "5:08",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore why ingress reduces cost by routing multiple microservice requests through a single load balancer, using path-based and host-based routing with optional SSL termination."
+        },
+        {
+          "title": "03 08 Why do we need an Ingress Controller?",
+          "duration": "3:48",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Declare ingress routing rules and store them in etcd. Configure the ingress controller to translate those rules into nginx, haproxy, or envoy configurations and set up traffic routing."
+        },
+        {
+          "title": "03 09 Compare Ingress vs LoadBalancer Service",
+          "duration": "2:29",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Compare ingress and load balancer service: ingress uses a single external ip with path and host routing for multiple services, while load balancer assigns a separate ip per service."
+        },
+        {
+          "title": "04 More Kubernetes Fundamentals",
+          "duration": "1:41",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore Kubernetes fundamentals, including labels, selectors, deployment and service yaml mappings to pods, declarative configuration, namespaces, gateway api, multi-tenant routing, and autoscalers including hpa, vpa, and cluster autoscaler."
+        },
+        {
+          "title": "04 01 Why do we need labels in Kubernetes?",
+          "duration": "8:29",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore why labels are essential in Kubernetes, where labels attach to pods, deployments, and services. Use labels for logical grouping, versioning, traffic routing, and resource organization by team or function."
+        },
+        {
+          "title": "04 02 Explain an Example Deployment YAML",
+          "duration": "10:51",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explain how a Kubernetes deployment YAML is structured, detailing api version, kind, metadata, spec, and a pod template with containers, replicas, labels, resources, env vars, and probes."
+        },
+        {
+          "title": "04 03 Explain an Example Service YAML",
+          "duration": "1:42",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Configure a service yaml to receive traffic on port 8000, route it to backend pods matched by labels app, currency exchange, version v1, using a load balancer."
+        },
+        {
+          "title": "04 04 What do selectors do in Kubernetes?",
+          "duration": "6:26",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore how Kubernetes selectors map deployments and services to pods by using match labels and match expressions, including app, demo, version v1 and v2, to control traffic routing."
+        },
+        {
+          "title": "04 05 What is the declarative approach in Kubernetes?",
+          "duration": "5:04",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Define manifests in YAML or JSON as the source of truth in the declarative approach to express the desired state; Kubernetes controllers reconcile the actual state via kubectl apply."
+        },
+        {
+          "title": "04 06 Why is the declarative approach useful?",
+          "duration": "3:08",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Understand how declarative configuration enables idempotent deployments by declaring the desired state with YAML and Kubernetes controllers. Use version control and CI/CD to enable rollback and predictable environments."
+        },
+        {
+          "title": "04 07 What are Namespaces?",
+          "duration": "5:33",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore Kubernetes namespaces, how to assign resources to a namespace (defaulting when omitted), and the reasons for using namespaces such as multi-tenancy, environment segregation, access control, and resource quotas."
+        },
+        {
+          "title": "04 08 Namespace Scenarios",
+          "duration": "2:27",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore Kubernetes namespace behavior, including default namespace creation, cross-namespace service discovery with fully qualified domain names (service-name.namespace.sec.cluster.local), and kubectl namespace usage."
+        },
+        {
+          "title": "04 09 What is the need for Gateway API?",
+          "duration": "2:55",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Understand how gateway API replaces ingress to manage Kubernetes traffic with multi-protocol support (HTTP, HTTPS, TCP, UDP, gRPC, TLS), enabling clear team roles, reusable gateway class configs, and extensibility."
+        },
+        {
+          "title": "04 10 Can you show a Gateway Multi tenant Traffic Routing example?",
+          "duration": "6:04",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Demonstrates multi-tenant traffic routing using a shared gateway in the infra namespace to route internet traffic to services across team namespaces via the NGINX gateway controller and http routes."
+        },
+        {
+          "title": "04 11 How is Gateway different from Ingress?",
+          "duration": "2:13",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Compare gateway and ingress by highlighting protocol support (http/https, tcp, udp) and role separation between infrastructure and app teams. Enable multi-namespace routing and detailed status metrics through gateway API."
+        },
+        {
+          "title": "04 12 What are the scaling options in Kubernetes?",
+          "duration": "4:37",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore automatic scaling options in Kubernetes, including Horizontal Pod Autoscaler, Vertical Pod Autoscaler, and Cluster Autoscaler, to maintain high availability, performance, and optimize resource usage and cost as load varies."
+        },
+        {
+          "title": "04 13 What is Horizontal Pod AutoScaler (HPA)?",
+          "duration": "2:03",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Configure the horizontal pod autoscaler to scale deployment pods between 2 and 10 based on cpu and memory utilization (50%), using the metrics server."
+        },
+        {
+          "title": "04 14 What is Vertical Pod AutoScaler?",
+          "duration": "3:24",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Vertical Pod Autoscaler automatically adjusts a pod’s CPU and memory vertically within limits, not by adding replicas, and requires metrics server and a VPA controller with update modes."
+        },
+        {
+          "title": "04 15 How is HPA different from VPA?",
+          "duration": "2:33",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Compare HPA and VPA: HPA scales pod replicas based on load using CPU, memory, or custom metrics, while VPA optimizes per-pod CPU and memory using historical usage."
+        },
+        {
+          "title": "04 16 What is Cluster AutoScaler?",
+          "duration": "2:35",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Discover how the cluster autoscaler automatically adjusts Kubernetes node counts. Scale up when pods are unschedulable and scale down by moving workloads, integrating with AWS, Azure, Google Cloud."
+        },
+        {
+          "title": "04 17 How does HPA compare to VPA and Cluster AutoScaler?",
+          "duration": "2:33",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Compare hpa, vpa, and cluster autoscaler, detailing pod replicas, pod resources, and cluster nodes. Enable hpa easily; vpa and cluster autoscaler require additional components and cloud integration."
+        },
+        {
+          "title": "04 18 What are some alternatives to Cluster AutoScaler?",
+          "duration": "4:25",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore alternatives to cluster autoscaler, including Karpenter for rapid node provisioning and spot instance use, and fully managed services like GKE Autopilot and AWS Fargate."
+        },
+        {
+          "title": "How to stay relevant",
+          "duration": "2:26",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Stay relevant by asking why decisions and processes occur, learning from curious colleagues, attending conferences, and following industry trends, tools, and cloud platforms through the ThoughtWorks radar."
+        }
+      ]
+    },
+    {
+      "sectionNumber": 8,
+      "header": "Kubernetes Storage - Volumes, PVC & StatefulSets 14 lectures • 59min",
+      "itemCount": 14,
+      "items": [
+        {
+          "title": "Ready to Learn Kubernetes - [RESOURCES LINKED INSIDE]",
+          "duration": "0:37",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": ""
+        },
+        {
+          "title": "05 Kubernetes Storage",
+          "duration": "1:32",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore persistence in Kubernetes storage by implementing volumes, understanding static and dynamic provisioning, and managing PV, PVC, and storage classes, while troubleshooting and deploying stateful sets, secrets, and config maps."
+        },
+        {
+          "title": "05 01 Why is persistence important for stateful applications in Kubernetes?",
+          "duration": "1:53",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore why persistence matters for stateful apps in Kubernetes, ensuring databases and messaging systems keep data outside ephemeral pods. Emphasize backups, snapshots, disaster recovery, and high availability to protect data."
+        },
+        {
+          "title": "05 02 What is the need for Volumes in Kubernetes?",
+          "duration": "3:28",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explains why Kubernetes volumes are needed to provide a persistent file system, share data across containers and pods, store configs and secrets, and offer scratch space and read-only mounts."
+        },
+        {
+          "title": "05 03 Give examples of different types of volumes in Kubernetes",
+          "duration": "8:37",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore the main Kubernetes volume types, including empty dir, hostpath, and NFS, plus config map volumes and the basics of persistent volume claim, persistent volumes, and storage class."
+        },
+        {
+          "title": "05 04 What is Static Volume Provisioning?",
+          "duration": "8:30",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore static volume provisioning in Kubernetes, where admins pre-create persistent volumes with fixed size, storage type, and access modes, then pods claim storage via PVCs bound to PVs."
+        },
+        {
+          "title": "05 05 What is Dynamic Volume Provisioning?",
+          "duration": "7:15",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Dynamic volume provisioning creates storage on demand when a persistent volume claim is made, using a storage class and provisioner to automate provisioning in Kubernetes."
+        },
+        {
+          "title": "05 06 Kubernetes Object - PersistentVolumeClaim (PVC)",
+          "duration": "2:22",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how a persistent volume claim requests storage in a Kubernetes cluster, supporting static or dynamic provisioning with storage classes, access modes, and resource sizing."
+        },
+        {
+          "title": "05 07 What is the role of a StorageClass in dynamic provisioning?",
+          "duration": "5:33",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Define a storage class for dynamic provisioning to abstract storage backends. Treat storage class as a cluster-wide resource and enable consistent PVC provisioning across namespaces with a default CSI provisioner."
+        },
+        {
+          "title": "05 08 PV, PVC and StorageClass - Troubleshooting",
+          "duration": "3:24",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn to troubleshoot persistent volumes, PVCs, and storage classes by diagnosing capacity mismatches and pending pods, and use kubectl describe to inspect PVCs, pods, and storage class details."
+        },
+        {
+          "title": "05 09 Why would you prefer to use StatefulSet over Deployment for running kafka?",
+          "duration": "3:23",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Compare stateful sets and deployments for running kafka, highlighting how stateful sets provide stable broker identity, persistent storage, and predictable DNS for reliable cluster communication."
+        },
+        {
+          "title": "05 10 Can you explain a StatefulSet with an example?",
+          "duration": "3:45",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explain how a stateful set provides stable pod identities and persistent storage with ordered deployment, using a headless service and a Kafka like application."
+        },
+        {
+          "title": "05 11 How is a Secret different from a ConfigMap",
+          "duration": "6:10",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Mount secrets and config maps into pods to provide sensitive and non-sensitive data, using volumes or environment variables; secrets are base64 encoded, config maps store plain text configuration."
+        },
+        {
+          "title": "05 12 Why are changes to ConfigMaps and Secrets not visible immediately?",
+          "duration": "2:10",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "ConfigMaps and secrets don't update in pods by default; restart pods for environment variables or rely on volumes with kubelet polling every 1-2 minutes, or use Reloader for immediate reflection."
+        }
+      ]
+    },
+    {
+      "sectionNumber": 9,
+      "header": "Kubernetes Advanced - Security, Scheduling & Ops 49 lectures • 2hr 53min",
+      "itemCount": 49,
+      "items": [
+        {
+          "title": "Ready to Review Kubernetes - [RESOURCES LINKED INSIDE]",
+          "duration": "1:20",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": ""
+        },
+        {
+          "title": "06 Kubernetes Security",
+          "duration": "1:36",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore Kubernetes security fundamentals across clusters, pods, and workloads. Learn practical RBAC with service accounts, cluster roles, network policies, pod security admission, and security contexts, plus tools to boost posture."
+        },
+        {
+          "title": "06 01 Why Securing Kubernetes Is Challenging but Critical",
+          "duration": "7:08",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Secure Kubernetes by protecting cluster infrastructure, including API server and etcd, and master and worker nodes. Enforce authentication, encryption at rest, RBAC, MTLS, network policies, image scanning, and secret management."
+        },
+        {
+          "title": "06 02 What is the need for Kubernetes Service Accounts?",
+          "duration": "2:42",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Kubernetes service accounts provide identity for pods and enable secure API access via injected tokens, with RBAC-controlled permissions and custom accounts per application for namespace isolation."
+        },
+        {
+          "title": "06 03 Practical Example? RBAC with Service Account",
+          "duration": "6:03",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore practical Kubernetes rbac by creating a service account, a role that lists pods in a namespace, and a role binding to grant the pod the least privilege permissions."
+        },
+        {
+          "title": "06 04 What is the need for ClusterRole and ClusterRoleBinding?",
+          "duration": "3:35",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "explain when to use cluster role and cluster role binding to grant cluster-wide access, such as listing pods across all namespaces."
+        },
+        {
+          "title": "06 05 What is the need for a Network Policy?",
+          "duration": "2:23",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explain why Kubernetes needs a network policy, since default port-to-port communication is allowed. Enforce least privilege and zero trust by restricting ingress and egress between pods to protect data."
+        },
+        {
+          "title": "06 06 Give a Practical Example of Network Policy",
+          "duration": "3:52",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Create a default deny network policy in a Kubernetes namespace to block all ingress traffic, then explicitly allow front end to back end and back end to database."
+        },
+        {
+          "title": "06 07 When do you use Pod Security Admission?",
+          "duration": "3:03",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how pod security admission enforces namespace-level Kubernetes security standards—baseline, restricted, and privileged—and blocks non-compliant pods at creation to prevent dangerous configurations and host resource misuse."
+        },
+        {
+          "title": "06 08 How does Pod Security Admission work? What is Pod Security Standards(PSS)",
+          "duration": "5:08",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explain how pod security admission works and how pod security standards define profiles, with PSA enforcing namespace-level policies using privileged, baseline, and restricted profiles and enforce, audit, and warn modes."
+        },
+        {
+          "title": "06 09 What is the need for SecurityContext?",
+          "duration": "4:14",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Security context enforces least privilege by defining privilege and access for pods or containers, preventing root execution and restricting privilege escalation."
+        },
+        {
+          "title": "06 10 List a few tools to enhance security posture of workloads in Kubernetes",
+          "duration": "4:33",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore external tools to strengthen Kubernetes workload security, including vulnerability scanning with Trivy, Snyk, and Clare. Also cover threat detection with Falco and hardening with Seccomp, AppArmor, and SELinux."
+        },
+        {
+          "title": "07 Kubernetes Scheduling",
+          "duration": "3:16",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore how the Kubernetes scheduler decides pod placement, covering node affinity, node selector, pod affinity and anti-affinity, taints and tolerations, pod disruption budgets, and node cordon or drain."
+        },
+        {
+          "title": "07 01 What is the need for Node Affinity?",
+          "duration": "2:16",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Discover how node affinity enables targeted scheduling, letting pods run on specific nodes with GPUs or SSDs in designated zones, via node labels for resource compatibility and fault tolerance."
+        },
+        {
+          "title": "07 02 Practical Example Node Affinity",
+          "duration": "3:30",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore a practical node affinity example in a yaml specification where a pod schedules only on nodes labeled with node type equal to high mem, using required during scheduling."
+        },
+        {
+          "title": "07 03 What is the difference between Node Affinity and Node Selector?",
+          "duration": "2:41",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Compare node affinity and node selector, explaining that node selector offers simple, exact match scheduling, while node affinity supports complex operators like in, not in, exists, enabling flexible pod-to-node placement."
+        },
+        {
+          "title": "07 04 Why do we need Pod Affinity?",
+          "duration": "2:33",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn why pod affinity co-locates related pods on the same node to improve performance, reduce latency, and enable shared resources in cloud workloads."
+        },
+        {
+          "title": "07 05 Practical Example Pod Affinity",
+          "duration": "3:47",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how to use pod affinity to schedule a front end pod near a back end pod with hard rules, label selectors, and topology keys for zone or region placement."
+        },
+        {
+          "title": "07 06 What is Anti Affinity?",
+          "duration": "2:05",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how anti-affinity prevents similar pods from sharing the same node, zone, or region using labels and topology keys, spreading replicas for high availability and reducing resource contention."
+        },
+        {
+          "title": "07 07 Practical Example Anti Affinity",
+          "duration": "1:41",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Apply a practical anti-affinity example to avoid scheduling a pod on the same node, zone, or region as a backend pod using a hard rule with topology key host name."
+        },
+        {
+          "title": "07 08 Node Affinity vs Pod Affinity vs Pod Anti Affinity",
+          "duration": "2:00",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how node affinity targets specific hardware or location, and how pod affinity and pod anti-affinity relate to scheduling nearby or spreading pods for high availability."
+        },
+        {
+          "title": "07 09 What are Taints and Tolerations?",
+          "duration": "4:42",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore taints and tolerations to control pod scheduling, repel workloads from certain nodes, and allow certified pods to run on tainted nodes, including master taints for gpu attached nodes."
+        },
+        {
+          "title": "07 10 Practical Example Taints and Tolerations",
+          "duration": "3:48",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Taint nodes using kubectl and define tolerations in pods to control scheduling on tainted nodes, including master nodes, by matching key value and no schedule effects."
+        },
+        {
+          "title": "07 11 What is a Pod Disruption Budget?",
+          "duration": "4:07",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Enforce a pod disruption budget to keep a minimum number of replicas available during voluntary disruptions. Use min available or max unavailable for labeled pods to maintain high availability."
+        },
+        {
+          "title": "07 12 Cordon vs Drain",
+          "duration": "2:19",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Compare cordon and drain on Kubernetes nodes. Mark a node as unschedulable to stop new pods, while drain evicts all pods to prepare for maintenance or decommission."
+        },
+        {
+          "title": "07 13 Debugging Problems with Starting Up Pods",
+          "duration": "3:07",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Troubleshoot starting up pods by inspecting pod definitions and startup issues, such as invalid image names or volume mounts, and diagnose scheduling constraints with kubectl."
+        },
+        {
+          "title": "08 Kubernetes Observability",
+          "duration": "1:07",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore observability in Kubernetes by contrasting monitoring and observability, learn how OpenTelemetry standardizes metrics, traces, and logs, and examine service mesh, probes, and daemonsets for observability and security."
+        },
+        {
+          "title": "08 01 What is Monitoring?",
+          "duration": "2:17",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how monitoring detects pod, node, and application crashes and enables rapid recovery with real-time alerts, API failures, and traffic spikes, and Prometheus-Grafana dashboards for autoscaling and capacity planning."
+        },
+        {
+          "title": "08 02 What is Observability?",
+          "duration": "3:04",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Observe how observability enables you to diagnose unknown problems by correlating metrics, logs, and traces, revealing root causes across distributed microservices to improve reliability."
+        },
+        {
+          "title": "08 03 Monitoring vs Observability",
+          "duration": "3:06",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Contrast monitoring and observability: monitor known metrics and thresholds with alerts, while observability uses the three pillars—metrics, logs, and traces—to explore end-to-end system state and unknown unknowns."
+        },
+        {
+          "title": "08 04 What is OpenTelemetry?",
+          "duration": "3:39",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "OpenTelemetry provides an open source, vendor neutral standard to collect metrics, logs, and traces from multi-language microservices. It enables uniform observability and visibility across backends like Prometheus, Grafana, and Datadog."
+        },
+        {
+          "title": "08 05 How well is OpenTelemetry supported in Kubernetes?",
+          "duration": "3:11",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how OpenTelemetry supports Kubernetes across metrics, logs, and traces, using the collector as a sidecar or daemonset to export data to Prometheus, Grafana, Jaeger, Zipkin, Datadog, and Elastic."
+        },
+        {
+          "title": "08 06 How does a Service Mesh Work?",
+          "duration": "4:03",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore how a service mesh centralizes security, encryption in transit, and observability by deploying sidecar proxies beside microservices, configured via a central control plane with Istio or Linkerd."
+        },
+        {
+          "title": "08 07 List a Few Observability Tools in Kubernetes",
+          "duration": "3:58",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Discover kubernetes observability with OpenTelemetry for metrics, logs, and traces; leverage Istio or Linkerd service meshes, Prometheus, Grafana, Jaeger, Tempo, Elasticsearch, and Kibana for complete visibility."
+        },
+        {
+          "title": "08 08 What is need for Probes?",
+          "duration": "7:37",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how Kubernetes uses startup, readiness, and liveness probes to ensure containers are healthy and ready for traffic, enabling smooth rollouts and controlled restarts."
+        },
+        {
+          "title": "08 09 What is the need for a DaemonSet?",
+          "duration": "2:56",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Configure a daemonset to run a pod on every node or a subset. Enable system and observability pods, security agents, or storage drivers with node selectors and tolerations."
+        },
+        {
+          "title": "09 More Kubernetes Essentials",
+          "duration": "2:27",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore Kubernetes essentials, including CRI, CNI, and CSI interfaces and implementations, deploy available clusters, use operators for MongoDB and Kafka, and implement GitOps with Argo CD using Helm and customize."
+        },
+        {
+          "title": "09 01 What is CRI?",
+          "duration": "3:13",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore the container runtime interface (CRI) and how Kubernetes communicates with multiple runtimes—containerd, cri-o, and Docker—through a pluggable, runtime-flexible architecture."
+        },
+        {
+          "title": "09 02 What is CNI?",
+          "duration": "2:14",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Understand how the container network interface (CNI) enables Kubernetes networking through plugins, assigning unique pod IPs, enabling pod-to-pod and cross-node communication, service discovery, and external access via ingress."
+        },
+        {
+          "title": "09 03 What is CSI?",
+          "duration": "3:21",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore how the container storage interface (CSI) enables Kubernetes to use persistent storage across cloud and on premises systems with CSI drivers like AWS EBS and Google Cloud Persistent Disk."
+        },
+        {
+          "title": "09 04 How do you setup Highly available Kubernetes cluster?",
+          "duration": "4:47",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Deploy a highly available Kubernetes cluster with three or more master nodes across multiple availability zones and an external load balancer, ensuring etcd HA, multi-zone storage, TLS, monitoring, and backups."
+        },
+        {
+          "title": "09 05 List Some Important Controllers in Kubernetes",
+          "duration": "3:57",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore the key Kubernetes controllers: node, replica set, deployment, stateful set, daemon set, service, horizontal pod autoscaler, namespace, and ingress controllers, plus Gateway API for advanced ingress."
+        },
+        {
+          "title": "09 06 What is a Operator?",
+          "duration": "5:53",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how Kubernetes operators automate the full lifecycle of complex apps like MongoDB and Kafka, using CRDs and custom resources to enable backups, upgrades, recovery, and without downtime."
+        },
+        {
+          "title": "09 07 Controllers vs Operators",
+          "duration": "2:30",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Compare controllers and operators in Kubernetes: controllers monitor desired versus actual state and reconcile them, while operators manage the full life cycle of complex apps using custom resource definitions."
+        },
+        {
+          "title": "09 08 What is the need for Helm?",
+          "duration": "7:36",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Helm bundles Kubernetes YAML files into a single reusable chart, reducing duplication. It enables single-command installs or upgrades across dev, QA, staging, and production with templates and values.yaml."
+        },
+        {
+          "title": "09 09 What is Kustomize?",
+          "duration": "5:47",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore customize, a built-in kubectl feature that customizes kubernetes yaml files using overlays and patch files. It reduces duplication across dev, QA, stage, and prod while applying environment-specific changes."
+        },
+        {
+          "title": "09 10 Compare Kustomize vs Helm",
+          "duration": "2:27",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Compare kustomize and helm for Kubernetes: customize uses overlays and patches on base YAML for environment-specific edits, while helm packages apps as charts with Go templating and values."
+        },
+        {
+          "title": "09 11 How can you implement GitOps with Argo CD in Kubernetes?",
+          "duration": "4:41",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how to implement gitops with Argo CD in Kubernetes by syncing git-defined desired state with live cluster, enabling auto or manual sync, kubectl deployments, and audit trails for rollbacks."
+        },
+        {
+          "title": "HALF WAY STAGE How to take care of yourselves",
+          "duration": "1:53",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Prioritize your wellbeing by getting adequate sleep, maintaining a balanced diet, and incorporating regular exercise; a 30-second stretch break boosts brain function and reduces stress."
+        }
+      ]
+    },
+    {
+      "sectionNumber": 10,
+      "header": "AWS, Azure & GCP Cloud Core - Compute, Storage & Databases 24 lectures • 3hr 5min",
+      "itemCount": 24,
+      "items": [
+        {
+          "title": "Ready to Learn Cloud - [RESOURCES LINKED INSIDE]",
+          "duration": "0:47",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": ""
+        },
+        {
+          "title": "00 Getting Started with Cloud Interview AWS, Azure and Google Cloud Interview",
+          "duration": "3:02",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore cloud fundamentals across AWS, Azure, and Google Cloud, covering storage, databases, networking, AI, ML, generative AI, and security, plus service models, regions, data formats, and cost management."
+        },
+        {
+          "title": "01 01 What is Cloud and What are its advantages",
+          "duration": "4:12",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore how cloud enables on-demand infrastructure, scalable resources, and global deployment, with pay-for-what-you-use pricing, automatic scaling, and secure, compliant services."
+        },
+        {
+          "title": "01 02 Region vs Zones vs EdgeLocations",
+          "duration": "13:22",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Compare regions, zones, and edge locations to understand low latency, high availability, fault tolerance, and global content delivery through a content delivery network, with multi-regions for geo redundancy."
+        },
+        {
+          "title": "01 03 On premise vs Hybrid Cloud vs Multi Cloud",
+          "duration": "5:17",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore on premise, hybrid cloud, and multi-cloud models, comparing ownership, scalability, and security, including complex integration, data synchronization, and step-by-step cloud adoption strategies."
+        },
+        {
+          "title": "01 04 IaaS vs PaaS vs SaaS vs Serverless",
+          "duration": "14:01",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explain IaaS, PaaS, SaaS, and serverless, and choose where to offload control to the cloud provider. Illustrate with examples like EC2, Elastic Beanstalk, RDS, and Cloud Functions."
+        },
+        {
+          "title": "01 05 What is Virtualization",
+          "duration": "4:17",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore virtualization, turning a single physical server into multiple isolated virtual machines with a hypervisor, boosting resource utilization and enabling flexible deployment on AWS, Azure, and Google Cloud."
+        },
+        {
+          "title": "01 06 How can you create Virtual Machines in the cloud",
+          "duration": "15:02",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "discover how to create cloud virtual machines with flexible os, hardware, and software. select appropriate images, instance types, disks, networking, auto scaling, and cost options to optimize performance."
+        },
+        {
+          "title": "01 07 Architectural aspects about virtual machines in the cloud",
+          "duration": "14:27",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore vertical and horizontal scaling, auto scaling, and load balancing for resilient multi-zone virtual machines. Emphasize observability, health checks, disaster recovery, and tenancy options like shared and dedicated hosts."
+        },
+        {
+          "title": "01 08 What are the Compute Options in Cloud",
+          "duration": "7:10",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore cloud compute options from IaaS to serverless, including VM-based deployments, PaaS with Elastic Beanstalk and App Engine, FaaS with Lambda and functions, container as a service, and Kubernetes."
+        },
+        {
+          "title": "02 00 Cloud Storage and Databases AWS, Azure and Google Cloud Interview",
+          "duration": "2:40",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore cloud storage and database services, comparing availability, durability, and consistency. Understand RTO and RPO, data formats, and data stores for structured, semi-structured, and unstructured data."
+        },
+        {
+          "title": "02 01 Compare Availability vs Durability vs Consistency",
+          "duration": "14:49",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Compare availability, durability, and consistency to ensure data is accessible when needed, survives failures over time, and stays consistent across replicas with appropriate models."
+        },
+        {
+          "title": "02 02 Compare RTO vs RPO",
+          "duration": "7:01",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Compare recovery time objective (RTO) and recovery point objective (RPO), explaining how downtime and data loss define strategies from backups and snapshots to active-active replication with automatic failover."
+        },
+        {
+          "title": "02 03 Compare Data Formats vs Data Stores",
+          "duration": "4:39",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore data formats and data stores, matching structured, semi-structured, and unstructured data (JSON, XML, and tables) to relational, NoSQL, analytical databases, and object, block, or file storage."
+        },
+        {
+          "title": "02 04 Where is Structured Data stored OLAP vs OLTP",
+          "duration": "13:05",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore structured data through OLTP and OLAP, comparing row-based transactional databases with column-based analytical warehouses, and learn global versus regional cloud deployments in AWS, Azure, and Google Cloud."
+        },
+        {
+          "title": "02 05 Where is Semi Structured Data stored NoSQL Databases",
+          "duration": "12:41",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore semi-structured data and why it needs flexible storage, then dive into NoSQL databases: document, key-value, graph, and column-family, with examples like DynamoDB and Firestore."
+        },
+        {
+          "title": "02 06 Where is Unstructured Data stored File, Block, or Object storage",
+          "duration": "5:58",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore unstructured data, why it's needed, and the three storage types: block, file, and object—covering use cases, access patterns, and REST-based scalability."
+        },
+        {
+          "title": "02 07 What is Block Storage",
+          "duration": "9:44",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how cloud block storage attaches raw volumes to virtual machines as boot and data disks, with persistent options like EBS, managed disks, and persistent disks versus temporary local disks."
+        },
+        {
+          "title": "02 08 What is File Storage",
+          "duration": "2:58",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore file storage, a folder and file system that enables shared access via network drive, with backups, snapshots, and versioning on AWS EFS/FSX, Azure files, and Google Cloud File Store."
+        },
+        {
+          "title": "02 09 What is Object Storage",
+          "duration": "10:30",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore cloud object storage for unstructured data, using buckets and keys with a REST API, featuring versioning, scalable tiers (standard, infrequent access, archive), lifecycle rules, and global accessibility."
+        },
+        {
+          "title": "02 10 What is Hybrid Storage",
+          "duration": "3:04",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore hybrid storage that bridges on-premises and cloud storage, using AWS Storage Gateway, Azure File Sync, and Google Cloud Firestore with hybrid connectivity to balance cost, speed, and control."
+        },
+        {
+          "title": "02 11 What is the need for Data Analytics",
+          "duration": "7:00",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Integrate data analytics to transform raw data from weather, transactions, IoT, and social feeds into insights that drive data-driven decisions, through ingestion, processing, storing in a data warehouse, and visualization."
+        },
+        {
+          "title": "02 12 Compare Data Warehouse vs Data Lake",
+          "duration": "6:13",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Compare data warehouse and data lake, explaining how warehouses store structured data for fast queries while data lakes store raw, unprocessed data of multiple formats for flexible ai and analytics."
+        },
+        {
+          "title": "How to be Productive - 3 Tips",
+          "duration": "2:43",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Minimize distractions and find your productivity zone to maintain focus. Use the Pomodoro technique—25 minutes of work, 5 minutes of break—to structure study for cloud interview prep."
+        }
+      ]
+    },
+    {
+      "sectionNumber": 11,
+      "header": "AWS, Azure & GCP Cloud Advanced - Networking, Security, Cost & AI 37 lectures • 2hr 51min",
+      "itemCount": 37,
+      "items": [
+        {
+          "title": "Ready to Learn Cloud - [RESOURCES LINKED INSIDE]",
+          "duration": "1:16",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": ""
+        },
+        {
+          "title": "03 Asynchronous Communication in the Cloud AWS, Azure, Google Cloud Interview",
+          "duration": "0:58",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore asynchronous communication in the cloud and compare it to synchronous patterns. Examine queue-based (pull), publish-subscribe (push), streaming data, event buses, workflow orchestration, and respective cloud services."
+        },
+        {
+          "title": "03 01 Why Asynchronous Communication",
+          "duration": "11:13",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore why asynchronous communication decouples systems and boosts resilience by using queues, events, and workflows, while contrasting it with synchronous patterns."
+        },
+        {
+          "title": "03 02 What is Queue based Messaging - Pull",
+          "duration": "4:55",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore queue based, or pull based, messaging to decouple producers and consumers, enabling reliable delivery with retries and dead letter queue using AWS SQS, Azure Queue Storage, and Google Pub/Sub."
+        },
+        {
+          "title": "03 03 What is Publish Subscribe Messaging - Push",
+          "duration": "4:31",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore publish-subscribe push-based messaging on a topic that fans out an event to multiple subscribers—email, SMS, API, and functions—with AWS SNS, Azure Event Grid, and Google Cloud Pub/Sub."
+        },
+        {
+          "title": "03 04 What is the need for Streaming Data",
+          "duration": "4:42",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore streaming data, its real-time processing from producers through processors to dashboards and alerts, and cloud services like Kinesis Data Streams, Azure Event Hubs, and Google Cloud Pub Sub."
+        },
+        {
+          "title": "03 05 Why do we need an Event Bus",
+          "duration": "8:48",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore why an event bus is needed to process cloud service, partner, and custom events, set up event sources, filters, and targets, and enable cloud events standard compatibility across platforms."
+        },
+        {
+          "title": "03 06 What is the need for Workflow Orchestration",
+          "duration": "3:18",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Coordinate multi-step workflows with orchestration to automate onboarding tasks, define steps with decision logic, retries, and event or schedule triggers, while tracking progress across AWS, Azure, and Google Cloud."
+        },
+        {
+          "title": "04 00 Networking in the Cloud AWS, Azure and Google Cloud Interview",
+          "duration": "1:50",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore virtual networks (vnets or vpcs) and subnets, and learn CIDR block configuration. Examine gateways, firewalls, hybrid networking, and DNS services across cloud platforms."
+        },
+        {
+          "title": "04 01 What is the purpose of Virtual Networks and Subnets in the Cloud",
+          "duration": "6:10",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Virtual networks create isolated private cloud environments that keep inter-service traffic inside the network, and subnets separate public from private resources with controlled access."
+        },
+        {
+          "title": "04 02 What is the need for CIDR Blocks in Networking",
+          "duration": "3:49",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore why CIDR blocks are essential in cloud networking, enabling structured IP address ranges for virtual networks and subnets within VPCs, using IPv4 prefix notation like /24."
+        },
+        {
+          "title": "04 03 Why are Gateways essential in cloud networking",
+          "duration": "7:44",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how gateways bridge cloud networks and external networks, enabling secure internet access, outbound-only for private subnets via a nat gateway, and encrypted connections to on-premises with a vpn gateway."
+        },
+        {
+          "title": "04 04 What purpose do Instance Level and Network Level Firewalls serve",
+          "duration": "4:33",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explain how instance level and network level firewalls control inbound and outbound traffic with IP, port, and protocol rules, including SSH on port 22 and HTTPS on port 443."
+        },
+        {
+          "title": "04 05 What is the need for Hybrid Networks",
+          "duration": "3:33",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Understand how hybrid networks securely connect on-premises data centers with cloud environments using VPN or dedicated private networks for low-latency access, migration, and disaster recovery."
+        },
+        {
+          "title": "04 06 Why do you need DNS service in Cloud",
+          "duration": "3:20",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore why a cloud dns service is essential, translating friendly domain names into ip addresses, enabling global routing, health checks, failover, and internal private name resolution for services and apis."
+        },
+        {
+          "title": "04 07 Networking Components Services Across Cloud Platforms",
+          "duration": "5:54",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Map AWS, Azure, and Google Cloud networking concepts, including VPC, VNet, subnets, CIDR blocks, gateways, firewalls, DNS, VPC peering, private link or private service connect, flow logs, and hybrid connectivity."
+        },
+        {
+          "title": "05 00 Cost Management in the Cloud AWS, Azure and Google Cloud Interview",
+          "duration": "1:29",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore cost of ownership for cloud vs on-premises, compare capex and opex, and contrast consumption-based and fixed pricing across AWS, Azure, and Google Cloud; learn FinOps and cost management tools."
+        },
+        {
+          "title": "05 01 What is Total Cost of Ownership TCO",
+          "duration": "3:44",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore the total cost of ownership, the complete cost of owning, operating, and maintaining a system, including infrastructure, licensing, networking, data ingress and egress, and cloud versus on-premises decisions."
+        },
+        {
+          "title": "05 02 Compare CapEx vs OpEx",
+          "duration": "2:49",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Compare capital expenditure and operational expenditure, detailing one-time investments in infrastructure or licenses versus pay-as-you-go cloud services, with examples like reserved instances, on-demand virtual machines, and SaaS."
+        },
+        {
+          "title": "05 03 Compare Consumption Based Pricing vs Fixed Price Pricing",
+          "duration": "2:16",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Compare consumption-based pricing, where you pay for what you use, with fixed price pricing, where you pay for uptime regardless of usage, serverless functions, API calls, storage, VMs, and Kubernetes."
+        },
+        {
+          "title": "05 04 Best Practices for Managing Cloud Costs",
+          "duration": "3:40",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Estimate cloud costs before deployment with pricing calculators, monitor weekly costs, and involve stakeholders. Tag resources, optimize usage, and favor platform as a service to reduce overhead."
+        },
+        {
+          "title": "05 05 What is FinOps",
+          "duration": "4:49",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "FinOps is a collaborative framework that tracks, optimizes, and forecasts cloud spending, with centralized visibility and decentralized ownership across engineering, finance, and business teams, for cost efficiency without slowing innovation."
+        },
+        {
+          "title": "05 06 What are the Key Cost Management Tools in Different Cloud Platforms",
+          "duration": "4:46",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Discover key cloud cost management tools across AWS, Azure, and Google Cloud, including cost visibility, budgets and alerts, price estimation, tagging, savings plans, idle resource detection, and cost anomaly detection."
+        },
+        {
+          "title": "06 00 AI, ML and Generative AI in the Cloud AWS, Azure & Google Cloud Interview",
+          "duration": "0:38",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore the distinctions between AI, ML, and generative AI, map the machine learning lifecycle, and review managed services across AWS, Azure, and Google Cloud for implementing AI solutions."
+        },
+        {
+          "title": "06 01 Compare AI vs ML",
+          "duration": "5:49",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Clarify the difference between artificial intelligence and machine learning, showing how machine learning learns from data to build predictive models, while artificial intelligence has a broader scope."
+        },
+        {
+          "title": "06 02 What are the Key Steps in Machine Learning Lifecycle",
+          "duration": "3:58",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore the machine learning lifecycle by outlining data ingestion, preparation, model training, deployment, and ongoing management, with practical examples like spam detection and real-world data challenges."
+        },
+        {
+          "title": "06 03 What is Generative AI",
+          "duration": "9:42",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Generative AI, a subset of machine learning, creates new content—text, code, images, and videos—by learning from massive data and foundation models."
+        },
+        {
+          "title": "06 04 How did the ML landscape change after Generative AI",
+          "duration": "9:10",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore how generative AI reshapes the machine learning landscape, comparing pre-built ML APIs, AutoML, and custom models, with foundation models and cloud APIs for text, speech, image, and code tasks."
+        },
+        {
+          "title": "06 05 Managed Services In Different Cloud Platforms for AI and ML",
+          "duration": "5:41",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Discover how to use managed AI and ML services across AWS, Azure, and Google Cloud, from pre-trained APIs and foundation models to AutoML and custom training."
+        },
+        {
+          "title": "07 00 Security in the Cloud AWS, Azure and Google Cloud Interview",
+          "duration": "1:49",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore cloud security, including key management services, encryption (symmetric and asymmetric), encryption at rest and in transit, certificates, HTTPS, mutual TLS, DDoS protection, and OWASP top ten with shift-left security."
+        },
+        {
+          "title": "07 01 What is Key Management Service",
+          "duration": "8:28",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore how encryption protects data at rest and in transit using symmetric and asymmetric keys, and learn how cloud key management services and dedicated hardware security modules safeguard key material."
+        },
+        {
+          "title": "07 02 Encryption at Rest vs Encryption In Transit",
+          "duration": "9:09",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Understand encryption at rest and in transit, from kms or hsm-backed storage protection to https and mutual tls secured by certificates."
+        },
+        {
+          "title": "07 03 What are DDoS Attacks",
+          "duration": "2:35",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn what distributed denial of service attacks are, how fake traffic causes downtime and revenue loss, and how protections and AWS Shield, Azure DDoS, and Cloud Armor mitigate them."
+        },
+        {
+          "title": "07 04 What are CVEs",
+          "duration": "3:13",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn what CVEs are and how unique IDs enable automated vulnerability scanning and severity scoring. See how AWS Inspector, Defender for Cloud, and Container Analysis track and patch risks."
+        },
+        {
+          "title": "07 05 Where Does OWASP Fit in Cloud Application Security",
+          "duration": "3:36",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore how the OWASP top ten guides cloud application security, prioritizing common threats like broken access control, insecure configurations, and injection flaws to secure web apps."
+        },
+        {
+          "title": "07 06 Why Application Firewall in Cloud",
+          "duration": "2:51",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Protect cloud apps by deploying a web application firewall that inspects incoming requests and blocks threats like SQL injection, cross-site scripting, and other OWASP top ten attacks."
+        },
+        {
+          "title": "07 07 Why Shift Left Security",
+          "duration": "4:39",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn to shift left security by integrating checks into the dev process, using SAST, software composition analysis, and secrets scanning across CI/CD pipelines, containers, and IaC to fix issues early."
+        }
+      ]
+    },
+    {
+      "sectionNumber": 12,
+      "header": "Terraform & IaC - HCL, State & Modules 39 lectures • 3hr 7min",
+      "itemCount": 39,
+      "items": [
+        {
+          "title": "Ready to Learn Terraform - [RESOURCES LINKED INSIDE]",
+          "duration": "1:20",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": ""
+        },
+        {
+          "title": "01 Introduction to Terraform",
+          "duration": "1:33",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Discover what Terraform is, why to use it, and how it compares with Ansible in infrastructure as code. Learn about providers and plugins that enable resource creation and cloud authentication."
+        },
+        {
+          "title": "01 01 What is Terraform?",
+          "duration": "5:57",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore how Terraform automates infrastructure as code to provision and manage consistent dev, qa, staging, and production environments across cloud providers with CI/CD."
+        },
+        {
+          "title": "01 02 When should you use and when should you NOT use Terraform?",
+          "duration": "6:47",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn when to use Terraform and when not to, focusing on fine-grained configuration management, small infrastructures, ui-based provisioning, version control, and the shift to immutable, multi-cloud deployments."
+        },
+        {
+          "title": "01 03 How does Terraform compare to other tools that help with Infrastructure as",
+          "duration": "5:37",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Compare Terraform with cloud-specific tools like AWS CloudFormation, Azure Resource Templates or Bicep, and Google Cloud Deployment Manager, and contrast cloud-neutral options such as Pulumi for infrastructure provisioning."
+        },
+        {
+          "title": "01 04 Compare Terraform vs Ansible",
+          "duration": "4:22",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Compare Terraform and Ansible, highlighting Terraform's declarative infrastructure provisioning and Ansible's imperative configuration management, including state tracking, language formats, and cloud versus on-premises use."
+        },
+        {
+          "title": "01 05 How can you use Terraform to create resources?",
+          "duration": "10:38",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore using Terraform to create cloud resources with a HashiCorp configuration file, an aws provider, and resources like an s3 bucket and iam user, including versioning and plan, apply, destroy."
+        },
+        {
+          "title": "01 06 Why is Terraform called a Declarative Tool?",
+          "duration": "7:05",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Terraform uses a declarative approach to define infrastructure as code, compares the desired state with the local state and a state file, and applies only the necessary changes."
+        },
+        {
+          "title": "01 07 Explain a Few Commands That Are Frequently Used with Terraform",
+          "duration": "2:52",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore key Terraform commands: validate checks syntax, format enforces style, init sets up the directory and providers; plan, apply, and destroy manage cloud infrastructure."
+        },
+        {
+          "title": "01 08 What is the Terraform Plugin Architecture?",
+          "duration": "6:24",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore Terraform's plugin architecture, a modular system that uses provider plugins to manage AWS, Azure, Google Cloud, and external providers, while keeping the core lightweight."
+        },
+        {
+          "title": "01 09 How Can Terraform Providers Authenticate to Cloud Platforms?",
+          "duration": "5:32",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how Terraform providers securely authenticate to cloud platforms using environment variables, shared credential files, or IAM roles, with a focus on avoiding hardcoded credentials."
+        },
+        {
+          "title": "02 Terraform Language - HCL",
+          "duration": "1:43",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore HashiCorp configuration language (HCL) and Terraform core concepts such as variables, locals, data sources, resources, and a provisioner, and learn to provision an EC2 instance."
+        },
+        {
+          "title": "02 01 Why did HashiCorp create the HCL (HashiCorp Configuration Language)?",
+          "duration": "2:53",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore why HashiCorp created HCL, a purpose-built, human readable, domain-specific language for infrastructure, and how Terraform provides static validation to prevent errors."
+        },
+        {
+          "title": "02 02 What are the core concepts of HCL? Explain with a practical example",
+          "duration": "7:06",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Discover the core hcl concepts: providers, resources, variables, locals, and outputs, through practical aws examples like iam users, s3 buckets, and dynamodb, using terraform."
+        },
+        {
+          "title": "02 03 Why do we need variables in Terraform?",
+          "duration": "8:09",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Understand why variables matter in Terraform, including blocks, defaults, descriptions, and validation, and how to override values with -var, -var-file, or environment variables."
+        },
+        {
+          "title": "02 04 What is the difference between locals and variables in Terraform?",
+          "duration": "3:35",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore how Terraform locals provide internal, reusable values to simplify logic and reduce repetition. Contrast them with variables, which are configurable from outside to override defaults."
+        },
+        {
+          "title": "02 05 What is a Data Source in Terraform?",
+          "duration": "6:27",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore how data sources in Terraform read existing cloud resources such as VPCs, subnets, security groups, and AMIs, enabling reuse to integrate with existing infrastructure and reduce hard coding."
+        },
+        {
+          "title": "02 06 How do resources compare to data sources in Terraform?",
+          "duration": "3:27",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Compare resources and data sources in Terraform. Resources create, update, or destroy infrastructure, while data blocks read existing resources and fetch IDs for dynamic references during plan and apply."
+        },
+        {
+          "title": "02 07 What is the purpose of Provisioners in Terraform?",
+          "duration": "7:10",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Discover how Terraform provisioners run remote or local commands after resource creation to install software, bootstrap apps, and perform lightweight configuration when tools like Ansible or Puppet aren’t needed."
+        },
+        {
+          "title": "02 08 How do you create an EC2 instance using Terraform?",
+          "duration": "8:28",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how to create an EC2 instance with Terraform in the default VPC, attach a security group, and provision an Apache web server using a provisioner."
+        },
+        {
+          "title": "03 Terraform State Management",
+          "duration": "1:07",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore Terraform state management, including desired, known, and actual states, plus remote backend options, locking, encryption, and migrating state between local and remote backends."
+        },
+        {
+          "title": "03 01 What is the need for Terraform State?",
+          "duration": "4:24",
+          "isPreview": true,
+          "isRolePlay": false,
+          "description": "Understand why Terraform state is essential for tracking infrastructure changes and detecting drift. Learn how the terraform.tfstate file stores resource metadata to enable safe plan, apply, and refresh."
+        },
+        {
+          "title": "03 02 What are Desired, Known and Actual States?",
+          "duration": "9:59",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Define infrastructure with Terraform by writing the desired state in code, compare it with known and actual states to detect drift, then plan and apply to sync EC2 and S3."
+        },
+        {
+          "title": "03 03 What are the Options for Storing Terraform State?",
+          "duration": "3:58",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Compare local storage and remote backends for terraform state, showing how S3, Azure Blob, Google Cloud Storage, or Terraform Cloud enable team collaboration, locking, and recovery."
+        },
+        {
+          "title": "03 04 Practical Example Remote Backend State Management + Locking",
+          "duration": "5:52",
+          "isPreview": true,
+          "isRolePlay": false,
+          "description": "Enable remote backend state management with terraform by storing the state in an s3 bucket with versioning and aes-256 encryption, and lock with dynamodb to prevent concurrent applies."
+        },
+        {
+          "title": "03 05 Remote Backend FAQ",
+          "duration": "3:53",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Discover the benefits of remote backends for Terraform, including secure encrypted state storage, automatic backups and versioning, CI/CD automation, and lock-based collaboration with DynamoDB."
+        },
+        {
+          "title": "03 06 Scenarios with Terraform State",
+          "duration": "4:22",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore how to manage Terraform state, why git is unsuitable for state storage, and the importance of remote backends with versioning, locking, and regular backups."
+        },
+        {
+          "title": "03 07 How do you migrate a state file from a local backend to a remote backend?",
+          "duration": "2:01",
+          "isPreview": true,
+          "isRolePlay": false,
+          "description": "Configure a remote Terraform backend with an S3 bucket, key, region, optional DynamoDB locking, and encryption, then run terraform init -migrate-state to migrate local state and verify with a plan."
+        },
+        {
+          "title": "03 08 What is the need for Data Source of Type Terraform Remote State?",
+          "duration": "5:14",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Use the Terraform remote state data source to read outputs from another project's remote state, enabling cross-project sharing of values like VPC IDs while maintaining read-only access and modular configurations."
+        },
+        {
+          "title": "04 Terraform Best Practices",
+          "duration": "1:15",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Master Terraform best practices, including file types, a recommended project structure, and the use of modules with examples. Implement workspace-based environment separation, consider Terraform Enterprise, and apply immutable server practices."
+        },
+        {
+          "title": "04 01 What are the different file types used in Terraform?",
+          "duration": "6:15",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore terraform file types, including .tf and tf.json, and learn how multiple files like main.tf, variables.tf, and outputs.tf are merged before apply, plus tfvars and remote backend state management."
+        },
+        {
+          "title": "04 02 Can you recommended a Terraform Project File Structure?",
+          "duration": "2:58",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn a recommended terraform project file structure that improves readability by splitting into main.tf, variables.tf, outputs.tf, provider.tf, and backend.tf. Use dev.tf and stage.tf with locals.tf and terraform.tfvars for environment-specific workflows."
+        },
+        {
+          "title": "04 03 What are Terraform Modules?",
+          "duration": "10:08",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore how Terraform modules enable reusable, consistent infrastructure across projects by packaging VMs, VPCs, and databases into input and output driven modules, with local, remote, and registry options."
+        },
+        {
+          "title": "04 04 What is the need for Terraform Workspaces?",
+          "duration": "2:59",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Discover how Terraform workspaces manage isolated state across dev, QA, stage, and prod using the same code, enabling safe testing and multi-environment provisioning."
+        },
+        {
+          "title": "04 05 Explain a Sample Step By Step Workflow of Using Two Workspaces",
+          "duration": "3:24",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn a step-by-step workflow for using two terraform workspaces, dev and qa, including creating, selecting, plan and apply for each environment with isolated state and per-environment variable files."
+        },
+        {
+          "title": "04 06 When do you use Terraform Enterprise?",
+          "duration": "2:48",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore when to use Terraform Enterprise, a self-hosted or SaaS HashiCorp solution for Terraform at scale. It provides workspaces, organizations, access control, policy enforcement, private module registry, and remote state."
+        },
+        {
+          "title": "04 07 Explain a Few Terraform Best Practices",
+          "duration": "3:37",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Automate infrastructure with ci/cd to validate, plan, and apply Terraform changes. Pin versions, organize modules, use remote backends with workspace isolation, and tag resources."
+        },
+        {
+          "title": "04 08 What are Immutable Servers?",
+          "duration": "4:55",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore immutable servers, contrast with mutable servers, and learn how provisioning a new server with updated configuration, redirecting traffic, and decommissioning old servers ensure consistency, rollback, and easier debugging."
+        },
+        {
+          "title": "All Work and No Play Make Adam and Eve Dull Kids",
+          "duration": "1:15",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore how hard work and regular breaks lead to exploration, illustrated through trekking experiences from the Annapurna Base Camp to the Swiss Alps."
+        }
+      ]
+    },
+    {
+      "sectionNumber": 13,
+      "header": "Git & GitHub - Branching, Merging & Git Tools 28 lectures • 2hr 7min",
+      "itemCount": 28,
+      "items": [
+        {
+          "title": "Ready to Learn Git - [RESOURCES LINKED INSIDE]",
+          "duration": "1:12",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": ""
+        },
+        {
+          "title": "01 00 Introduction to Git",
+          "duration": "2:44",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Discover git as a distributed version control system with snapshot-based commits. Learn its layered workflow from working directory and staging area to local and remote repos, including pushing to GitHub."
+        },
+        {
+          "title": "01 01 Why is Version Control Essential?",
+          "duration": "1:57",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Version control tracks changes to code over time, enabling collaboration among many developers. It preserves history and supports branching for multiple environments and releases."
+        },
+        {
+          "title": "01 02 How Does Git Distributed Version Control Improve Collaboration",
+          "duration": "4:25",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Discover how git distributed version control boosts collaboration and efficiency by providing complete history on every local clone, enabling offline work, fast local operations, and no single point of failure."
+        },
+        {
+          "title": "01 03 Why is Git Snapshot System a Game Changer?",
+          "duration": "5:44",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore how Git's snapshot-based system stores complete file versions at each commit, enabling fast, local access, reliable merging, and simple retrieval of older versions, unlike delta-based systems."
+        },
+        {
+          "title": "01 04 Give a Short History of Git",
+          "duration": "5:17",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Trace git’s history from its 2005 linux kernel origins to its status as the golden standard, guided by speed, security, and decentralization, with GitHub enabling collaboration and CI/CD."
+        },
+        {
+          "title": "01 05 What are some of the popular Version Control Systems before Git?",
+          "duration": "3:15",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore popular version control systems before Git, including CVS, Concurrent Versions System, Subversion, and Perforce, highlighting centralized architectures, limitations, and their use in game development."
+        },
+        {
+          "title": "01 06 What is GitHub?",
+          "duration": "5:32",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore GitHub, a web-based platform built on git that enhances collaboration and project management with features like pull requests, code review, issue tracking, discussions, and CI/CD via GitHub Actions."
+        },
+        {
+          "title": "01 07 Can you give a Practical Example of Creating a New Git Repo and Pushing it",
+          "duration": "9:57",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how to create a local git repository, add files, commit changes, and push to a GitHub remote, enabling version control and team collaboration."
+        },
+        {
+          "title": "01 08 How Git Organizes and Stores Your Code",
+          "duration": "7:08",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore how git organizes code into a working directory, index, local repository, and remote repository, using add, commit, and push to manage history, collaboration, and backups."
+        },
+        {
+          "title": "01 09 How a File Moves Through Git From Untracked to Pushed",
+          "duration": "5:53",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how a file moves from untracked to pushed in git, using add, commit, and push across the local clone, staging area (index), and remote repository."
+        },
+        {
+          "title": "01 10 What happens in the background when you commit code? (git commit)",
+          "duration": "3:01",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore what happens after you commit: staging area moves to the local object database and a tree snapshot is created. It links to the previous commit with metadata, forming history."
+        },
+        {
+          "title": "02 00 Git Branching",
+          "duration": "0:55",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore why branching matters in Git, review fast-forward merges, merge commits, and conflicts, and compare Git flow, GitHub flow, trunk based development, forking versus cloning, and detached head."
+        },
+        {
+          "title": "02 01 What is the need for Branching in Git?",
+          "duration": "4:38",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Discover why branching in git enables parallel work on features and bug fixes, using git switch and git branch to create, switch, merge, and delete branches."
+        },
+        {
+          "title": "02 02 Give Examples of Different Types of Branches with a Practical Example",
+          "duration": "7:05",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Explore common branch types in git—integration and feature branches—through a practical example of creating, developing, and merging features back into the integration branch for releases."
+        },
+        {
+          "title": "02 03 Fast Forward Merge vs Merge Commit vs Merge Conflict",
+          "duration": "8:46",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Master fast forward merges, merge commits, and merge conflicts in git; understand when the main branch hasn't moved, why two-parent commits arise, and how to resolve conflicts."
+        },
+        {
+          "title": "02 04 Compare Gitflow vs GitHub Flow vs Trunk Based Development",
+          "duration": "10:29",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Compare Git flow, GitHub flow and trunk based development to understand their structures and trade-offs. Git flow uses main, develop, feature and release branches for safe parallel development."
+        },
+        {
+          "title": "02 05 What is a Forking?",
+          "duration": "5:34",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Fork a public GitHub repository to create a personal copy, branch your changes, test thoroughly, fetch upstream updates, and open a pull request to the original project."
+        },
+        {
+          "title": "02 06 Forking vs Cloning",
+          "duration": "3:23",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Compare forking and cloning to decide when to contribute to a project versus explore code. Fork creates a personal GitHub copy with pull requests; clone yields a local copy."
+        },
+        {
+          "title": "02 07 What is Detached HEAD in Git?",
+          "duration": "2:26",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Understand what a detached head is in git, how checking out a commit places you on a specific commit rather than a branch, and why creating a branch preserves changes."
+        },
+        {
+          "title": "03 00 Git Other Features You Need To Know",
+          "duration": "2:01",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Master cherry picking, tags, stashing, .gitignore, and git bisect to manage commits and locate bugs, while using shortcuts, aliases, config, and hooks to enforce commit standards."
+        },
+        {
+          "title": "03 01 How Can You Move a Specific Commit to Another Branch? (Cherry Pick)",
+          "duration": "3:09",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how to move a specific commit to another branch using git cherry-pick, including handling conflicts, selecting single or multiple commits, and pushing to remote after testing."
+        },
+        {
+          "title": "03 02 How Can You Mark Important Milestones in Your Project?",
+          "duration": "3:52",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how to mark project milestones with git tags, using lightweight and annotated tags to pin release versions, reference stable builds, and trigger CI/CD pipelines."
+        },
+        {
+          "title": "03 03 How Can You Pause Your Work and Come Back Later Without Losing Anything? (",
+          "duration": "4:30",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Pause your work with git stash to save uncommitted changes and switch branches without losing progress. Restore with git stash pop or apply, then manage stashes with drop or clear."
+        },
+        {
+          "title": "03 04 How Can You Keep Unwanted Files Out of Your Git Repository?",
+          "duration": "2:17",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn how to keep unwanted files out of your git repo with a .gitignore file, specifying patterns for logs, temp files, secrets, and node_modules, and commit it early."
+        },
+        {
+          "title": "03 05 Scenario How to Quickly Find the Commit That Introduced a Bug in Git",
+          "duration": "5:28",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn to quickly locate the commit that introduced a bug using git bisect, a binary search that narrows the range between good and bad commits. Use git bisect start, mark bad and good, test mid commits, then reset."
+        },
+        {
+          "title": "03 06 Scenario How Can You Create Git Shortcuts to Save Time and Type Less?",
+          "duration": "2:23",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Configure git aliases to create shortcuts for common commands, apply global settings, and save time with examples like s3 for status, cm for commit, and lg for log."
+        },
+        {
+          "title": "03 07 How Do You Enforce Commit Message Standards Using Git Hooks?",
+          "duration": "3:35",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Learn to enforce commit message standards with Git hooks, using a regex to require capital letters and minimum length, configured in .git/hooks/commit_message for team consistency and readable history."
+        }
+      ]
+    },
+    {
+      "sectionNumber": 14,
+      "header": "Mock Interviews - Docker 9 lectures0",
+      "itemCount": 9,
+      "items": [
+        {
+          "title": "Docker Mock Interview - Part 1: Container Fundamentals & Architecture",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Docker Mock Interview - Part 2: Building Docker Images",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Docker Mock Interview - Part 3: Image Optimization & Standards",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Docker Mock Interview - Part 4: Container Runtime & Management",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Docker Mock Interview - Part 5: Data Persistence & Volumes",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Docker Mock Interview - Part 6: Docker Networking",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Docker Mock Interview - Part 7: Container Security",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Docker Mock Interview - Part 8: Docker Compose & Multi-Container Applications",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Docker Mock Interview - Part 9: Troubleshooting & Runtime Internals",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "sectionNumber": 15,
+      "header": "Mock Interviews - Kubernetes 14 lectures0",
+      "itemCount": 14,
+      "items": [
+        {
+          "title": "Kubernetes Mock Interview - Part 1: Kubernetes Landscape & Why It Exists",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Kubernetes Mock Interview - Part 2: Cluster Architecture & Core Workload Objects",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Kubernetes Mock Interview - Part 3: Services & Service Discovery",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Kubernetes Mock Interview - Part 4: Ingress & Gateway API",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Kubernetes Mock Interview - Part 5: Labels, Selectors, Namespaces & the Declarative Model",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Kubernetes Mock Interview - Part 6: Autoscaling",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Kubernetes Mock Interview - Part 7: Storage & Volume Provisioning",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Kubernetes Mock Interview - Part 8: Stateful Workloads & Configuration",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Kubernetes Mock Interview - Part 9: Cluster Security & RBAC",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Kubernetes Mock Interview - Part 10: Scheduling & Workload Placement",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Kubernetes Mock Interview - Part 11: Disruption, Node Maintenance & Pod Troubleshooting",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Kubernetes Mock Interview - Part 12: Observability",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Kubernetes Mock Interview - Part 13: Cluster Interfaces, High Availability & Extensibility",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Kubernetes Mock Interview - Part 14: Packaging, Configuration Management & GitOps",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "sectionNumber": 16,
+      "header": "Mock Interviews - AWS, Azure & Google Cloud 10 lectures0",
+      "itemCount": 10,
+      "items": [
+        {
+          "title": "Cloud Mock Interview - Part 1: Foundations & Deployment Models",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Cloud Mock Interview - Part 2: Virtualization & Compute",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Cloud Mock Interview - Part 3: Storage",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Cloud Mock Interview - Part 4: Databases & Data Analytics",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Cloud Mock Interview - Part 5: Availability, Durability & Disaster Recovery",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Cloud Mock Interview - Part 6: Networking",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Cloud Mock Interview - Part 7: Asynchronous Communication & Event-Driven Architecture",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Cloud Mock Interview - Part 8: Cloud Security",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Cloud Mock Interview - Part 9: Cost Management & FinOps",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Cloud Mock Interview - Part 10: AI, ML & Generative AI",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "sectionNumber": 17,
+      "header": "Mock Interviews - Terraform 6 lectures0",
+      "itemCount": 6,
+      "items": [
+        {
+          "title": "Terraform Mock Interview - Part 1: Positioning & Tool Comparison",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Terraform Mock Interview - Part 2: Workflow, Commands & Providers",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Terraform Mock Interview - Part 3: HCL, Variables & Locals",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Terraform Mock Interview - Part 4: Resources, Data Sources & Provisioners",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Terraform Mock Interview - Part 5: State Management",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Terraform Mock Interview - Part 6: Project Structure, Modules & Best Practices",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "sectionNumber": 18,
+      "header": "Mock Interviews - Git & GitHub 5 lectures0",
+      "itemCount": 5,
+      "items": [
+        {
+          "title": "Git & GitHub Mock Interview - Part 1: Version Control Foundations",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Git & GitHub Mock Interview - Part 2: Git Internals & the File Lifecycle",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Git & GitHub Mock Interview - Part 3: GitHub & Remote Repositories",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Git & GitHub Mock Interview - Part 4: Branching & Merging",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        },
+        {
+          "title": "Git & GitHub Mock Interview - Part 5: Branching Strategies & Team Workflow",
+          "duration": null,
+          "isPreview": false,
+          "isRolePlay": true,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "sectionNumber": 19,
+      "header": "Thank You & Next Steps - Cloud & DevOps Career 1 lecture • 1min",
+      "itemCount": 1,
+      "items": [
+        {
+          "title": "Thank You - Cloud and DevOps Interview Guide",
+          "duration": "1:29",
+          "isPreview": false,
+          "isRolePlay": false,
+          "description": "Celebrate completing the cloud & devops interview guide course and the patience it took. Share success stories in the Q&A and on LinkedIn, and leave a review."
+        }
+      ]
+    }
+  ]
+}

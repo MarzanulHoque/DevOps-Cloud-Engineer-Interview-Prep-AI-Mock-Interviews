@@ -1,0 +1,320 @@
+[
+  {
+    "id": "mock-s15-rp08",
+    "curriculumItemId": "s15-rp08",
+    "sectionId": 15,
+    "domain": "kubernetes",
+    "title": "Kubernetes Mock Interview - Part 8: Stateful Workloads & Configuration",
+    "recommendedMinutes": 11,
+    "difficulty": "intermediate",
+    "scenario": "A team deployed a 3-node PostgreSQL cluster as a Kubernetes `Deployment` sharing one PVC and stuffed database credentials into base64-encoded `Secret` YAML committed straight into Git. Then they complained that updating a mounted `ConfigMap` didn't restart their app automatically.",
+    "questions": [
+      {
+        "prompt": "Why does a `Deployment` break clustered databases, and what specific guarantees does a `StatefulSet` + Headless Service provide instead?",
+        "hint": "Stable ordinal network identity (`db-0.db.ns.svc`), predictable ordered deploy/scale/shutdown (`0->1->2`, reverse terminate), dedicated persistent volume per Pod via `volumeClaimTemplates` that reattaches across reschedules."
+      },
+      {
+        "prompt": "Is base64-encoded Kubernetes `Secret` YAML safe to commit to Git? How do you actually secure and rotate Secrets in production?",
+        "hint": "Base64 is *encoding*, not encryption! Enable KMS encryption at rest in `etcd`, strict RBAC, and keep Git clean using External Secrets Operator (ESO), Secrets Store CSI Driver, or SOPS/Sealed Secrets tied to AWS Secrets Manager / Azure Key Vault / GCP Secret Manager."
+      },
+      {
+        "prompt": "How do apps pick up updated `ConfigMap` or `Secret` values—volume mount vs environment variable vs rolling restart?",
+        "hint": "Env vars (`envFrom`/`valueFrom`) are read once at container startup (NEVER auto-update!). Volume mounts sync eventually via kubelet (unless using `subPath`!), though apps still need file reload or a controlled rollout (hash annotation / Reloader)."
+      }
+    ],
+    "followUps": [
+      "What happens to the PVCs created by a StatefulSet's `volumeClaimTemplates` when you scale the StatefulSet down from 3 replicas to 1, or delete the StatefulSet?",
+      "If you run production Postgres on Kubernetes, when would you use an Operator (e.g., CloudNativePG) versus a managed service like RDS / Azure Database for PostgreSQL / Cloud SQL?"
+    ],
+    "rubric": [
+      "Clearly articulates StatefulSet guarantees (stable DNS/ordinal name, ordered lifecycle, dedicated PVC per replica) vs Deployment.",
+      "Debunks base64 as encryption and recommends KMS etcd encryption + External Secrets Operator / CSI Secrets Store / SOPS.",
+      "Accurately contrasts env var injection (no live reload), mounted volumes (eventual kubelet sync), and `subPath` caveat.",
+      "Knows StatefulSet PVCs are retained on scale-down/delete (to protect data).",
+      "Weighs running stateful DBs with a K8s Operator (CloudNativePG) vs managed cloud databases sensibly."
+    ],
+    "modelAnswer": {
+      "summary": "Clustered databases need `StatefulSet` + Headless Service for stable Pod identities, ordered lifecycle, and dedicated per-Pod PVCs—never a Deployment sharing one disk. Never commit raw base64 `Secret` manifests to Git: encrypt `etcd` with KMS and sync credentials from AWS Secrets Manager, Azure Key Vault, or GCP Secret Manager via External Secrets Operator or CSI. Remember that `env` vars never hot-reload on ConfigMap updates.",
+      "keyPoints": [
+        "StatefulSet guarantees: stable names (`pg-0`, `pg-1`, `pg-2`), stable DNS via Headless Service (`pg-0.pg.prod.svc.cluster.local`), ordered startup/shutdown, and independent PVCs via `volumeClaimTemplates` that survive scale-downs and Pod deletes.",
+        "Kubernetes `Secrets` are only base64-encoded by default. Production baseline: KMS envelope encryption for `etcd`, tight RBAC, audit logging, and GitOps-safe delivery via External Secrets Operator, Secrets Store CSI Driver, or SOPS/age.",
+        "Config updates: injected env vars stay frozen for the container's lifetime. Mounted ConfigMap/Secret volumes update automatically after kubelet sync delay (except `subPath` mounts, which never update). For predictable updates, hash the ConfigMap into a Pod template annotation (or use Stakater Reloader) to trigger a clean rolling update.",
+        "For critical OLTP databases, default to managed RDS / Azure Flexible Server / Cloud SQL unless compliance, multi-cloud, or cost scale justifies running a battle-tested Operator like CloudNativePG."
+      ],
+      "sampleResponse": "A Deployment treats replicas as interchangeable cattle, which corrupts clustered databases immediately. A `StatefulSet` paired with a Headless Service fixes that by giving each broker or DB node a stable identity (`pg-0`, `pg-1`, `pg-2`), deterministic startup/shutdown order, and its own dedicated PVC from `volumeClaimTemplates` that automatically reattaches if `pg-1` moves to another node. Even when you scale down or delete the StatefulSet, Kubernetes intentionally *keeps* those PVCs so data isn't wiped. That said, I still ask honestly whether we should run a managed service like RDS, Azure PostgreSQL, or Cloud SQL instead of owning backups, PITR, and failover ourselves—or at least use a mature Operator like CloudNativePG if it must live in-cluster.\n\nOn Secrets: base64 is just encoding, not encryption, so committing Secret YAML to Git is equivalent to plaintext passwords. Rotate those creds immediately, enable KMS envelope encryption for `etcd`, and fetch secrets at runtime from AWS Secrets Manager, Azure Key Vault, or GCP Secret Manager using External Secrets Operator (or the Secrets Store CSI driver). Finally, ConfigMaps and Secrets injected as env vars never refresh in a running process—and `subPath` volume mounts don't auto-sync either. Adding a config hash annotation to the Pod template (or running Reloader) triggers a clean, auditable rollout on every change."
+    }
+  },
+  {
+    "id": "mock-s15-rp09",
+    "curriculumItemId": "s15-rp09",
+    "sectionId": 15,
+    "domain": "kubernetes",
+    "title": "Kubernetes Mock Interview - Part 9: Cluster Security & RBAC",
+    "recommendedMinutes": 12,
+    "difficulty": "advanced",
+    "scenario": "A security audit of your multi-tenant Kubernetes cluster uncovered five red flags: every app runs as the `default` ServiceAccount with a `cluster-admin` binding, Pods run privileged as root, there are zero `NetworkPolicies`, and teams still store static cloud access keys inside Secrets to talk to S3/Blob/GCS.",
+    "questions": [
+      {
+        "prompt": "Explain Kubernetes **AuthN -> AuthZ (RBAC) -> Admission Control**, and contrast `Role`/`RoleBinding` vs `ClusterRole`/`ClusterRoleBinding`.",
+        "hint": "AuthN (who: OIDC/X.509/SA JWT) -> AuthZ (what: RBAC Role/ClusterRole + Binding) -> Admission (mutating/validating webhooks, Pod Security Admission). `Role` = namespaced; `ClusterRole` = cluster-wide or reusable template bound inside a namespace via `RoleBinding`!"
+      },
+      {
+        "prompt": "How do you eliminate static cloud access keys inside Kubernetes Secrets on AWS, Azure, and GCP?",
+        "hint": "Workload identity / OIDC federation using projected ServiceAccount JWT tokens: AWS **EKS Pod Identity / IRSA**, Azure **Workload Identity (Entra ID)**, GCP **GKE Workload Identity**."
+      },
+      {
+        "prompt": "How do **Pod Security Standards (PSS/PSA)** and **NetworkPolicies** establish zero-trust defaults across namespaces?",
+        "hint": "PSA enforces `privileged`/`baseline`/`restricted` profiles (replaced deprecated PodSecurityPolicy). NetworkPolicy starts with default-deny ingress & egress, then explicitly allows DNS (UDP/TCP 53) and required app flows. Also mention OPA Gatekeeper / Kyverno."
+      }
+    ],
+    "followUps": [
+      "What happens if you disable `automountServiceAccountToken: false` on Pods that don't call the Kubernetes API?",
+      "In Kubernetes, if a namespace has *one* `NetworkPolicy` allowing port 8080 from `frontend` to `backend`, what happens to traffic from `analytics` to `backend`—and what about egress from `backend`?"
+    ],
+    "rubric": [
+      "Explains AuthN -> AuthZ (RBAC) -> Admission pipeline clearly, including binding a `ClusterRole` via a namespaced `RoleBinding`.",
+      "Correctly names workload identity mechanisms across all three clouds (AWS IRSA/Pod Identity, Azure Workload Identity, GCP Workload Identity).",
+      "Applies Pod Security Standards (`restricted` profile) and Policy-as-Code (Kyverno / OPA Gatekeeper).",
+      "Understands `NetworkPolicy` additive/default-deny semantics (selecting a Pod isolates ONLY the policyTypes listed; remember DNS egress rule!).",
+      "Mentions `automountServiceAccountToken: false` and least-privilege ServiceAccounts per app."
+    ],
+    "modelAnswer": {
+      "summary": "Lock down Kubernetes in layers: every API call passes AuthN, RBAC AuthZ (least-privilege `ServiceAccount` + namespaced `RoleBinding`, never `cluster-admin`), and Admission Control (Pod Security Standards `restricted` + Kyverno/Gatekeeper). Replace static cloud keys with federated workload identity (AWS IRSA/Pod Identity, Azure Workload Identity, GCP Workload Identity), and apply default-deny `NetworkPolicies` in every namespace.",
+      "keyPoints": [
+        "RBAC: `Role` is scoped to one Namespace; `ClusterRole` covers cluster-scoped resources or acts as a reusable template (which you can safely bind inside *one* namespace using a `RoleBinding`). Revoke `cluster-admin` immediately and create one ServiceAccount per workload with `automountServiceAccountToken: false` if it doesn't call the K8s API.",
+        "Cloud IAM without static keys: AWS **IRSA / EKS Pod Identity**, Azure **Workload Identity (Entra ID)**, GCP **GKE Workload Identity**—all exchange short-lived projected ServiceAccount JWTs for scoped cloud tokens.",
+        "Runtime hardening: enforce **Pod Security Admission** (`restricted` profile: non-root, drop ALL caps, `allowPrivilegeEscalation: false`, seccomp `RuntimeDefault`)—plus Kyverno or OPA Gatekeeper for org policies (e.g., allowed registries, required labels).",
+        "`NetworkPolicy` trap: Pods are wide open until *any* policy selects them for a given `policyType` (`Ingress`/`Egress`). Once selected, everything not explicitly allowed is denied—so apply default-deny ingress+egress per namespace, and never forget to allow UDP/TCP port 53 egress for CoreDNS!"
+      ],
+      "sampleResponse": "I'd remediate those five audit findings across four layers. First, **API & RBAC**: every request hits AuthN (OIDC/Entra for humans, short-lived ServiceAccount tokens for Pods), then RBAC AuthZ, then Admission Control. Give every app its own dedicated `ServiceAccount`, strip `cluster-admin`, and grant only exact verbs/resources via namespaced `RoleBindings` (remember you can reuse a `ClusterRole` template scoped to one namespace with a `RoleBinding`). Set `automountServiceAccountToken: false` on apps that don't talk to the Kubernetes API.\n\nSecond, **workload hardening**: enable **Pod Security Admission** at the `restricted` level (non-root, drop ALL Linux caps, no privilege escalation, `RuntimeDefault` seccomp) and layer Kyverno or OPA Gatekeeper for custom rules like approved registries and image signatures. Third, **network zero-trust**: remember NetworkPolicies require a supporting CNI (like Cilium or Calico) and are additive—selecting a Pod isolates only the direction listed (`Ingress`/`Egress`). Apply default-deny ingress and egress in every namespace, then explicitly allow DNS (port 53) and required service edges. Finally, delete every static cloud key from Secrets and switch to **AWS EKS Pod Identity / IRSA**, **Azure Workload Identity**, or **GCP Workload Identity**."
+    }
+  },
+  {
+    "id": "mock-s15-rp10",
+    "curriculumItemId": "s15-rp10",
+    "sectionId": 15,
+    "domain": "kubernetes",
+    "title": "Kubernetes Mock Interview - Part 10: Scheduling & Workload Placement",
+    "recommendedMinutes": 11,
+    "difficulty": "intermediate",
+    "scenario": "Your cluster mixes expensive GPU nodes, cheap Spot/Preemptible nodes, and standard on-demand nodes across 3 AZs. Last week, a stateless web API accidentally landed on a GPU node wasting $12/hr, while all 3 replicas of your payment API landed on the *same* AZ and went down during a single-zone outage.",
+    "questions": [
+      {
+        "prompt": "How does `kube-scheduler` decide where to place a Pod (filtering vs scoring), and what is the difference between `nodeSelector`, `nodeAffinity`, `podAntiAffinity`, and `topologySpreadConstraints`?",
+        "hint": "Two phases: Filtering (predicates—CPU/RAM, taints, required affinity) then Scoring (preferred affinity, spread, least requested). Compare hard `requiredDuring...` vs soft `preferredDuring...`, and `topologySpreadConstraints` for balanced multi-AZ spread."
+      },
+      {
+        "prompt": "How do **taints and tolerations** keep that stateless web API off GPU nodes—and why is a taint *alone* not enough to guarantee a GPU workload lands *only* on GPU nodes?",
+        "hint": "Taints *repel* non-tolerating Pods from GPU nodes, so web API stays off. Tolerations *allow* (don't attract!) GPU Pods onto GPU nodes—so pair GPU Pods with `nodeAffinity`/`nodeSelector` too!"
+      },
+      {
+        "prompt": "How do `requests`, `limits`, QoS classes (`Guaranteed`, `Burstable`, `BestEffort`), and `PriorityClass` decide who survives when a node runs out of memory?",
+        "hint": "Scheduler checks *requests* (never limits). Under memory pressure, kubelet evicts `BestEffort` first, then `Burstable` exceeding requests, then `Guaranteed` last. `PriorityClass` enables preemption of low-priority batch Pods."
+      }
+    ],
+    "followUps": [
+      "Compare `NoSchedule`, `PreferNoSchedule`, and `NoExecute` taint effects—specifically what happens to *already running* Pods.",
+      "What happens to CPU vs memory when a container exceeds its `limit`?"
+    ],
+    "rubric": [
+      "Explains scheduler filtering + scoring phases accurately.",
+      "Correctly distinguishes taints/tolerations (repulsion) from nodeAffinity/nodeSelector (attraction) and combines both for dedicated GPU pools.",
+      "Uses `topologySpreadConstraints` (or `podAntiAffinity`) to enforce multi-AZ resilience.",
+      "Knows scheduler uses `requests` (not `limits`) and accurately ranks QoS eviction order (`BestEffort` -> `Burstable` -> `Guaranteed`).",
+      "Contrasts CPU throttling vs memory OOMKill and `NoSchedule` vs `NoExecute` taint behavior."
+    ],
+    "modelAnswer": {
+      "summary": "Keep workloads on the right nodes by combining **taints/tolerations** (repel non-GPU Pods) with **nodeAffinity** (attract GPU Pods), and prevent single-AZ outages with **`topologySpreadConstraints`** (or `podAntiAffinity`). Remember that `kube-scheduler` places Pods based purely on `requests`, while QoS classes (`Guaranteed`, `Burstable`, `BestEffort`) govern eviction order under memory pressure.",
+      "keyPoints": [
+        "GPU isolation requires *both*: taint GPU nodes (`nvidia.com/gpu=true:NoSchedule`) to block regular web APIs, AND give GPU Pods both the matching toleration *and* `nodeAffinity` so they don't wander onto CPU nodes.",
+        "Multi-AZ balance: use `topologySpreadConstraints` with `topologyKey: topology.kubernetes.io/zone` and `maxSkew: 1` (cleaner and more flexible at higher replica counts than rigid `podAntiAffinity`).",
+        "Taint effects: `NoSchedule` blocks new Pods only; `PreferNoSchedule` is soft; `NoExecute` blocks new Pods *and* evicts already-running Pods lacking the toleration (optionally after `tolerationSeconds`).",
+        "Resources & QoS: exceeding CPU `limit` **throttles** the process; exceeding memory `limit` **OOMKills** (exit 137). Eviction priority under node pressure: `BestEffort` (no req/lim) dies first, then `Burstable`, then `Guaranteed` (`req == lim` for all containers).",
+        "Use `PriorityClass` for critical platform/payment Pods so they can preempt low-priority batch jobs when cluster capacity is tight."
+      ],
+      "sampleResponse": "A classic scheduling rule is that **taints repel, while affinity attracts**. To stop the web API from burning expensive GPU nodes, taint the GPU nodes with `gpu=true:NoSchedule` so normal Pods are blocked. Then give your ML/GPU Pods both the matching toleration *and* a required `nodeAffinity`—because a toleration alone only *permits* the GPU node, it doesn't stop the ML Pod from landing on a cheaper CPU node. For the single-AZ payment outage, add `topologySpreadConstraints` keyed on `topology.kubernetes.io/zone` with `maxSkew: 1` (unlike hard `podAntiAffinity`, it scales gracefully past 3 replicas while keeping AZs balanced).\n\nUnder the hood, `kube-scheduler` filters eligible nodes and scores the survivors using **resource requests—never limits**. Limits govern runtime behavior: hitting a CPU limit throttles latency, while hitting a memory limit triggers an immediate OOMKill (`137`). When a node runs low on memory, kubelet evicts `BestEffort` Pods first, then `Burstable` Pods above request, and protects `Guaranteed` Pods (`requests == limits` on all containers) last. Combine clean requests with `PriorityClass` so payment APIs can preempt low-priority batch jobs during an outage."
+    }
+  },
+  {
+    "id": "mock-s15-rp11",
+    "curriculumItemId": "s15-rp11",
+    "sectionId": 15,
+    "domain": "kubernetes",
+    "title": "Kubernetes Mock Interview - Part 11: Disruption, Node Maintenance & Pod Troubleshooting",
+    "recommendedMinutes": 12,
+    "difficulty": "advanced",
+    "scenario": "You're upgrading worker nodes on a production cluster when a `kubectl drain` hangs forever on a single Pod, and meanwhile another namespace has Pods stuck in `Pending`, `ImagePullBackOff`, and `CrashLoopBackOff`. Walk through safe node maintenance and your rapid triage playbook.",
+    "questions": [
+      {
+        "prompt": "Compare `kubectl cordon`, `kubectl drain`, and **PodDisruptionBudgets (PDBs)**—and why did your drain hang forever?",
+        "hint": "`cordon` marks node unschedulable (existing Pods stay). `drain` cordons + safely evicts Pods respecting PDBs (DaemonSets need `--ignore-daemonsets`). Hung drain = restrictive PDB (`minAvailable: 100%` or `maxUnavailable: 0`), unready sibling, or slow `preStop`/grace period!"
+      },
+      {
+        "prompt": "Walk through your exact debugging flow for a Pod stuck in `Pending` vs `ImagePullBackOff` vs `CrashLoopBackOff` vs `CreateContainerConfigError`.",
+        "hint": "Always `kubectl describe pod` Events first! `Pending` -> Scheduler FailedScheduling (CPU/RAM, taint, PVC AZ, nodeSelector); `ImagePullBackOff` -> tag/registry/auth/rate limit; `CrashLoopBackOff` -> `kubectl logs --previous` + exit code (137 OOM, 1 app error, probe kill); `CreateContainerConfigError` -> missing ConfigMap/Secret/key."
+      },
+      {
+        "prompt": "What is the critical difference between **voluntary** disruptions (drains, upgrades, Karpenter consolidation) and **involuntary** disruptions (hardware failure, OOM)? Does a PDB protect against involuntary disruptions?",
+        "hint": "PDBs ONLY guard *voluntary* Eviction API requests—they cannot stop a physical node crash or kernel panic. Always combine PDBs with multi-AZ spread and >=2 replicas."
+      }
+    ],
+    "followUps": [
+      "What happens if you accidentally set `minAvailable: 1` on a 1-replica Deployment's PDB and run a cluster upgrade?",
+      "If a Pod is `Running 1/1` with zero restarts, yet users get `503 Service Unavailable` from the Service URL, what do you inspect step by step?"
+    ],
+    "rubric": [
+      "Accurately explains `cordon`, `drain`, and `uncordon`, and diagnoses PDB-blocked drains (`maxUnavailable: 0`, `minAvailable == replicas`).",
+      "Clarifies that PDBs protect ONLY against voluntary disruptions (Eviction API), not involuntary node failures.",
+      "Follows a crisp triage playbook distinguishing `Pending`, `ImagePullBackOff`, `CrashLoopBackOff`, and `CreateContainerConfigError` with exact `kubectl` commands.",
+      "Mentions `--previous` logs, `ExitCode` / `OOMKilled`, `readinessProbe`, and `EndpointSlice` checks for `Running` yet unreachable Pods."
+    ],
+    "modelAnswer": {
+      "summary": "Safe node maintenance uses `cordon` -> `drain` respecting well-sized `PodDisruptionBudgets` (remember PDBs only block *voluntary* evictions, never hardware failures, and `minAvailable == replicas` deadlocks drains!). For failing Pods, `kubectl describe pod` Events + `kubectl logs --previous` quickly isolate scheduler constraints (`Pending`), registry issues (`ImagePullBackOff`), missing config (`CreateContainerConfigError`), and crashes/OOMs (`CrashLoopBackOff`).",
+      "keyPoints": [
+        "`cordon` stops new scheduling; `drain --ignore-daemonsets --delete-emptydir-data` cordons and calls the Eviction API respecting PDBs; `uncordon` re-enables the node after patching.",
+        "Common hung drain culprit: a PDB with `maxUnavailable: 0` or `minAvailable: 1` on a single-replica app (or when another replica is already `NotReady`). Fix the unhealthy replica or relax the PDB—don't reflexively pass `--disable-eviction` in prod!",
+        "PDB scope: protects voluntary disruptions (upgrades, node drains, autoscaler consolidation) only—not involuntary crashes/AZ loss.",
+        "Fast triage matrix: `Pending` -> `describe pod` Events (capacity, taints, PVC AZ, affinity); `ImagePullBackOff` -> typo tag, missing `imagePullSecrets`/IAM, registry rate limit; `CreateContainerConfigError` -> missing ConfigMap/Secret ref; `CrashLoopBackOff` -> `kubectl logs --previous` + `lastState.terminated.reason` (`OOMKilled` / exit `137`).",
+        "If `Running 1/1` still returns 503: check `kubectl get endpointslices -l kubernetes.io/service-name=<svc>`, compare Service `selector` labels vs Pod labels, verify `targetPort` matches listening container port, and check `readinessProbe` + `NetworkPolicy`."
+      ],
+      "sampleResponse": "For a hung `kubectl drain`, the #1 culprit is almost always a `PodDisruptionBudget` blocking eviction—for example `minAvailable: 1` on a single-replica Deployment, `maxUnavailable: 0`, or another replica currently unready. Check `kubectl get pdb -A` and the drain output before ever reaching for `--disable-eviction`, because PDBs exist precisely to stop voluntary disruptions like upgrades and Karpenter consolidation from taking down a service. (Remember they *don't* protect against involuntary crashes—that's what multi-AZ replicas are for.) Also remember `cordon` stops new scheduling without touching running Pods, while `drain` evicts them cleanly with `--ignore-daemonsets`.\n\nFor Pod triage, I always start with `kubectl describe pod` and read the Events section: `Pending` points straight to `FailedScheduling` (CPU/RAM, taints, affinity, or stuck PVC AZ); `ImagePullBackOff` means bad tag, missing pull secret/IAM, or rate limits; `CreateContainerConfigError` means a missing ConfigMap or Secret key. For `CrashLoopBackOff`, run `kubectl logs <pod> --previous` and inspect `lastState.terminated` for `OOMKilled` (exit `137`) or a failing `livenessProbe`. And if a Pod shows `Running 1/1` yet traffic gets 503, inspect its `EndpointSlice` to catch mismatched Service selectors, wrong `targetPort`, failing `readinessProbe`, or blocking `NetworkPolicies`."
+    }
+  },
+  {
+    "id": "mock-s15-rp12",
+    "curriculumItemId": "s15-rp12",
+    "sectionId": 15,
+    "domain": "kubernetes",
+    "title": "Kubernetes Mock Interview - Part 12: Observability",
+    "recommendedMinutes": 11,
+    "difficulty": "intermediate",
+    "scenario": "Users report intermittent 4-second checkout timeouts during peak traffic, but your CPU dashboards look green at 35% and your team has no unified way to jump from an alert to the slow microservice span and matching container logs.",
+    "questions": [
+      {
+        "prompt": "Explain the **Three Pillars of Observability** (metrics, logs, traces) and how **OpenTelemetry (OTel)** unifies them across a Kubernetes cluster.",
+        "hint": "Metrics (aggregated numeric time series—when/alerting), Logs (discrete structured JSON events—what happened), Traces (distributed request spans with traceId—where latency lives). OTel Collector runs as DaemonSet/Deployment to receive, process, and export vendor-neutrally."
+      },
+      {
+        "prompt": "What are the **Four Golden Signals** (or RED method), and why did a green 35% CPU dashboard miss a 4-second checkout timeout?",
+        "hint": "Golden Signals: Latency, Traffic, Errors, Saturation. RED: Rate, Errors, Duration. CPU stays low during DB lock contention, downstream HTTP timeouts, thread-pool exhaustion, DNS lag, or GC pauses!"
+      },
+      {
+        "prompt": "How do you prevent **high-cardinality label explosions** in Prometheus metrics and keep Kubernetes log volume from bankrupting your observability bill?",
+        "hint": "Never put `user_id`, `order_id`, `request_id`, or raw Pod IPs as metric labels (cardinality explosion kills TSDB RAM). Put high-cardinality IDs in logs/traces instead. Log structured JSON to stdout, drop noisy `/health` logs, sample traces (tail-based sampling for errors/slow spans)."
+      }
+    ],
+    "followUps": [
+      "What is the difference between **SLIs, SLOs, and Error Budgets**, and how do they reduce alert fatigue for an on-call team?",
+      "If a cluster node crashes silently, why might `kubectl logs` show nothing useful—and how should container logging be wired?"
+    ],
+    "rubric": [
+      "Contrasts metrics, logs, and traces clearly and shows how `traceId` correlates them via OpenTelemetry.",
+      "Applies Four Golden Signals / RED and explains concretely why CPU alone misses latency/saturation failures.",
+      "Warns against high-cardinality metric labels (`user_id`, `order_id`, URL IDs) and recommends structured JSON stdout logging + trace sampling.",
+      "Mentions SLIs/SLOs/error budgets (symptom-based alerting over noisy CPU alerts).",
+      "Notes ephemeral container stdout requires a node-level log shipper (Fluent Bit / OTel Collector DaemonSet) exporting off-cluster."
+    ],
+    "modelAnswer": {
+      "summary": "CPU alone misses I/O waits, lock contention, pool exhaustion, and downstream timeouts. Strong Kubernetes observability tracks the **Four Golden Signals** (Latency, Traffic, Errors, Saturation) across correlated **metrics, structured logs, and distributed traces** piped through an **OpenTelemetry Collector**—keeping high-cardinality IDs out of Prometheus labels and alerting on user-facing SLO burn rates instead of noisy resource thresholds.",
+      "keyPoints": [
+        "Three pillars + correlation: **Metrics** (cheap aggregated time series, dashboards/alerts), **Structured JSON Logs** (rich event details written to stdout/stderr), **Traces** (end-to-end latency breakdown via `traceId`/`spanId`). Inject `traceId` into logs so engineers pivot directly from a slow span to exact log lines.",
+        "OpenTelemetry Collector (typically a DaemonSet or gateway Deployment) collects OTLP telemetry vendor-neutrally, batches/scrubs PII, applies tail-based sampling (keep 100% of error & slow >1s traces, sample normal traffic), and exports to Prometheus/Grafana/Datadog/managed backends.",
+        "Four Golden Signals (Latency p95/p99, Traffic, Errors, Saturation): explain why 35% CPU hides DB locks, DNS timeouts, connection-pool saturation, or thread starvation.",
+        "Cardinality hygiene: never label Prometheus metrics with unbounded values (`user_id`, `order_id`, full un-normalized URLs)—reserve those for logs/traces.",
+        "Alert on **SLOs/error budgets** (symptom-based burn rate) rather than waking engineers at 3 AM for transient CPU spikes. Ship stdout logs off-node via Fluent Bit / OTel DaemonSet so crashed-node logs survive."
+      ],
+      "sampleResponse": "A green 35% CPU graph tells you almost nothing about a 4-second timeout—threads could be sitting idle waiting on a locked Postgres row, an exhausted HTTP connection pool, DNS `ndots:5` lag, or a slow third-party payment gateway. That's why we instrument the **Four Golden Signals**: Latency (p95/p99, never averages), Traffic, Errors, and Saturation (pool usage, queue depth, throttling).\n\nAcross the cluster, I standardize on **OpenTelemetry** feeding an OTel Collector: apps emit Prometheus-style metrics, structured JSON logs to stdout, and OTLP distributed traces—injecting `traceId` into every log line so you jump straight from a slow checkout span to the exact SQL or timeout log. On cost and scale, keep unbounded values like `user_id` or `order_id` *out* of metric labels to avoid blowing up Prometheus cardinality (those belong in traces/logs), drop noisy `/healthz` access logs, and use tail-based sampling to keep 100% of slow or error traces while sampling fast 200s. Finally, ship logs off-node via a DaemonSet (Fluent Bit / OTel) so crashed nodes don't lose evidence, and alert on **SLO burn rates** rather than raw CPU thresholds."
+    }
+  },
+  {
+    "id": "mock-s15-rp13",
+    "curriculumItemId": "s15-rp13",
+    "sectionId": 15,
+    "domain": "kubernetes",
+    "title": "Kubernetes Mock Interview - Part 13: Cluster Interfaces, High Availability & Extensibility",
+    "recommendedMinutes": 12,
+    "difficulty": "advanced",
+    "scenario": "A platform architecture panel asks how Kubernetes stayed decoupled from specific vendors while scaling to massive enterprise clusters, and wants you to explain when to extend Kubernetes with a **CRD + Operator** instead of a plain Helm chart.",
+    "questions": [
+      {
+        "prompt": "Explain Kubernetes' three core pluggable interfaces—**CRI**, **CNI**, and **CSI**—with two real-world implementations of each.",
+        "hint": "CRI (Container Runtime Interface: `containerd`, `CRI-O`); CNI (Container Network Interface: `Cilium`, `Calico`, AWS VPC CNI); CSI (Container Storage Interface: AWS EBS CSI, Azure Disk CSI, GCP PD CSI, Ceph/Longhorn)."
+      },
+      {
+        "prompt": "How do **CRDs**, **Custom Controllers**, and the **Operator Pattern** extend Kubernetes—and when is an Operator overkill compared to Helm?",
+        "hint": "CRD teaches the API server a new noun (schema/validation); Controller/Operator runs the continuous reconciliation loop encoding Day-2 human runbooks (backups, failovers, upgrades, clustering). Overkill for stateless web apps (just use Helm/Kustomize)."
+      },
+      {
+        "prompt": "Design **High Availability (HA)** across control plane, worker nodes, and workloads—including etcd backups and regional DR considerations.",
+        "hint": "Control plane: 3+ odd etcd/API nodes behind LB across AZs + automated encrypted etcd snapshots/backups tested with restore drills. Workers: multi-AZ node pools + autoscaling. Workloads: >=2 replicas, topologySpreadConstraints, PDBs, multi-region DNS/failover if RPO/RTO demands."
+      }
+    ],
+    "followUps": [
+      "What are **Validating and Mutating Admission Webhooks**, and why can a misconfigured webhook accidentally freeze an entire cluster?",
+      "If Kubernetes removed Dockershim years ago, why do images built with `docker build` still run seamlessly on `containerd` nodes?"
+    ],
+    "rubric": [
+      "Correctly explains CRI, CNI, and CSI with concrete real-world plugins for each.",
+      "Distinguishes OCI image compatibility (`docker build` -> `containerd`) from legacy Dockershim runtime integration.",
+      "Explains CRD + Controller/Operator reconciliation clearly and judges Helm vs Operator pragmatically (Day-2 operational complexity).",
+      "Designs HA across all three tiers (control plane + etcd backups/restore drills, multi-AZ workers, workload PDB/spread).",
+      "Identifies admission webhook blast radius (`failurePolicy: Fail` affecting `kube-system` if unexcluded)."
+    ],
+    "modelAnswer": {
+      "summary": "Kubernetes stays vendor-neutral through standardized plugin contracts—**CRI** (runtime: `containerd`, `CRI-O`), **CNI** (networking: Cilium, Calico, cloud CNIs), and **CSI** (storage: EBS/Azure Disk/PD CSI)—and stays extensible through **CRDs + Operators** that encode Day-2 operational runbooks into reconciliation loops. True HA spans control-plane quorum + tested `etcd` backups, multi-AZ node pools, and spread/PDB-guarded workloads.",
+      "keyPoints": [
+        "Plugin interfaces: **CRI** talks to `containerd` or `CRI-O` (which still pull standard **OCI images** built by `docker build`—that's why Dockershim removal didn't break Docker images); **CNI** wires Pod IPs/routing/NetworkPolicies (Cilium, Calico, Flannel, AWS VPC CNI); **CSI** provisions/attaches/snapshots storage (AWS EBS/EFS, Azure Disk/Files, GCP PD, Ceph).",
+        "Extensibility: a **CRD** adds a custom API resource schema; a **Controller / Operator** watches it and continuously automates complex Day-2 tasks (clustered DB failovers, cert renewals like `cert-manager`, backups, rolling version upgrades). Stick to Helm/Kustomize for straightforward stateless apps.",
+        "Admission webhooks: Mutating webhooks inject defaults/sidecars (e.g., Vault/Envoy); Validating webhooks reject bad specs. Always exclude `kube-system`/webhook namespace via `namespaceSelector` when using `failurePolicy: Fail` so a broken webhook can't deadlock the cluster!",
+        "HA layers: 3/5 control-plane nodes across AZs with an API LB + scheduled off-cluster encrypted `etcd` snapshots (and real restore drills); multi-AZ workers with autoscaling; multi-replica workloads with `topologySpreadConstraints` + PDBs."
+      ],
+      "sampleResponse": "Kubernetes won the ecosystem largely because it refused to hard-code vendors—defining three narrow interfaces instead. **CRI** abstracts container execution (`containerd`, `CRI-O`), **CNI** abstracts Pod networking and policy (Cilium, Calico, cloud VPC CNIs), and **CSI** abstracts storage provisioning and snapshots (AWS EBS, Azure Disk, GCP PD, Ceph). One common interview confusion: removing Dockershim didn't affect `docker build` at all because `containerd` runs standard **OCI-compliant** images.\n\nFor extensibility, a **CRD** defines a new API object, while a **Controller or Operator** adds a continuous reconciliation loop that turns human Day-2 runbooks—like automated Postgres failovers, PITR backups, or `cert-manager` TLS renewals—into self-healing code. For ordinary stateless apps, an Operator is overkill; just use Helm or Kustomize. On admission webhooks, watch `failurePolicy: Fail` carefully—always add a `namespaceSelector` excluding `kube-system` and the webhook itself, or a crashed webhook can lock out your cluster. Finally, HA has to span every layer: 3 or 5 quorumed control-plane nodes across AZs with tested `etcd` backups (if self-managed), multi-AZ worker pools, and multi-replica workloads protected by spread constraints and PDBs."
+    }
+  },
+  {
+    "id": "mock-s15-rp14",
+    "curriculumItemId": "s15-rp14",
+    "sectionId": 15,
+    "domain": "kubernetes",
+    "title": "Kubernetes Mock Interview - Part 14: Packaging, Configuration Management & GitOps",
+    "recommendedMinutes": 11,
+    "difficulty": "intermediate",
+    "scenario": "Your platform team deploys 35 microservices across dev, staging, and prod using hand-copied YAML folders and manual `helm upgrade --install` commands from engineers' laptops. Releases drift constantly, nobody knows which version is live in staging, and a broken prod Helm release hung in `pending-upgrade`.",
+    "questions": [
+      {
+        "prompt": "Compare **Helm** vs **Kustomize**—when do you pick one, the other, or combine both cleanly?",
+        "hint": "Helm = parameterized packaging/templating/versioned chart releases/OCI registry (great for third-party add-ons & distribution); Kustomize = template-free overlay patching (`base` + `overlays/dev|prod`, built into `kubectl`, clean diffs). Combining via Helm chart rendered + Kustomize post-render overlays works nicely."
+      },
+      {
+        "prompt": "Explain **GitOps** principles (pull-based vs push-based CI/CD) and how **Argo CD** or **Flux** eliminates laptop drift.",
+        "hint": "Git = single source of truth; pull controller runs *inside* the cluster continuously reconciling live state vs Git (self-heal/prune/drift alert), no cluster-admin creds stored inside external CI runners!"
+      },
+      {
+        "prompt": "How do you safely structure a GitOps repository (app code vs config repo, promotion across dev->stage->prod) and recover from a stuck Helm `pending-upgrade` release?",
+        "hint": "Separate app repo (CI builds/signs image + bumps tag in config repo) from infra/GitOps config repo to avoid infinite CI loops and keep RBAC clean. Stuck Helm: inspect `helm history`, roll back via `helm rollback <release> <rev>` (or check secret/lock only as last resort)."
+      }
+    ],
+    "followUps": [
+      "What is the **App-of-Apps** or **ApplicationSet** pattern in Argo CD when managing 20 clusters and 50 microservices?",
+      "If someone manually runs `kubectl scale deployment api --replicas=10` during an incident while Argo CD `selfHeal: true` is active, what happens—and how do you handle emergency overrides cleanly?"
+    ],
+    "rubric": [
+      "Compares Helm (packaging, templating, release lifecycle) vs Kustomize (overlay patching, template-free, readable diffs) accurately.",
+      "Contrasts pull-based GitOps (Argo CD / Flux) vs push-based CI deploys on security (no kubeconfig in CI), drift detection, and continuous reconciliation.",
+      "Recommends separating app source repos from GitOps environment/config repos and explains clean env promotion (PR bumps immutable image tag).",
+      "Addresses Argo CD `selfHeal` behavior during incidents (pause auto-sync temporarily or hotfix via Git PR) and `ApplicationSet` scaling.",
+      "Recovers cleanly from stuck Helm `pending-upgrade` (`helm history`, `helm rollback`, inspect failing Hook/Job)."
+    ],
+    "modelAnswer": {
+      "summary": "Eliminate YAML copy-paste drift by choosing **Helm** for versioned, reusable package distribution (especially third-party add-ons) and **Kustomize** for clean, template-free environment overlays (`base` + `overlays/{dev,stage,prod}`). Pair them with **pull-based GitOps** (Argo CD or Flux) reading from a dedicated config repo so drift self-heals, CI never holds `cluster-admin` kubeconfigs, and promotions are auditable PRs.",
+      "keyPoints": [
+        "Helm vs Kustomize: Helm shines for distributing versioned charts with `values.yaml` and release history (great for Prometheus, ingress controllers, internal golden templates); Kustomize keeps plain valid YAML with crystal-clear `base`/`overlay` diffs. Many teams render Helm charts *with* Kustomize overlays (or Argo CD multi-source apps).",
+        "Pull-based GitOps (Argo CD / Flux) vs push CI: instead of giving external CI runners `cluster-admin` credentials to run `kubectl apply`, an in-cluster agent pulls from Git, diffs live state continuously, alerts on drift, and self-heals.",
+        "Repo separation: keep app source code in app repos (CI builds, scans, signs image, opens PR bumping the immutable tag/digest) and cluster manifests in a dedicated GitOps config repo to stop recursive CI triggers and narrow audit scope.",
+        "Scaling Argo CD: use `ApplicationSet` (generators over Git folders or clusters) instead of maintaining 200 hand-written `Application` files.",
+        "Emergency & recovery: if `selfHeal: true` reverts an incident `kubectl scale`, either temporarily disable auto-sync or better yet merge a quick Git PR; for a stuck Helm `pending-upgrade`, inspect `helm history` + failing hooks/Jobs, and roll back to the last `deployed` revision with `helm rollback`."
+      ],
+      "sampleResponse": "Manual YAML copies and laptop `helm upgrade` commands always drift. I separate the problem into **templating/overlays** and **continuous delivery**. For packaging third-party tools or golden internal templates across teams, **Helm** shines with versioned charts (ideally stored in OCI registries) and release history. For managing environment tweaks (`dev`, `staging`, `prod`) cleanly without Go-template headaches, **Kustomize** overlays give you pure YAML and super-readable PR diffs. Using both together—a Helm chart parameterized via GitOps overlays—gives you the best of both worlds.\n\nOn delivery, moving to **pull-based GitOps** with Argo CD or Flux fixes both drift and security. Unlike push-based CI that needs powerful cluster credentials sitting in your CI runner, the GitOps controller runs *inside* the cluster, watches a dedicated GitOps config repo (separate from app source repos to prevent CI loops and keep RBAC tight), and continuously reconciles live state back to Git. At scale, Argo CD `ApplicationSet` generates apps across dozens of clusters automatically. During an incident, remember `selfHeal: true` will overwrite a manual `kubectl scale`—so pause auto-sync explicitly or merge a 1-minute PR. And for that stuck Helm `pending-upgrade`, check `helm history` and hanging hooks first, then run `helm rollback <release> <last-good-rev>`."
+    }
+  }
+]

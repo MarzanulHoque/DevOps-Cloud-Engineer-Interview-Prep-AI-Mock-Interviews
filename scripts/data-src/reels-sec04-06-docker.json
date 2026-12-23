@@ -1,0 +1,442 @@
+[
+  {
+    "id": "s04-l02",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Delete a container once and watch your database vanish — unless you know Docker's three storage doors!",
+    "analogy": "Think of a container like a whiteboard in a rented hotel room: great for quick notes, terrible for keeping your passport because housekeeping wipes everything clean at checkout!",
+    "example": "A Postgres container stores tables in a Docker named volume (`pgdata`), a local web app mounts source code via a bind mount, and temporary tokens sit inside an in-memory `tmpfs` mount.",
+    "takeaway": "Containers are ephemeral by design — choose named volumes for production state, bind mounts for local dev or host configs, and `tmpfs` for in-memory scratch data.",
+    "script": "Ever deleted a container and watched all your precious data vanish into thin air? Welcome to persisting data in Docker! Think of a container like a rented hotel room whiteboard — amazing for jotting down quick notes, terrible for storing your passport, because the moment you check out, housekeeping wipes it completely clean! By default, everything a container writes goes into its thin writable layer, which dies right alongside the container and slows down heavy database writes thanks to copy-on-write overhead. That is why Docker gives you three storage doors! First, named volumes — Docker-managed, durable, and your number-one choice for production databases like Postgres. Second, bind mounts — you map an exact folder from your laptop or host straight into the container, perfect for local live-reload dev or read-only config files. Third, tmpfs mounts — lightning-fast RAM-only storage that evaporates when the container stops, ideal for temporary secrets or scratch files! In this module, you will master volume commands, sharing data safely, recovering deleted containers, and volume drivers — plus how Kubernetes swaps them for CSI drivers. Decouple your data from your containers, and upgrades stop feeling scary!"
+  },
+  {
+    "id": "s04-l03",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Why do containers act like they have total amnesia every single time you redeploy?",
+    "analogy": "Imagine opening a coffee shop where the espresso machine, menu, and cash register all dissolve into dust every night when you lock the door — you would lose every order by morning!",
+    "example": "Deploying `orders-api:v2` replaces the `v1` container and wipes its `overlay2` writable layer; keeping Postgres files in a volume or using managed services like RDS, Azure Database, or Cloud SQL preserves every order.",
+    "takeaway": "Container writable layers disappear on removal and hurt write-heavy I/O — keep durable state in volumes, managed databases, or cloud object storage.",
+    "script": "Why do containers act like they have total amnesia every time you push a new version? Let us picture it! Imagine running a busy coffee shop where the cash register and customer loyalty book dissolve into dust every night at closing time — chaos, right? That is literally what happens when an app saves data inside a container writable layer! In modern DevOps, containers are built to be disposable. When you deploy version two of your app, Docker replaces the old container — taking every uploaded photo, log file, and database table down with it! Even while it is running, that writable layer sits on a union filesystem called overlay2, which uses copy-on-write — awesome for tiny tweaks, noticeably sluggish for heavy database writes in Postgres or MySQL! External storage fixes all of this! It survives restarts, speeds up disk I/O, makes backups easy, and lets multiple containers share files. And in the real cloud world? Teams usually push durable state even further — into managed databases like AWS RDS, Azure Database, or Cloud SQL, or object storage like S3, Azure Blob, and Google Cloud Storage. Treat containers like cattle, never like pets!"
+  },
+  {
+    "id": "s04-l04",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Stop guessing where your container saved its files — meet the Docker named volume!",
+    "analogy": "Think of a Docker volume like a labeled safety-deposit box managed by the bank: you swap out your wallet anytime, while the vault keeps your valuables safe under the same label!",
+    "example": "Run `docker volume create pgdata`, then mount it with `--mount type=volume,source=pgdata,target=/var/lib/postgresql/data` on `postgres:17-alpine` — removing the container leaves `pgdata` completely intact.",
+    "takeaway": "Named volumes are Docker-managed storage units outside the container lifecycle — prefer explicit named volumes and `--mount` over anonymous `-v` mounts.",
+    "script": "Want the cleanest way to save data in Docker? Meet the Docker volume! Picture a labeled safety-deposit box inside a bank vault. Your container is just your everyday wallet — you can lose it, upgrade it, or swap it out — while the bank safely guards the box under your chosen label! Technically, Docker creates and manages that folder outside the container lifecycle, usually under slash var slash lib slash docker slash volumes on Linux. Even if you delete the container, a named volume like pgdata sticks right around! Here is a sneaky pro tip interviewers love: watch out for named versus anonymous volumes! A named volume is easy to inspect, reuse, and back up. An anonymous volume gets a messy random hash and is easy to orphan — or accidentally wipe with docker rm dash v! Also, when you mount an empty named volume onto a non-empty image folder, Docker helpfully copies the image starter files into it. And in scripts, prefer the explicit dash dash mount syntax over short dash v — it is easier to read and fails loudly on typos. Safe, clean, predictable storage every single time!"
+  },
+  {
+    "id": "s04-l05",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Five Docker volume commands handle 99 percent of your daily storage life — and one of them can save you from a huge panic!",
+    "analogy": "Think of managing volumes like organizing a storage unit: rent a locker (create), check your inventory (ls), read the contract (inspect), move stuff into a box (backup), and clear empty rooms (rm/prune).",
+    "example": "Use `docker volume ls --filter dangling=true` before `docker volume prune`, and back up `app-data` read-only with a short-lived Alpine container running `tar czf /backup/app-data.tar.gz -C /data .`.",
+    "takeaway": "Master `create`, `ls`, `inspect`, `rm`, `prune`, plus read-only Alpine helper containers for safe volume backups.",
+    "script": "Five simple commands run basically your entire Docker volume workflow — let us walk through them like a storage unit! First, rent a locker: docker volume create app-data. Second, check your hallway: docker volume ls — and add dash dash filter dangling equals true to spot volumes no container is currently holding! Third, read the label inside the locker: docker volume inspect app-data shows you the driver, host mountpoint, scope, and labels. Fourth, clean up: docker volume rm app-data removes a volume — and here is a built-in safety net! Docker refuses to delete any volume while a container, even a stopped one, still references it. Need a big cleanup? docker volume prune sweeps away unused anonymous volumes — just be super careful adding dash a, because that wipes unused named volumes too! Fifth, my favorite interview trick: backing up a volume! Spin up a quick throwaway Alpine container, mount your volume read-only with colon ro, and run tar to zip the files straight to your host. No messing with internal Docker folders manually! Know those five moves, and storage questions become a breeze!"
+  },
+  {
+    "id": "s04-l06",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Edit a file on your laptop and watch it update inside a running container in zero milliseconds — that is a bind mount!",
+    "analogy": "A bind mount is like sliding a glass window straight between your kitchen desk and the restaurant counter: both sides touch the exact same dish at the exact same instant!",
+    "example": "Run Nginx with `--mount type=bind,source=$(pwd)/html,target=/usr/share/nginx/html,readonly` to preview live HTML edits safely without letting the container modify host files.",
+    "takeaway": "Bind mounts map exact host paths into containers for live dev and read-only configs — watch out for empty-dir shadowing, UID/GID mismatches, and never mount `docker.sock` casually.",
+    "script": "Ever wondered how developers edit code on their laptop and instantly see the change inside a running container — without rebuilding the image? Say hello to bind mounts! Picture a pass-through window straight between your home desk and a restaurant counter. Whatever you place on your desk appears inside the counter immediately — same exact files, live in real time! With a bind mount, you tell Docker the exact host path and exact container path, for example mounting your local html folder into Nginx with dash dash mount type equals bind and readonly turned on! Adding readonly follows least privilege — perfect for TLS certificates and config files. Now watch out for three classic traps interviewers love to test! One: if your host folder is empty, it hides whatever originally sat inside that container folder — unlike an empty named volume, which copies starter files in! Two: Linux file ownership mismatches between your host user ID and the container user ID. Three: security! Never casually bind-mount root slash or the Docker socket, because socket access hands over root-equivalent host control. Powerful tool — just lock the window properly!"
+  },
+  {
+    "id": "s04-l07",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Docker volumes versus bind mounts — pick the wrong one and your Mac fan sounds like a jet engine!",
+    "analogy": "A named volume is a locked airline suitcase built for travel across airports; a bind mount is an open shopping crate sitting right in your hallway — awesome while you are home, clumsy to ship anywhere else!",
+    "example": "Use a named volume for Postgres data or fast `node_modules` caching on Docker Desktop; use a bind mount for live local source editing or injecting a read-only `nginx.conf`.",
+    "takeaway": "Named volumes win for production state, portability, and Docker Desktop speed; bind mounts win for local dev sync and explicit host config files — and `tmpfs` wins for RAM-only secrets.",
+    "script": "Docker volumes versus bind mounts — guarantee you will hear this question in an interview! Which one should you actually pick? A named volume is a sleek locked suitcase built for travel — Docker manages where it sits, packs it up cleanly, and moves it safely with zero hard-coded laptop paths! A bind mount is an open crate sitting right in your hallway — super handy when you are actively tossing files in during local development, terrible for shipping to another server! Let us compare four key differences! First, portability and management: volumes win hands-down in production because they never depend on a teammate's exact folder structure. Second, security: volumes isolate apps from random host paths, while bind mounts shrink that barrier. Third, empty-folder behavior: an empty named volume pre-populates from the image, while an empty bind mount shadows and hides what was already there! Fourth, speed: both fly natively on Linux, yet on macOS and Windows Docker Desktop, named volumes are dramatically faster for huge folders like node modules! Quick cheat rule: volumes for databases, bind mounts for local dev, tmpfs for RAM-only secrets. Easy!"
+  },
+  {
+    "id": "s04-l08",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Can two containers read the exact same files at the same time — without crashing everything into corrupted soup?",
+    "analogy": "Think of a museum display case: one curator puts fresh paintings inside, while fifty visitors press their noses against the glass to look — nobody scribbles on the artwork at once!",
+    "example": "A builder container writes static files into a `shared-assets` named volume, while an Nginx container mounts `shared-assets:/usr/share/nginx/html:ro` read-only to serve them.",
+    "takeaway": "Share data across containers by mounting the same named volume (mark consumers `:ro`); across multiple hosts, use NFS/EFS/Azure Files/Filestore or object storage.",
+    "script": "Can two containers share the exact same data? Yes — and doing it cleanly is a great way to sound senior in an interview! Picture a museum display case. One curator updates the exhibit inside, while fifty visitors look through the glass without touching a thing. That is the golden pattern in Docker: one writer container, and one or more read-only reader containers! Simply create a named volume like shared-assets, mount it read-write in your builder or app container, and mount the exact same volume with colon ro in your Nginx web server or log-shipper sidecar! You might still hear about the older dash dash volumes-from flag — skip it for new work! Naming the volume explicitly in docker run or Compose is way clearer and easier to audit. Two big gotchas to mention! One: standard local volumes live on a single host. Across multiple servers, reach for NFS, AWS EFS, Azure Files, Google Filestore, or object storage like S3, Azure Blob, and GCS! Two: never point two database engines at the same raw files at once — use replication instead!"
+  },
+  {
+    "id": "s04-l09",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Accidentally ran docker rm on your database container? Take a deep breath — your data might still be totally alive!",
+    "analogy": "Unplugging a TV does not erase the movie sitting on your USB flash drive — you just plug that same drive into a brand-new TV and press play!",
+    "example": "Run `docker volume ls` (plus `--filter dangling=true` for anonymous volumes), back up the surviving `pgdata` volume read-only, then launch a fresh Postgres container attached to `pgdata`.",
+    "takeaway": "Data in named volumes and bind mounts survives `docker rm` — reattach a new container after taking a safety backup; data only in the writable layer is gone for good.",
+    "script": "Picture that heart-stopping moment: you accidentally run docker rm on your production Postgres container! Stop everything, take a breath — your data might be completely safe! Unplugging a TV never erases the movie stored on your USB drive, right? You simply plug that drive into a new TV and hit play! Here is your exact calm-engineer recovery checklist. First, check if the data lived in a named volume or bind mount. Run docker volume ls — if pgdata is still sitting there, celebrate quietly! Second, before starting anything risky, mount that volume read-only into a temporary Alpine container and grab a quick tar backup. Safety first! Third, spin up a brand-new Postgres container pointing at the exact same pgdata volume name — boom, right back in business! What if it used an anonymous volume? Check docker volume ls dash dash filter dangling equals true — as long as you did not pass dash v to docker rm, that orphan volume may still be waiting on disk! And what if the data lived only inside the container writable layer? Once docker rm finishes, it is gone — only external backups can save you!"
+  },
+  {
+    "id": "s04-l10",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "What happens when a single server hard drive is just not enough for your containers?",
+    "analogy": "Think of a volume driver like a universal power adapter: your app plugs into the exact same wall socket, whether the electricity comes from a local battery or a massive remote power grid!",
+    "example": "Use Docker's built-in `local` driver with `--opt type=nfs` to mount a shared export, or switch to cloud CSI drivers (EBS/EFS, Azure Disk/File, PD/Filestore) in EKS, AKS, and GKE.",
+    "takeaway": "Volume drivers extend Docker storage beyond local disk to NFS, SMB, or remote backends; in Kubernetes, CSI drivers replace legacy Docker volume plugins.",
+    "script": "Here is a fun question: what if your container moves to another server and needs its files waiting right there? Enter Docker volume drivers! Think of a volume driver like a universal travel power adapter. Your container plugs into the exact same friendly volume socket every single time — it does not care whether the data behind it lives on the laptop SSD or a massive cloud storage array across the data center! Out of the box, Docker ships with the local driver. Most folks think it only saves to host folders, but nope! With a few dash dash opt flags, that same local driver can mount NFS shares, Windows SMB or CIFS folders, and in-memory tmpfs! Beyond that, third-party plugins let Docker talk to Ceph, GlusterFS, enterprise SANs, or cloud file shares so stateful containers survive host swaps. And here is the modern cloud bonus interviewers love: in Kubernetes across AWS EKS, Azure AKS, and Google GKE, legacy Docker volume plugins have been replaced by CSI — the Container Storage Interface! EBS, EFS, Azure Disk, Azure Files, Persistent Disk, and Filestore CSI drivers handle dynamic provisioning, resizing, and snapshots automatically!"
+  },
+  {
+    "id": "s04-l11",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Containers start life totally mute and isolated — Docker networking is how they finally start talking safely!",
+    "analogy": "Imagine an office building where every worker sits in a soundproof glass booth: networking installs the private intercoms between approved rooms and puts a single reception desk facing the street!",
+    "example": "Put `web` on `frontend-net`, `db` on an internal `backend-net`, and `api` on both — exposing only port `8080:80` via `-p` while keeping Postgres completely unreachable from the internet.",
+    "takeaway": "Prefer user-defined bridge networks for automatic DNS discovery and tier isolation, and only publish (`-p`) ports that genuinely need external traffic.",
+    "script": "Containers wake up completely mute and blind to every other container on the machine — so how does a frontend magically talk to an API and a Postgres database? Welcome to Docker networking! Picture a modern office building where every employee sits inside a soundproof glass booth. Networking wires up private intercoms between approved teams, locks doors between sensitive rooms, and sets up one guarded front reception desk for outside visitors! Inside Docker, that magic happens using pluggable network drivers, virtual Ethernet cables, NAT rules, and a built-in DNS server. You will get to know five key drivers: bridge for single-host apps, host to share the machine network stack, none for total silence, overlay for multi-host Swarm clusters, and macvlan or ipvlan for direct LAN IP addresses. Two golden habits will immediately make you sound production-ready in any interview! First, always create a user-defined bridge network instead of using the legacy default bridge — you get automatic DNS lookup by container name and clean isolation between tiers! Second, only publish ports with dash p when outside traffic truly needs in. Keep your databases locked quietly behind the scenes!"
+  },
+  {
+    "id": "s04-l12",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Why can two brand-new containers not even ping each other until you connect the dots?",
+    "analogy": "Every container lives in its own apartment with a locked front door and its own mailbox — without hallways, elevators, and a directory, nobody can deliver a message or welcome guests!",
+    "example": "Using stable DNS names like `postgres://db:5432`, your `api` keeps reaching the database even after container restarts assign new IPs, while cloud clusters extend this via AWS VPC CNI, Azure CNI, or GKE Dataplane V2.",
+    "takeaway": "Linux network namespaces isolate containers completely — managed networks reconnect microservices by stable names while keeping internal datastores off the public internet.",
+    "script": "Why do we even need container networking in the first place? Because every single container gets its own isolated Linux network namespace! Think of each container like a private apartment with its own mailbox, own doorbell, and own locked front door — completely unaware of the neighbors next door or the street outside! That isolation is fantastic for security, until your frontend actually needs to call your backend API, which needs to query Postgres! Container networking solves three huge real-world problems. First, service-to-service talking: containers come and go and get brand-new IP addresses every time they restart, so networking gives them reliable names instead of fragile hard-coded IPs! Second, controlled doors: by publishing only specific ports like 8080 to 80, your public web app welcomes visitors while your database stays completely hidden inside a private internal network. Third, scaling beyond one machine: across clusters, cloud platforms extend this exact model using AWS VPC CNI on EKS, Azure CNI on AKS, or Dataplane V2 on GKE! Isolation first, intentional pathways second — that is clean container architecture!"
+  },
+  {
+    "id": "s04-l13",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Five Docker network drivers, five very different jobs — pick the wrong one and you either lose speed or lose security!",
+    "analogy": "Think of picking transportation: bridge is your neighborhood street grid, host is driving straight on the private highway with no toll booth, none is sitting in a locked bunker, overlay is a tunnel linking two cities, and macvlan gives you your own street address!",
+    "example": "Run multi-container local stacks on a user-defined `bridge`, air-gapped batch parsers on `none`, high-throughput Linux packet sniffers on `host`, Swarm services on `overlay`, and legacy telecom apps on `macvlan`.",
+    "takeaway": "Use user-defined `bridge` for most single-host apps, `host` for raw performance with less isolation, `none` for air-gapped jobs, `overlay` for multi-host Swarm, and `macvlan`/`ipvlan` for direct LAN IPs.",
+    "script": "An interviewer asks: what are the networking options in Docker? Answer with these five drivers and watch them smile! Picture picking how to get around town. One: bridge — the neighborhood street grid! Docker creates a private virtual switch with subnet and NAT. Skip the default bridge and create a user-defined bridge for automatic DNS and clean isolation — this is your go-to 90 percent of the time! Two: host — skipping the toll booth and driving straight onto the host highway! Zero NAT overhead and slightly lower latency on Linux, but you lose network isolation and risk port collisions if two apps both want port 80. Three: none — a locked underground bunker! Just a loopback interface with zero network access, awesome for untrusted or air-gapped batch jobs. Four: overlay — a secure VXLAN tunnel connecting containers across multiple Docker Swarm servers, even with encryption! Five: macvlan and ipvlan — giving a container its own real IP address straight on your physical office LAN for legacy apps that expect it. Five drivers, crystal-clear trade-offs — pick the simplest one that keeps you safe!"
+  },
+  {
+    "id": "s04-l14",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Need to lock a database off the internet AND wire up a running API with zero downtime? Four Docker network commands do it live!",
+    "analogy": "Managing Docker networks is like being an event stage manager with headsets: create a backstage channel, check who is tuned in, patch a producer onto a second channel mid-show, and clear unused frequencies after!",
+    "example": "Create `db-net` with `docker network create --driver bridge --internal db-net`, attach a live container with `docker network connect db-net api`, and verify IPs via `docker network inspect db-net`.",
+    "takeaway": "Know `create` (plus `--internal`), `ls`, `inspect`, `connect`, `disconnect`, `rm`, and `prune` for live network setup and fast troubleshooting.",
+    "script": "Can you set up a private network and wire a running container into it without even restarting it? You bet! Think of Docker network commands like running backstage headsets at a live concert. First, open a new private channel: docker network create dash dash driver bridge app-net! Want a database network with zero outbound internet? Just add dash dash internal — instant lockdown! Second, see every active channel with docker network ls, and peek inside with docker network inspect db-net. That single inspect command shows the subnet, gateway, every attached container, and its exact IP — pure gold when debugging! Third, the live magic: patch a running container onto another channel mid-show using docker network connect db-net api — or unplug it with docker network disconnect — zero downtime, no container recreation! Fourth, tidy up after the show: docker network rm removes an empty network, refusing if any container is still attached, and docker network prune sweeps away unused custom networks. Practice saying create, inspect, connect, and internal out loud — interviewers love hearing that smooth workflow!"
+  },
+  {
+    "id": "s04-l15",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "If someone hacks your public website container, should they be able to touch your database? Absolutely NOT!",
+    "analogy": "Imagine a bank: the public lobby lets anyone walk in, the teller counter sits behind glass, and the vault sits behind a locked steel door — one break-in never hands over the whole building!",
+    "example": "Create `frontend-net` and `--internal` `backend-net`: attach `web` only to `frontend-net`, `db` only to `backend-net`, and `api` to both so `web` can never reach `db` directly.",
+    "takeaway": "Separate user-defined bridge networks enforce iptables/nftables isolation between tiers while adding embedded DNS (`127.0.0.11`) — put databases on `--internal` bridges.",
+    "script": "Here is a security move every DevOps engineer should know cold — isolating containers with custom bridge networks! Think of how a bank handles foot traffic. Anyone walks into the public lobby, only staff stand behind the glass teller counter, and the vault sits locked behind thick steel doors in the back! So how do you build that exact layout in Docker? Use two user-defined bridge networks: frontend-net for public traffic, and backend-net with dash dash internal to block outbound internet! Put your Nginx web container only on frontend-net. Put your Postgres database only on backend-net. And put your API container right in the middle, connected to both! Under the hood, Docker configures Linux iptables or nftables rules that drop any packet trying to jump straight from one bridge to another! Even if an attacker compromises your public web container, they physically cannot scan or ping Postgres! Bonus perk: unlike the old default bridge, custom bridges include built-in DNS at 127.0.0.11 AND support live connect and disconnect. Simple defense-in-depth anyone can build in thirty seconds!"
+  },
+  {
+    "id": "s04-l16",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Quick question: can one single container sit inside TWO networks at the exact same time?",
+    "analogy": "Think of a bilingual receptionist holding two headsets — one facing callers outside in the lobby, the other talking privately to engineers in the back office, translating only approved requests!",
+    "example": "Start `api` on `backend-net` with `docker run`, then run `docker network connect --alias orders-api frontend-net api` (or declare both networks under `networks:` in Compose).",
+    "takeaway": "Yes — attach extra networks after launch with `docker network connect` (since `docker run` takes only one `--network`), or declare multiple networks in Docker Compose.",
+    "script": "Can a single container live inside two completely different networks at the same time? Yes! And it is actually one of the most useful patterns in Docker! Picture a bilingual receptionist wearing two headsets — left ear for customers in the public lobby, right ear for the engineering team behind locked doors. Approved requests cross over; random noise stays blocked! That is the dual-homed gateway pattern, and here is the tiny CLI catch interviewers love: docker run only accepts ONE dash dash network flag! So on the command line, you launch your API on backend-net first, then run docker network connect frontend-net api — and you can even pass dash dash alias orders-api for a friendly DNS nickname! In Docker Compose, it is even cleaner: just list both frontend-net and backend-net under that service's networks block. Inside the container, Linux simply gives it two virtual network cards — eth0 and eth1 — each with its own IP address! Just remember least privilege: only bridge zones with gateways, APIs, or scrapers. Never plug your database straight into the public frontend network!"
+  },
+  {
+    "id": "s04-l17",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Why do hard-coded IP addresses break Docker apps — and what is the secret IP hiding inside every custom network?",
+    "analogy": "Docker's embedded DNS is like your phone's Contacts app: your friend might switch phone numbers tomorrow, but you just tap 'Alex' and the call always connects!",
+    "example": "On a custom bridge `app-net`, `getent hosts db` queries `127.0.0.11` and resolves the container name `db` or any `--network-alias` dynamically, while external domains forward to the host DNS.",
+    "takeaway": "User-defined Docker networks run an embedded DNS server at `127.0.0.11` for automatic container-name and alias resolution — the legacy default `bridge` does not.",
+    "script": "Stop hard-coding container IP addresses! Every time a container restarts, it can grab a brand-new IP — so how does your API always find Postgres just by calling the word db? Meet Docker's secret embedded DNS server hiding at 127.0.0.11! Think of it like the Contacts app on your phone. Your friend might get a totally new phone number, yet you still just tap Mom or Alex and the call goes straight through! On any user-defined Docker network, Docker points slash etc slash resolv dot conf inside your container right at 127.0.0.11. Ask for another container's name, a Compose service name, or a custom dash dash network-alias — boom, instant dynamic IP! Even cooler: spin up three workers sharing the same alias, and DNS returns them round-robin style! Need to hit google dot com or an external API? Docker smoothly forwards that lookup to your host DNS! Now catch the classic interview trap: this automatic DNS does NOT exist on the old default bridge network — only deprecated dash dash link worked there. Always use custom networks, and let DNS do the heavy lifting!"
+  },
+  {
+    "id": "s04-l18",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Two containers sit on the exact same laptop — so why do ping, curl, and DNS ALL flat-out fail between them?",
+    "analogy": "They are like two offices on different floors with separate phone directories and locked stairwells: same building address, zero way to yell across the hallway until someone builds a bridge!",
+    "example": "If `web` on `frontend-net` tries to reach `db` on `backend-net`, both DNS and routing fail due to separate bridge scopes and firewall rules — fix intentionally with `docker network connect` or a dual-homed API.",
+    "takeaway": "Containers on different networks cannot talk directly — DNS and L3 routing are both isolated by default; connect via a shared network or a controlled proxy/gateway.",
+    "script": "Wait — two containers are sitting on the exact same machine, so why does curling from one to the other time out completely? Because they live on different Docker networks! Picture two companies renting different floors inside the same office tower. Same street address, completely different phone books, completely locked stairwells! In Docker, each user-defined bridge runs its own isolated DNS scope AND its own host firewall rules dropping cross-bridge packets. So ping fails, HTTP by IP fails, and DNS lookups fail — and that is NOT a bug! It is a security feature stopping lateral movement if one app gets hacked! When two services genuinely need to talk, you have three options from best to worst. Best: run docker network connect to place them on a shared network. Even better for databases: leave the database locked alone and drop a dual-homed API gateway or reverse proxy into both networks to check auth and route requests. Worst: publish ports to the host with dash p and call the host IP — that leaks unnecessary surface! Clean boundaries keep incidents tiny!"
+  },
+  {
+    "id": "s05-l02",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "One sloppy container setting can hand an attacker the keys to the entire server — welcome to defense-in-depth Docker security!",
+    "analogy": "Securing containers is like protecting a castle: you do not just lock the bedroom door — you build a moat, post gate guards, lock up the armory, and hire night watchmen!",
+    "example": "Combine minimal signed images (Trivy + Sigstore Cosign or Notation, since legacy DCT/Notary v1 is deprecated), non-root `USER`, `--cap-drop=ALL`, read-only rootfs, internal networks, and `HEALTHCHECK` probes.",
+    "takeaway": "Container security layers supply-chain hygiene, minimal images, runtime least privilege, network segmentation, and continuous monitoring — because containers share the host kernel.",
+    "script": "Think running your app inside a container automatically makes it safe? Not even close! Welcome to Docker security — where one sloppy default can hand an attacker the entire host server! Think of securing a castle. You never rely on one wooden door, right? You dig a moat, check IDs at the gate, keep the armory locked, and post night watchmen on the walls! Container security uses that exact defense-in-depth mindset across four layers. Layer one, supply chain: minimal pinned images, multi-stage builds, rootless BuildKit or Buildah over archived Kaniko, scanning with Trivy, SBOMs, and signing with Sigstore Cosign or Notation — noting legacy Docker Content Trust and Notary v1 are deprecated! Layer two, runtime least privilege: non-root user, drop all Linux capabilities, no-new-privileges, read-only root filesystem, and seccomp or AppArmor profiles. Layer three, network and secrets: segmented internal networks, zero baked-in keys, and hands off the Docker socket! Layer four, monitoring: health checks, runtime threat detection like Falco, and automated rebuilds whenever new CVEs drop. Remember: containers share the host kernel — stack your defenses high!"
+  },
+  {
+    "id": "s05-l03",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Why is a single hack inside a container way scarier than most beginners think?",
+    "analogy": "A VM is like living in a separate house down the street; a container is like renting a room in the same apartment sharing one central electrical panel — break into that panel and every neighbor goes dark!",
+    "example": "Running a vulnerable public container as `root` with `--privileged` or mounting `/var/run/docker.sock` turns an app bug into a host escape, exposing secrets and neighboring services.",
+    "takeaway": "Because containers share the host Linux kernel, misconfigurations (root, `--privileged`, exposed `docker.sock`, stale CVEs, leaked secrets) risk full host compromise and lateral movement.",
+    "script": "Ever heard someone shrug and say, eh, it is just inside a container, so if it gets hacked nothing bad happens? Oh boy — interviewers love catching that myth! Picture the difference between houses and apartments. Virtual machines are separate houses down the street, each with its own foundation and plumbing. Containers are apartments sharing the exact same building and the exact same host Linux kernel! If a burglar slips in through an unlocked window AND you left the basement master breaker panel wide open, every apartment in the building goes dark! That is a container escape! Real-world breaches almost always trace back to four everyday mistakes. One: running as root with dash dash privileged or an exposed Docker socket. Two: pulling outdated or unverified public images packed with known CVEs or sneaky crypto-miners. Three: baking passwords and API keys into ENV, ARG, or copied dot env files where they stay readable forever in image layers. Four: wide-open flat networks and over-permissive cloud IAM roles letting attackers hop straight to databases! Respect the shared kernel — small hygiene habits prevent massive headlines!"
+  },
+  {
+    "id": "s05-l04",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Want a Docker security checklist you can literally ship to production tomorrow morning? Here are the big six!",
+    "analogy": "Think of prepping a race car: strip extra weight (minimal images), check every bolt for cracks (scanning), sign off the inspection tag (signing), wear a seatbelt (non-root), lock the trunk (read-only), and never tape your house key to the bumper (secrets)!",
+    "example": "Build Node images with multi-stage `npm prune --omit=dev`, scan with Trivy, sign with Cosign/Notation, and run with `--user 10001:10001 --read-only --tmpfs /tmp --cap-drop=ALL --security-opt=no-new-privileges:true`.",
+    "takeaway": "Ship minimal pinned signed images (Cosign/Notation, not deprecated DCT/Notary v1) and run with non-root, dropped caps, read-only rootfs, resource limits, and zero baked-in secrets.",
+    "script": "If an interviewer asks for your Docker security best practices, what should you say? Hit them with this crisp six-step checklist! Think of prepping a race car before hitting the track. One: strip dead weight! Use minimal pinned bases like slim, Alpine, or Distroless, a tight dot dockerignore, and multi-stage builds — for Node, run npm prune omit dev so dev tools stay out of production! Two: inspect for cracks! Scan images with Trivy or Grype in CI and generate SBOMs. Three: sign the inspection sticker! Use Sigstore Cosign or Notation — remember, legacy Docker Content Trust and Notary v1 are deprecated! Four: buckle up at runtime! Run as a non-root user, pass cap-drop ALL, set no-new-privileges true, mount the root filesystem read-only with tmpfs for slash tmp, and cap CPU, memory, and PIDs. Five: keep secrets out of images — inject them at runtime from a real secret manager! Six: know what is forbidden! Never ship dash dash privileged, never expose the Docker socket unauthenticated, and keep rebuilding images so fresh patches reach production fast!"
+  },
+  {
+    "id": "s05-l05",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Wait — your container is still running as root by default! Here is how to lock it down in four Dockerfile lines!",
+    "analogy": "Running a web app as root is like letting the pizza delivery driver walk straight in with master keys to every safe in the building — give them only the tip jar door!",
+    "example": "Create UID/GID `10001` in `node:22-alpine`, use `COPY --chown=10001:10001` for `dist` and prod `node_modules` (after `npm ci --omit=dev`), set `USER 10001:10001`, and listen on port `8080`.",
+    "takeaway": "Create an unprivileged numeric user (`USER 10001:10001`), use `COPY --chown` to avoid layer bloat, and bind unprivileged ports (`>= 1024`).",
+    "script": "Pop quiz: if you do not specify a user in your Dockerfile, who runs your app? Root! Running a public API as root is like hiring a coffee barista and handing them master keys to the bank vault, the fire alarm, and the roof hatch! Why risk it when fixing it takes four lines? First, create a dedicated unprivileged group and user — pro interview tip, use a numeric ID like 10001! Why numeric? Because Kubernetes runAsNonRoot checks need numbers to confirm non-root status without peeking inside slash etc slash passwd! Second, copy your files using COPY dash dash chown 10001 colon 10001 instead of running chown dash R in a separate layer — that avoids duplicating every single file and bloating your image size! Third, add USER 10001 colon 10001 right before CMD. Fourth, remember one classic gotcha: non-root users cannot bind privileged ports below 1024, so listen on port 8080 or 3000 inside and map it externally! Pair that with a read-only root filesystem plus tmpfs for slash tmp, and you just crushed a favorite security question!"
+  },
+  {
+    "id": "s05-l06",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Even WITHOUT privileged mode, Docker hands your container around 14 sneaky Linux superpowers it probably never needs!",
+    "analogy": "Linux capabilities are like keys on a janitor's keyring: instead of handing over the whole rattling ring, take EVERY key away first and hand back only the single bathroom key they actually need!",
+    "example": "Run `docker run --cap-drop=ALL --cap-add=NET_BIND_SERVICE --security-opt=no-new-privileges:true` for a proxy that truly needs port 80 — mirroring `cap_drop: [ALL]` in Compose and Kubernetes `securityContext`.",
+    "takeaway": "Default-deny Linux capabilities with `--cap-drop=ALL`, selectively re-add only proven needs via `--cap-add`, and pair with `no-new-privileges:true`.",
+    "script": "Did you know that even without dash dash privileged, Docker still hands your normal container roughly fourteen Linux root powers by default — things like changing file ownership or crafting raw network packets? Almost no web API needs those! Think of Linux capabilities like individual keys on a massive janitor's keyring. Old-school root meant the whole rattling ring! Capabilities split that ring into single keys — NET_BIND_SERVICE to open port 80, NET_RAW for raw sockets, CHOWN, KILL, and scary SYS_ADMIN, which is basically privileged mode in disguise! The golden rule? Default deny! Strip every single key using dash dash cap-drop equals ALL! Then test your app, and if something genuinely breaks — say a legacy proxy must listen on port 80 — hand back only that one key with dash dash cap-add equals NET_BIND_SERVICE! Always pair it with dash dash security-opt equals no-new-privileges true so sneaky setuid binaries inside the image cannot climb right back up to root. Same exact habit works in Compose and Kubernetes securityContext — tiny flag, massive blast-radius shrink!"
+  },
+  {
+    "id": "s05-l07",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Your container says Up for 3 days — so why are users getting 500 errors? Because Up does NOT mean healthy!",
+    "analogy": "Checking if PID 1 is running is like checking if a restaurant's neon OPEN sign is glowing — the lights can be on while the kitchen is out of food and the chef is passed out!",
+    "example": "Add a Dockerfile `HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3` hitting `/healthz` with native `node -e \"fetch(...)\"` instead of installing `curl`, and inspect via `docker ps` or `docker inspect`.",
+    "takeaway": "`HEALTHCHECK` proves your app actually serves requests, not just that PID 1 exists — note standalone Docker marks containers `unhealthy` without auto-restarting them.",
+    "script": "Raise your hand if you have ever stared at docker ps saying Up 4 hours while customers screamed that the app is frozen! Seeing Up only proves PID 1 is still breathing — it is like seeing a neon OPEN sign glowing outside a diner when the stove is broken and nobody is in the kitchen! That is why you add a real HEALTHCHECK instruction inside your Dockerfile or Compose file! You tune four quick dials: interval for how often to test, timeout for how long to wait, start-period as a warm-up grace window, and retries for consecutive fails before flipping from starting to unhealthy! Pro tip: avoid installing heavy curl into tiny or Distroless images just for health checks — use a tiny native check like Node fetch against slash healthz returning exit code zero for good, one for bad! Check status with docker ps or docker inspect State dot Health! And can standalone Docker restart an unhealthy container automatically? Nope — standalone Docker Engine ONLY marks it unhealthy! Orchestrators like Compose service_healthy, Swarm, EKS, AKS, or GKE are what actually take action!"
+  },
+  {
+    "id": "s05-l08",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "How do you prove the Docker image you just pulled was not secretly tampered with? Wait — DO NOT recommend Docker Content Trust for new pipelines!",
+    "analogy": "Image signing is like a tamper-proof wax seal on a royal letter: anyone can deliver the envelope, but only the real sender holds the stamp that proves nobody swapped the page inside!",
+    "example": "Legacy DCT (`DOCKER_CONTENT_TRUST=1`, Notary v1/TUF) is deprecated — sign immutable `@sha256:` digests using Sigstore Cosign (keyless OIDC) or Notation, then verify via Kyverno or OPA Gatekeeper on EKS/AKS/GKE.",
+    "takeaway": "DCT/Notary v1 verified publisher signatures via `DOCKER_CONTENT_TRUST=1` but is now legacy/deprecated — adopt Sigstore Cosign or Notation (Notary v2) on `@sha256:` digests.",
+    "script": "What is Docker Content Trust — and what should you actually use today? Picture a tamper-proof wax seal stamped onto a royal letter! A courier hands you the envelope, and that seal proves the real sender wrote it and nobody swapped pages halfway there! That was the goal of Docker Content Trust, or DCT. Built on Notary v1 and The Update Framework, flipping DOCKER_CONTENT_TRUST equals 1 forced Docker to verify publisher signatures before pulling tagged images. Awesome idea — however, here is the senior-level answer interviewers love: DCT and Notary v1 are now legacy and deprecated! Why? Painful offline key management, separate Notary servers, weak OCI artifact support, and Docker Hub retiring its Notary v1 service! Today, modern teams sign immutable sha256 digests — never moving tags — using OCI-native tools: Sigstore Cosign with keyless OIDC signing and transparency logs, or Notation, also known as Notary v2, backed by cloud KMS keys across AWS ECR and Azure ACR! Then admission controllers like Kyverno or OPA Gatekeeper on EKS, AKS, and GKE block any unsigned image at the door. Know the history, recommend the future!"
+  },
+  {
+    "id": "s05-l09",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "A scanner just dumped 47 scary red CVEs on your laptop — should you panic, or triage like a calm pro?",
+    "analogy": "A CVE is like a car recall ID number: every broken airbag across brands gets one official code so mechanics know exactly which cars need fixing — and whether it is a squeaky visor or failing brakes!",
+    "example": "Each ID like `CVE-2024-3094` tracks a flaw in NVD/GHSA with CVSS severity (`HIGH`/`CRITICAL`), EPSS exploit likelihood, and CISA KEV status across OS libs (`openssl`, `glibc`) and app deps (`npm`, `pip`).",
+    "takeaway": "CVEs standardize known vulnerability IDs — prioritize fixes using severity plus patch availability, reachability, and real exploitability (KEV/EPSS), not raw CVSS count alone.",
+    "script": "Ever opened a container scan and stared at forty-seven glowing red CVE alerts thinking, well, I guess we are never shipping today? Let us decode CVEs in sixty seconds! CVE stands for Common Vulnerabilities and Exposures — basically an official recall number for software bugs! Think of a car recall bulletin: instead of every mechanic inventing their own nickname for a faulty airbag, everyone tracks one shared ID like CVE-2024-3094! Databases like NVD, GHSA, and Linux distro advisories attach a CVSS severity score from Low up to Critical. Why do containers care so much? Because your image bundles OS libraries like OpenSSL and glibc right alongside your npm, pip, or Go packages — meaning a brand-new CVE announced tomorrow hits images you deployed last month without touching a single line of code! Here is the pro triage secret: do not panic blindly at CVSS alone! Check three signals together: is a fix even out yet, is that library actually reachable at runtime, and is it on CISA's Known Exploited list or scoring high on EPSS exploit likelihood? Fix real risks first — and keep rebuilding base images regularly!"
+  },
+  {
+    "id": "s05-l10",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "How does a security scanner magically spot a hidden bug buried inside a 500-megabyte Docker image in three seconds flat?",
+    "analogy": "Think of airport luggage X-ray plus a wanted poster wall: the scanner unpacks every layer's packing list and checks every single item against a live database of known bad versions!",
+    "example": "Scan in CI with Trivy/Grype, continuously at rest in AWS ECR enhanced scanning, Azure ACR Defender, or GCP Artifact Registry vulnerability analysis, and alert on running clusters when new CVEs appear.",
+    "takeaway": "Image scanning checks OS packages and language lockfiles against CVE feeds — run it continuously in CI, inside registries, and against running workloads.",
+    "script": "How does an image vulnerability scanner peek inside a sealed Docker image and flag security flaws in seconds? Picture airport security scanning your suitcase! First, it unpacks every layer — no guessing — and reads an inventory list of OS packages from apk, dpkg, or rpm, plus language manifests like package-lock json or go sum. Many scanners can also spit out an SBOM — a full ingredient label in SPDX or CycloneDX format! Next, it cross-checks every single version number against constantly updated CVE wanted-poster feeds! Now here is the big mistake teams make: thinking one scan before launch is enough! Nope! New CVEs drop every single day! Best practice stacks scanning at three moments: shift left in CI on every pull request, continuously at rest inside your registry — like AWS ECR enhanced scanning, Azure ACR with Defender, or Google Artifact Registry vulnerability analysis — and at runtime so already-running clusters trigger alerts! Fixing findings is usually clean: bump the base image, move to Distroless or slim, update dependencies, and document short expiration dates on temporary waivers!"
+  },
+  {
+    "id": "s05-l11",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Stop letting fixable Critical bugs sneak into production — one Trivy command turns your CI pipeline into a bouncer!",
+    "analogy": "Trivy is like a fast restaurant health inspector with a clipboard: checks the fridge for expired ingredients, peeks for exposed hazards, writes up the report, and locks the door if something dangerous is still unfixed!",
+    "example": "Run `trivy image --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 my-api:1.4.2`, export CycloneDX SBOMs, or output SARIF straight into GitHub Security.",
+    "takeaway": "Gate CI with `trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1`, add `secret` scanning, export SBOMs/SARIF, and keep `.trivyignore` waivers time-bound.",
+    "script": "Want an open-source image scanner you can set up in literally two minutes? Meet Trivy! Picture a super-fast restaurant health inspector carrying one clipboard that checks everything at once — expired food, fire hazards, missing labels — before customers ever sit down! On your laptop, just run trivy image my-api colon 1.4.2. It pulls the latest vulnerability database and hands you a clean table of OS and language CVEs! In your CI pipeline, combine four killer flags so Trivy acts like a smart bouncer! One: dash dash severity HIGH,CRITICAL to stay focused. Two: dash dash ignore-unfixed — huge quality-of-life tip so builds do not stay frozen waiting for an upstream patch that does not even exist yet! Three: dash dash exit-code 1 to actually fail the pipeline when fixable severe bugs appear. Four: dash dash scanners vuln,secret,misconfig so you catch leaked API keys right alongside CVEs! Bonus moves: export a CycloneDX SBOM with dash dash format cyclonedx, upload SARIF findings straight to GitHub Security, and track rare temporary exceptions inside dot trivyignore with clear review dates!"
+  },
+  {
+    "id": "s05-l12",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Still pasting five giant docker run commands from a dusty README just to start your app? Please meet Docker Compose!",
+    "analogy": "Running manual docker run commands is like assembling an orchestra by whispering sheet music to each player one at a time — Docker Compose is the conductor's full score and a single tap of the baton!",
+    "example": "Define `services`, `networks`, `volumes`, healthchecks, and `.env` variables in one `compose.yaml` (no obsolete `version:` line), then run `docker compose up -d` using modern Compose V2.",
+    "takeaway": "Docker Compose declaratively runs multi-container apps on a single host via `compose.yaml` and the modern V2 `docker compose` plugin.",
+    "script": "Raise your hand if you have ever joined a new team and found a README full of six giant, copy-paste docker run commands just to boot the app locally! One missed flag and nothing connects! Ready to tame multi-container chaos? Enter Docker Compose — your single-file orchestra conductor! Instead of yelling instructions at every musician one by one, you hand the entire team one clean sheet of music called compose dot yaml and tap the baton once! Inside that single version-controlled YAML file, you declare your services, private networks, persistent volumes, configs, secrets, health checks, and environment interpolation. Type docker compose up dash d — and boom, the whole stack wakes up together cleanly! Two quick modern-day habits interviewers notice right away: first, use the space-separated V2 command docker compose — skip the old hyphenated Python docker-compose! Second, leave out the obsolete top-level version field at the top of your YAML! Compose shines for local development, snappy CI integration testing, and small single-host deployments. One command up, one command down — every teammate running the exact same stack!"
+  },
+  {
+    "id": "s05-l13",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Why did Docker Compose become every developer's favorite shortcut on day one of a new job?",
+    "analogy": "Without Compose, starting an app is like cooking Thanksgiving dinner with loose sticky notes stuck to the fridge; with Compose, it is one tested recipe book that makes the exact same feast every single time!",
+    "example": "A new engineer runs `docker compose up --build` to launch `frontend`, `api`, `postgres`, and `redis` with automatic DNS (`postgres://db:5432`), health-gated startup, and clean CI teardown via `docker compose down -v`.",
+    "takeaway": "Docker Compose delivers reproducible one-command stacks, automatic private DNS networking, health-aware startup ordering, and clean ephemeral CI test environments.",
+    "script": "Ever tried launching a frontend, an API, Postgres, and Redis manually on a Friday afternoon? One typo in a port number, one missing network flag, and suddenly your database refuses to talk to your backend! That exact headache is why Docker Compose exists! Think of manual docker run commands like cooking a huge dinner off crumpled sticky notes. Compose replaces those sticky notes with one crystal-clear, Git-reviewed recipe book — and unlocks four instant wins! One: reproducibility! A brand-new teammate clones the repo, runs docker compose up dash dash build, and gets the exact same stack in seconds! Two: automatic networking! Compose builds a dedicated user-defined bridge network with built-in DNS, so your API connects to postgres colon slash slash db colon 5432 with zero manual IP juggling! Three: smart startup ordering! Pair depends_on with condition service_healthy so your API calmly waits until Postgres is actually ready! Four: clean CI integration tests! Spin up isolated dependencies, run your end-to-end suite, then wipe everything spotless with docker compose down dash v. Total sanity saver!"
+  },
+  {
+    "id": "s05-l14",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Docker Compose, Docker Swarm, or Kubernetes — confuse these three in an interview and you lose easy points!",
+    "analogy": "Compose is cooking dinner in one home kitchen; Swarm is running a tidy food truck fleet with built-in tools; Kubernetes is orchestrating a global airline hub with automated traffic control, backup runways, and massive scale!",
+    "example": "Use Compose locally on one laptop, Swarm for lightweight multi-node Docker Engine clusters, and managed Kubernetes (AWS EKS, Azure AKS, GCP GKE) when you need autoscaling, HA, RBAC, and CNCF tooling.",
+    "takeaway": "Compose orchestrates a single host (dev/CI); Swarm and Kubernetes orchestrate multi-node clusters — Kubernetes leads production cloud scale with HA, autoscaling, and rich ecosystem.",
+    "script": "Classic interview comparison: how is Docker Compose different from Docker Swarm or Kubernetes? Picture the world of food service! Docker Compose is cooking a great meal inside ONE home kitchen. Super fast, simple, zero stress — built for a single Docker host! Perfect for local development and CI tests, not built for node failover or cloud-scale autoscaling! Docker Swarm is running a small, nimble food-truck fleet built right inside Docker Engine! You get multi-host clustering, encrypted overlay networks, and easy stack deploys with a tiny learning curve — just a smaller ecosystem and fewer enterprise bells and whistles. Kubernetes — across AWS EKS, Azure AKS, and Google GKE — is running an international airline hub! Declarative self-healing, horizontal pod autoscaling, cluster autoscaling, RBAC, Ingress and Gateway API, NetworkPolicies, CRDs, and the massive CNCF ecosystem. More complexity, unmatched production power! Best part? Even giant Kubernetes teams STILL use Docker Compose every single morning on their laptops! Pick the right kitchen size for the dinner you are cooking!"
+  },
+  {
+    "id": "s05-l15",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Let us decode a real production-style compose dot yaml in sixty seconds — and drop the one line everyone forgets to delete!",
+    "analogy": "Think of compose dot yaml like an architect's blueprint with three clearly labeled sections: the rooms (services), the hallways and locked doors (networks), and the basement vault (volumes)!",
+    "example": "`compose.yaml` defines `api` (on `frontend` + `backend`, waiting on `service_healthy`) and `db` (`postgres:17-alpine` with `pg_isready` healthcheck, `pgdata` volume, and `internal: true` `backend` network).",
+    "takeaway": "Name it `compose.yaml`, omit obsolete `version:`, declare `services`, `networks`, and `volumes`, and pair `healthcheck` with `depends_on: condition: service_healthy`.",
+    "script": "Walk into an interview ready to sketch a clean compose dot yaml right off the top of your head! How is it organized? Picture a simple house blueprint with three clear sections: rooms, hallways, and storage vault. First pro tip: name it compose dot yaml and skip the obsolete top-level version line — Compose V2 does not need it! Section one is services — your rooms! Say you have api and db. Each key name doubles as a DNS hostname! api builds from your local folder, maps port 8080, reads database URL environment variables, and uses depends_on with condition service_healthy — so it patiently waits until db passes its real pg_isready healthcheck before booting! Section two is networks — your hallways! Put frontend as a normal bridge and mark backend internal true so Postgres cannot touch the open internet. Put api on both and db only on backend! Section three is volumes — the basement vault! Declare pgdata at the top level and mount it inside Postgres so your tables stay completely safe even when you run docker compose down! Clean, readable, production-minded YAML!"
+  },
+  {
+    "id": "s05-l16",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "One innocent two-letter flag on docker compose down can wipe out your entire database forever — remember it!",
+    "analogy": "Think of closing a pop-up shop: regular down packs up the tables and locks the doors while leaving your safe untouched; down dash v brings in a bulldozer and flattens the safe too!",
+    "example": "Launch with `docker compose up -d --build --wait`, inspect via `ps` and `logs -f api`, tear down safely with `docker compose down --remove-orphans`, and reserve `down -v` for clean CI resets.",
+    "takeaway": "Use `docker compose up -d --build --wait` for deterministic starts, and remember `down` preserves named volumes while `down -v` permanently deletes them.",
+    "script": "Want to look like a seasoned pro running Docker Compose day to day? Learn the lifecycle — especially the one two-letter flag that has ruined many Fridays! To launch, run docker compose up dash d dash dash build dash dash wait! Detached keeps your terminal free, build refreshes images after code changes, and wait blocks right until every single health check turns green — awesome in CI scripts! While things are running, keep four friendly commands close: docker compose ps to check status, docker compose logs dash f api to tail live output, docker compose exec api sh to hop inside, and docker compose restart api to bounce just one service. Now comes teardown! Picture packing up a pop-up shop. Plain docker compose down stops and removes containers and networks, while leaving your named volumes safely locked away! Add dash dash remove-orphans whenever you rename or remove a service from YAML. Now warning lights on! docker compose down dash v brings in the bulldozer and deletes your named volumes and every byte inside! Fantastic for a fresh CI test run — terrifying on stateful data!"
+  },
+  {
+    "id": "s05-l17",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Wait — just because you put a variable inside dot env does NOT mean your container can actually see it! Classic Compose trap!",
+    "analogy": "Think of dot env like the master sheet your party planner reads to fill out invitations (YAML interpolation); env_file is the actual menu card you hand directly to the guests inside the room (the container)!",
+    "example": "A `.env` file fills `${APP_PORT:-8080}` in `compose.yaml` automatically, while `env_file: [.env.api]` injects keys into the container — debug final output with `docker compose config`.",
+    "takeaway": "`.env` auto-populates `${VAR}` in `compose.yaml`; `env_file:` injects vars into containers. Shell env vars win precedence — always gitignore `.env` and commit `.env.example`.",
+    "script": "Here is the sneaky Docker Compose trap that trips up almost everyone at least once: putting a secret inside dot env and wondering why the running app says undefined? Compose actually uses dot env files in TWO totally different ways! Picture planning a birthday party. Way one is automatic YAML interpolation: a dot env file sitting next to compose dot yaml acts like the planner's master sheet — it fills in dollar-brace placeholders like APP_PORT right inside the YAML file itself, NOT automatically inside your container process! Way two is env_file: adding env_file pointing at dot env dot api acts like handing the full menu directly to your container so every key-value pair enters its runtime environment! Quick precedence rule: variables already set in your terminal shell beat dot env every time — and docker compose config prints the exact final merged YAML so you never guess! Security reminder: always add dot env to BOTH dot gitignore and dot dockerignore, commit only a safe dot env dot example template, and switch to AWS Secrets Manager, Azure Key Vault, or GCP Secret Manager in production!"
+  },
+  {
+    "id": "s05-l18",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Five rapid-fire Docker Compose FAQ traps — nail these and interviewers know you actually use Compose in real life!",
+    "analogy": "Think of these like driving-test curveballs: you already know how to steer, they just want to check if you remember blind spots, lane merges, and parking brakes!",
+    "example": "Pair `depends_on` with `condition: service_healthy`, layer `-f compose.yaml -f compose.prod.yaml`, know `environment:` beats `env_file:`, and drop fixed host ports before running `--scale worker=3`.",
+    "takeaway": "Check readiness with `service_healthy`, override configs with `-f` files, remember bare names vs `./` paths for volumes, and skip fixed host ports when scaling.",
+    "script": "Time for five rapid-fire Docker Compose interview curveballs — see how many you already nail! One: does plain depends_on wait until Postgres accepts connections? Nope! It only waits until the container starts! Always pair it with condition service_healthy and a real healthcheck! Two: environment versus env_file? env_file bulk-loads variables from a file, while inline environment sets or overrides individual values — and environment wins! Three: how do you separate dev and production settings without copy-pasting giant YAML files? Layer overrides! Keep shared basics in compose dot yaml, let compose dot override dot yaml kick in automatically for dev, or pass dash f compose dot yaml dash f compose dot prod dot yaml for prod! Four: inside a service's volumes list, how does Compose tell bind mounts from named volumes? Paths starting with dot-slash or slash are bind mounts; bare names like pgdata are named volumes! Five: can you scale locally with docker compose up dash d dash dash scale worker equals 3? Yes — just make sure worker does not pin a fixed host port, or those three copies will collide!"
+  },
+  {
+    "id": "s05-l19",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Junior answers memorize CLI commands — senior answers explain what the Linux kernel is actually doing underneath!",
+    "analogy": "If Docker CLI is the car steering wheel and dashboard, advanced concepts pop open the hood to show you the engine pistons, cooling system, and roadside diagnostic scanner!",
+    "example": "Combine Linux namespaces and cgroups v2, pick lean bases (`alpine`, `slim`, `distroless`, `scratch`), triage crashes via exit codes (`137`, `143`, `127`), and deploy to managed registries and cloud runtimes.",
+    "takeaway": "Senior Docker mastery links kernel primitives (namespaces and cgroups), minimal image trade-offs, structured debugging, and multi-cloud container platforms.",
+    "script": "Here is the secret jump between junior and senior Docker interviews: popping open the hood! Anyone can recite docker run — great engineers explain what the Linux kernel is actually doing when that container starts! If the Docker CLI is the steering wheel, this module shows you the engine! First, kernel magic: Linux namespaces isolate what a process can see — its own PIDs, network stack, mounts, users, and hostname — while cgroups v2 cap how much CPU, memory, I/O, and process slots it can burn! Second, lean images: knowing when to pick Alpine, Debian slim, Google Distroless, or completely empty scratch — plus the musl libc and no-shell trade-offs! Third, calm troubleshooting under fire: reading exit codes like 137 for OOM kills, 143 for SIGTERM, and 127 for command not found, alongside docker inspect, logs, events, and interactive overrides. And can you really skip managing servers? Yes — match local images to registries and managed runtimes evenly across AWS, Azure, and Google Cloud! Understand the hood, and no surprise follow-up question can rattle you!"
+  },
+  {
+    "id": "s05-l20",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Five classic Docker FAQ trick questions — blink and you might blurt out the wrong half!",
+    "analogy": "Think of these like pairs of twins wearing matching shirts: EXPOSE versus dash p, ARG versus ENV, and image versus container look similar until you notice who stays at work after closing time!",
+    "example": "`EXPOSE 8080` documents while `-p 80:8080` publishes; `ARG` lives at build time while `ENV` lives at runtime; deleting files in a later `RUN` layer leaves old bytes behind unless chained or multi-staged.",
+    "takeaway": "`EXPOSE` documents, `-p` publishes; `ARG` is build-time, `ENV` is runtime; clean temp files in the same `RUN` layer; memorize exit codes `0`, `1`, `127`, `137`, `143`.",
+    "script": "Five rapid-fire Docker FAQ traps that show up in almost every single interview — lock them in right now! One: EXPOSE versus dash p! EXPOSE 8080 inside a Dockerfile is just a sticky note for humans and tools — metadata only! Dash p 80 colon 8080 is what actually opens the port on the host! Two: ARG versus ENV! ARG exists only while building the image; ENV sticks around inside the running container! And quick reminder: neither one is safe for real passwords! Three: why did deleting a giant zip file in a second RUN line NOT shrink your image? Because layers are immutable! Layer two just drops a whiteout sticker hiding the file while layer one keeps every heavy byte! Download, unpack, and delete inside the same RUN command — or use a multi-stage build! Four: image versus container? An image is a frozen read-only recipe template; a container is a live running copy with a thin writable layer! Five: memorize the famous exit codes — 0 clean, 1 app error, 127 command not found, 137 SIGKILL often OOM, 143 graceful SIGTERM! Boom!"
+  },
+  {
+    "id": "s05-l21",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Why are some Docker images 800 megabytes while others are literally ZERO megabytes of OS? Let us tour the four minimal champs!",
+    "analogy": "Think of packing for a hike: Debian slim is a tidy daypack with familiar snacks, Alpine is an ultralight pocket kit, Distroless is sealed trail rations with no stove, and scratch is walking out carrying nothing but your water bottle!",
+    "example": "Use `scratch` (0 MB) for static Go/Rust binaries, `gcr.io/distroless` for hardened glibc runtimes without a shell, `alpine:3.21` (~8 MB, musl) carefully, and `node:22-slim` for smooth glibc compatibility.",
+    "takeaway": "Choose `scratch` for static binaries, Distroless/Chainguard for hardened no-shell prod, Alpine for tiny footprint (watch musl!), and `slim` for hassle-free glibc compatibility.",
+    "script": "Why ship an 800-megabyte image packed with compilers and editors nobody asked for when you can shrink it down to tiny megabytes — or even zero? Let us line up the four minimal base-image champs like hiking packs! One: scratch — literally zero megabytes, completely empty! Incredible for statically compiled Go or Rust binaries with zero OS CVEs, but zero shell and you copy CA certificates yourself. Two: Google Distroless — sealed trail rations! Just your runtime, glibc, and certificates, with NO shell, NO curl, and NO package manager! Tiny attack surface, great security! Three: Alpine Linux — an ultralight eight-megabyte backpack with apk and BusyBox shell! Huge favorite, just watch out for one sneaky quirk: Alpine uses musl libc instead of glibc, which occasionally trips up Python wheels, Node native addons, or DNS quirks! Four: Debian slim — a tidy daypack around 50 to 120 megabytes keeping full glibc compatibility with way fewer surprises! Bonus name-drop: Chainguard or Wolfi images give near-zero-CVE glibc builds rebuilt constantly! No shell in prod? Even better — debug with ephemeral sidecar containers!"
+  },
+  {
+    "id": "s05-l22",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "A container refuses to stay running! Do NOT randomly restart it — run this calm four-step detective flow!",
+    "analogy": "Debugging a dead container is like diagnosing a stalled car: check the warning light on the dash first (inspect/exit code), read the trip computer (logs), scan recent engine alerts (events), then test the part on a bench (override entrypoint)!",
+    "example": "Run `docker ps -a`, `docker inspect api` for `ExitCode` and `OOMKilled`, `docker logs --tail 200 api` (remember Docker has NO `--previous` flag!), `docker events`, and `docker run --rm -it --entrypoint sh <image>`.",
+    "takeaway": "Follow exit code + `OOMKilled` → `docker logs` (note Docker lacks Kubernetes' `--previous` flag) → `docker events` & disk → `--entrypoint sh` interactive check.",
+    "script": "A container keeps crashing instantly! What do you do? Never guess blindly — run this calm four-step detective checklist! Step one: check the dashboard warning light! Run docker ps dash a, then docker inspect looking straight at Status, ExitCode, OOMKilled, and Error! Exit 137 with OOMKilled true means it blew past memory limits! Exit 127 screams missing binary, bad CMD, or sneaky Windows line endings! Exit 143 means graceful SIGTERM! Step two: read the logs with docker logs dash dash tail 200! Catch this classic interview distinction: Docker does NOT have a dash dash previous flag on docker logs — that flag only exists in Kubernetes kubectl logs! So if a container gets recreated, old crash logs vanish unless you ship them to central logging! Step three: check host clues with docker events dash dash since 15m and docker system df — a full disk or permission error hides there constantly! Step four: test the part on a bench! Launch a throwaway container overriding the entrypoint with docker run dash rm dash it dash dash entrypoint sh, and inspect paths, permissions, and DNS live!"
+  },
+  {
+    "id": "s05-l23",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Here is the one-sentence explanation of how containers actually work — without any heavy virtual machine hypervisor!",
+    "analogy": "Think of an office coworking floor: namespaces are tinted frosted-glass walls controlling what each team can SEE, while cgroups are the electric meters and thermostat caps controlling how much power each team can USE!",
+    "example": "Namespaces isolate `pid`, `net`, `mnt`, `uts`, `ipc`, `user`, and `cgroup`; cgroups v2 enforce `memory.max` (OOM kill), `cpu.max` (throttling), `io.max`, and `pids.max` (fork-bomb guard).",
+    "takeaway": "A container is just a normal Linux process wrapped in namespaces (visibility isolation), cgroups v2 (resource caps), plus capabilities, seccomp, and LSMs.",
+    "script": "If you only remember one answer for senior Docker interviews, make it this one: how do namespaces and control groups isolate containers? Forget magic! A container is literally just a regular Linux process wearing two clever kernel outfits! Think of a coworking office floor! Outfit one is Linux namespaces — frosted-glass walls controlling what a process can SEE! PID namespace gives it its own process tree starting at PID 1. Net namespace gives it its own IPs and ports. Mount gives it its own filesystem view. UTS handles hostname, IPC handles shared memory, User maps container root to a harmless host user, and Cgroup isolates the cgroup view! Outfit two is control groups — modern cgroups v2 — acting like smart circuit breakers controlling how much a process can USE! memory dot max triggers an OOM kill before one greedy container starves the host. cpu dot max throttles spikes. io dot max caps disk, and pids dot max stops fork bombs dead! Wrap that with Linux capabilities, seccomp syscall filtering, and AppArmor or SELinux — boom, fast, lightweight isolation with zero hypervisor!"
+  },
+  {
+    "id": "s05-l24",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "You built a killer Docker image on your laptop — so where do you actually run it in the cloud without losing your mind managing servers?",
+    "analogy": "Picking a cloud container platform is like choosing housing: a single VM is fixing your own roof, serverless containers are a sleek serviced apartment with utilities handled, and managed Kubernetes is a full custom skyscraper complex!",
+    "example": "Push to ECR, ACR, or Artifact Registry; deploy serverless to AWS Fargate, Azure Container Apps, or GCP Cloud Run; or scale multi-service platforms on AWS EKS, Azure AKS, or GCP GKE.",
+    "takeaway": "Map registries (`ECR`/`ACR`/`Artifact Registry`), serverless (`Fargate`/`Container Apps`/`Cloud Run`), and Kubernetes (`EKS`/`AKS`/`GKE`) — start serverless unless you truly need K8s.",
+    "script": "Awesome, your container works on your laptop! Now an interviewer asks: how do you actually run it in the cloud? Nail this evenly across AWS, Azure, and Google Cloud and you will sound instantly hireable! Step one is always a managed container registry to store, scan, and replicate your image: AWS ECR, Azure Container Registry, or Google Artifact Registry! Step two is picking your runtime — like choosing where to live! Option A, simple single VM: EC2, Azure VM, or Compute Engine running Docker Compose. Cheap for tiny prototypes, but you patch and babysit the OS yourself! Option B, serverless containers — my default recommendation for most web APIs and webhooks! Think of a serviced apartment with zero roof repairs: AWS Fargate with ECS or App Runner, Azure Container Apps, or Google Cloud Run! Zero node management, fast deploys, and Container Apps plus Cloud Run even scale all the way to zero! Option C, managed Kubernetes — a full custom skyscraper complex: AWS EKS, Azure AKS, or Google GKE! Pick K8s when you truly need rich networking, CRDs, multi-team governance, or portable CNCF tooling!"
+  },
+  {
+    "id": "s06-l01",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Walking into a Docker interview in ten minutes? Take this rapid-fire three-bucket cheat sheet instead of cramming fifty random flags!",
+    "analogy": "Think of a pilot's pre-flight checklist card: you do not re-read the entire airplane manual on the runway — you scan the critical switches across three clear groups and take off calm!",
+    "example": "Revise Group 1 (system/build/run flags), Group 2 (lifecycle, volumes, custom bridges, exit codes), and Group 3 (Compose V2 + registries like ECR/ACR/Artifact Registry with Cosign and rootless BuildKit/Buildah).",
+    "takeaway": "Always explain *why* a Docker flag matters (security, persistence, observability) and show modern habits: Compose V2, BuildKit/Buildah, Cosign/Notation, and immutable tags.",
+    "script": "Got a Docker interview starting soon? Put down the 400-page docs and run this calm three-bucket cheat sheet! Think of a pilot tapping a crisp pre-flight card right before takeoff — you only need the highest-signal switches! Bucket one: system and basics! Engine diagnostics, disk usage, live CPU and RAM snapshots, clean image building, immutable version tags, and the run flags that keep production safe! Bucket two: lifecycle, storage, networking, and triage! Named volumes versus bind mounts, user-defined bridges with built-in DNS, exit codes like 137 and 127, and inspect-plus-logs debugging! Bucket three: Docker Compose V2 and registries! Modern space-separated docker compose commands, health-gated startup, and pushing cleanly to Docker Hub, AWS ECR, Azure ACR, or Google Artifact Registry! Here is the golden interview tip that beats rote memorization every single time: always say WHY a flag matters! Mention cap-drop ALL for least privilege, memory limits to avoid noisy neighbors, rootless BuildKit or Buildah over archived Kaniko, and Cosign or Notation instead of deprecated DCT and Notary v1. Ready for takeoff!"
+  },
+  {
+    "id": "s06-l02",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Ninety percent of host-level Docker checks come down to four system commands and one clean docker run recipe!",
+    "analogy": "Think of these like the gauges on a car dashboard: info is the owner's spec sheet, system df is your trunk space meter, stats is the speedometer, and events is the dashcam log!",
+    "example": "Combine `docker info`, `system df -v`, `stats --no-stream`, `events --since 15m`, `docker build -t my-app:1.0 .`, and hardened `docker run` flags (`--user 10001:10001`, `--cap-drop=ALL`, `--memory=512m`, `--read-only`).",
+    "takeaway": "Pair `info`/`system df`/`stats`/`events` with clean image tagging and hardened `docker run` flags (`-d`, `-p`, `--name`, `--restart`, `--memory`, `--cpus`, `--user`, `--cap-drop=ALL`).",
+    "script": "Here is bucket one of your Docker cheat sheet — system diagnostics, image basics, and everyday run flags, all in sixty seconds! Need host diagnostics fast? Picture your car dashboard. docker info is the spec sheet showing drivers, cgroups, and host resources. docker system df dash v is your trunk meter exposing bloated images and dangling volumes. docker stats dash dash no-stream snaps live CPU, memory, and I/O right now. docker events dash dash since 15m plays back the dashcam! And use docker system prune dash a carefully — it sweeps away unused data fast! For images, keep six words sharp: build with BuildKit or rootless Buildah over archived Kaniko, list with docker images, peek inside layers with docker history, label with docker tag — never colon latest in prod — then push, pull, or rmi! Finally, picture one rock-solid docker run recipe: dash d detached, dash p to publish ports — remembering EXPOSE is metadata only — dash dash name, dash dash restart unless-stopped, memory and CPU limits, numeric user 10001, cap-drop ALL, and read-only! Say those flags with purpose and you sound effortless!"
+  },
+  {
+    "id": "s06-l03",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Lifecycle, volumes, networks, AND crash debugging — let us pack four interview favorites into one ultra-clean mental map!",
+    "analogy": "Think of a container like a stage actor: created backstage, started on stage, paused on cue, politely asked to exit (SIGTERM), escorted off (SIGKILL), and recycled after the show (rm)!",
+    "example": "Triage with `docker ps -a`, `docker inspect` (`ExitCode`/`OOMKilled`), `docker logs --tail 100` (Docker has no `--previous` flag!), `docker network inspect`, and `docker volume ls --filter dangling=true`.",
+    "takeaway": "Remember `stop` (`SIGTERM` then `SIGKILL`) vs `kill`, custom bridge DNS (`127.0.0.11`), named volume durability, exit codes (`0`/`1`/`127`/`137`/`143`), and no `--previous` flag in `docker logs`.",
+    "script": "Need to triage a crash in thirty seconds? Bucket two of your cheat sheet — four high-frequency Docker domains rolled into one unforgettable mental map! First, container lifecycle like a stage actor: create gets them backstage, start walks them out, run does both! pause freezes them, stop politely sends SIGTERM then SIGKILL after a grace period, kill blasts SIGKILL immediately, and rm clears the stage! Second, storage: volume create, ls, inspect, rm, prune — prefer explicit dash dash mount type equals volume for durability after rm, and bind mounts with readonly for configs! Third, networking: create a custom bridge for automatic DNS at 127.0.0.11 — default bridge does NOT have it! — add dash dash internal for private databases, and use connect, disconnect, and inspect live! Fourth, fast triage: docker ps dash a, docker inspect checking ExitCode and OOMKilled, docker logs dash dash tail 100 — remembering Docker has NO dash dash previous flag like Kubernetes kubectl logs — then exec sh or override entrypoint sh! Lock in the big five exit codes: 0 okay, 1 app error, 127 not found, 137 SIGKILL or OOM, 143 SIGTERM. Nailed it!"
+  },
+  {
+    "id": "s06-l04",
+    "voice": "en-US-GuyNeural",
+    "rate": "+5%",
+    "hook": "Final cheat-sheet lap: Docker Compose V2 and shipping signed images safely to Docker Hub, ECR, ACR, or Artifact Registry!",
+    "analogy": "Think of this like boxing up your finished product at the warehouse: Compose V2 tests the full assembly line together, then you seal, scan, label, sign, and ship the crate to the cloud store!",
+    "example": "Validate with `docker compose config`, run `up -d --build --wait`, authenticate via `aws ecr get-login-password`, `az acr login`, or `gcloud auth configure-docker`, tag with version + Git SHA, scan with Trivy, and sign with Cosign/Notation.",
+    "takeaway": "Use Compose V2 (`docker compose`, watch `down -v`), validate with `config`, push immutable tags to ECR/ACR/Artifact Registry or Docker Hub, scan with Trivy, and sign with Cosign/Notation (not legacy DCT).",
+    "script": "Ready for the final cheat-sheet sprint? Docker Compose V2 and shipping images to registries safely! Picture the shipping dock at a modern factory. On the assembly floor, Compose V2 runs the entire stack locally: start with compose dot yaml — no obsolete version field! — run docker compose config first to verify dot env interpolation and merged overrides, then launch with docker compose up dash d dash dash build dash dash wait! Observe using ps, logs dash f, exec, and restart. Clean up with docker compose down dash dash remove-orphans to keep named volumes safe — and save down dash v for deliberate full wipes! Now at the shipping dock: log in to Docker Hub or authenticate cleanly via AWS ECR get-login-password, Azure az acr login, or Google gcloud auth configure-docker for Artifact Registry! Tag locally with an immutable version plus Git commit SHA — never colon latest! Push, scan with Trivy, and sign digests with Sigstore Cosign or Notation instead of deprecated Docker Content Trust and Notary v1! That is all 44 Docker reels complete — walk into that interview confident and clear!"
+  }
+]

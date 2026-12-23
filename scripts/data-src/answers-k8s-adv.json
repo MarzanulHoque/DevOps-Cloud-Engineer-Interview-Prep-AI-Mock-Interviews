@@ -1,0 +1,574 @@
+{
+  "s08-l02": {
+    "summary": "Kubernetes storage provides durable, pod-independent filesystems so stateful workloads survive container restarts, pod rescheduling, and node failures.",
+    "answer": "This module covers how Kubernetes handles persistence end to end:\n• **Core primitives:** **Volumes**, **PersistentVolumes (PVs)**, **PersistentVolumeClaims (PVCs)**, and **StorageClasses** decouple app pods from storage backends.\n• **Provisioning models:** **Static provisioning** binds PVCs to admin-created PVs, while **dynamic provisioning** uses a StorageClass and CSI driver to create volumes on demand.\n• **Stateful workloads:** **StatefulSets** pair stable pod identities and DNS names with dedicated per-pod PVCs.\n• **Configuration & secrets:** **ConfigMaps** and **Secrets** inject non-sensitive and sensitive data as files or environment variables—with distinct update propagation rules.\n• **Operations:** You will also troubleshoot common `Pending` PVC issues, access-mode conflicts, and capacity mismatches.",
+    "code": "kubectl get pv,pvc,storageclass -A",
+    "keyTakeaways": [
+      "Decouple ephemeral pods from durable data using PV, PVC, and StorageClass",
+      "Prefer dynamic CSI provisioning in production over manual static PVs",
+      "Use StatefulSets when pods require stable network identity and dedicated storage"
+    ]
+  },
+  "s08-l03": {
+    "summary": "Pods are ephemeral and lose their writable container layer on restart or rescheduling, so stateful apps like databases and queues need external persistent storage to avoid data loss.",
+    "answer": "Containers inside Kubernetes pods have an ephemeral filesystem tied to the container lifecycle:\n• **Surviving failures:** If a database pod crashes, gets evicted, or moves to another node, any data written inside the container image layer disappears without persistent storage.\n• **Real-world stateful workloads:** Systems like **PostgreSQL**, **MongoDB**, **Kafka**, and **Redis (AOF/RDB)** require committed writes, WAL segments, and offsets to persist across pod replacements.\n• **HA and failover:** Decoupled network-attached storage (or replicated local storage with operators) lets replacement pods reattach existing data quickly.\n• **Backups & DR:** Persistent volumes integrate with **CSI VolumeSnapshots**, Velero, and cloud snapshots for point-in-time recovery, compliance, and cross-region disaster recovery.",
+    "keyTakeaways": [
+      "Container filesystems are destroyed whenever a container restarts or a pod is recreated",
+      "Persistence enables databases and brokers to retain state across scheduling events",
+      "Pair persistent storage with CSI snapshots and off-cluster backups for DR"
+    ]
+  },
+  "s08-l04": {
+    "summary": "Kubernetes Volumes solve two core container limitations: data loss across container restarts and the inability to easily share files or configuration between containers in a pod.",
+    "answer": "A Kubernetes **Volume** is a directory—possibly backed by external storage—accessible to containers inside a pod:\n• **Crash survival:** Unlike a container's writable layer, volume data persists when a container restarts inside the same pod (and survives pod deletion for durable volume types like PVs/CSI).\n• **Inter-container sharing:** Sidecars (e.g., log shippers, init containers, proxies) can read and write shared files via the same volume mount.\n• **Config & secret injection:** Volumes mount **ConfigMaps** and **Secrets** as files, enabling read-only mounts and automatic periodic updates.\n• **Scratch space:** `emptyDir` gives apps temporary fast disk (or tmpfs RAM) for caches, sorting, or build artifacts without bloating the container layer.\n• **Security hygiene:** Mount configuration and TLS certs with `readOnly: true` to enforce least privilege.",
+    "code": "volumeMounts:\n  - name: app-config\n    mountPath: /etc/app\n    readOnly: true",
+    "keyTakeaways": [
+      "Volumes outlive individual container restarts within a pod",
+      "They allow main containers, init containers, and sidecars to share files cleanly",
+      "Use `readOnly: true` mounts for configs, certificates, and secrets"
+    ]
+  },
+  "s08-l05": {
+    "summary": "Kubernetes offers ephemeral volumes for temporary data, node-local volumes for host access, config/secret projections, and persistent abstractions (PV/PVC/StorageClass) backed by CSI drivers.",
+    "answer": "Common Kubernetes volume types map to distinct lifecycles and use cases:\n• **`emptyDir`:** Ephemeral scratch space created when a pod is assigned to a node and deleted when the pod is removed. Ideal for caching or sharing files between containers.\n• **`hostPath`:** Mounts a file or directory from the host node directly. Used mainly for node-level agents (like log collectors) because it ties pods to a specific node and carries security risks.\n• **`nfs`:** Network File System share mountable by multiple pods concurrently (`ReadWriteMany`), though often wrapped via a CSI driver today.\n• **`configMap` / `secret` / `projected`:** Mounts configuration keys, tokens, and TLS certs directly as files inside the pod.\n• **`persistentVolumeClaim` (PVC):** Abstracts durable storage provisioned statically or dynamically via a **StorageClass** and **CSI** backend (AWS EBS, GCE PD, Azure Disk, Ceph, Longhorn).",
+    "code": "volumes:\n  - name: cache\n    emptyDir: {}\n  - name: config\n    configMap:\n      name: app-cfg\n  - name: data\n    persistentVolumeClaim:\n      claimName: db-data",
+    "keyTakeaways": [
+      "Use `emptyDir` for ephemeral scratch data and avoid `hostPath` for normal app workloads",
+      "Use `configMap`/`secret`/`projected` volumes for runtime configuration and credentials",
+      "Use PVCs backed by StorageClasses and CSI drivers for production durable storage"
+    ]
+  },
+  "s08-l06": {
+    "summary": "Static volume provisioning requires a cluster administrator to manually create underlying storage and matching PersistentVolume (PV) objects before applications can claim them with PVCs.",
+    "answer": "In **static provisioning**, storage capacity is pre-allocated ahead of time:\n• **Workflow:** An admin provisions storage (e.g., an EBS volume or NFS export), creates a **PV** specifying capacity, `accessModes`, `storageClassName`, and reclaim policy (`Retain` or `Delete`), and a developer later creates a **PVC** that matches those constraints.\n• **1:1 binding:** The Kubernetes control plane binds one PVC to one suitable PV whose capacity is **at least** what the PVC requests and whose access modes and storage class match.\n• **When it's used:** Legacy/on-prem storage without a CSI dynamic provisioner, importing pre-existing datasets (e.g., restoring a known disk), or strict manual governance.\n• **Trade-offs:** High operational overhead, slow self-service, and wasted pre-provisioned capacity if PV sizes don't match PVC requests.",
+    "code": "apiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: pv-data-01\nspec:\n  capacity:\n    storage: 20Gi\n  accessModes: [\"ReadWriteOnce\"]\n  persistentVolumeReclaimPolicy: Retain\n  storageClassName: manual\n  csi:\n    driver: ebs.csi.aws.com\n    volumeHandle: vol-0abc123def456",
+    "keyTakeaways": [
+      "Admins pre-create storage and PV manifests before pods request them",
+      "PV-to-PVC binding is strictly 1:1 based on size, access mode, and StorageClass",
+      "Use `Retain` reclaim policy when importing valuable or pre-existing data"
+    ]
+  },
+  "s08-l07": {
+    "summary": "Dynamic volume provisioning automatically creates the underlying cloud or on-prem storage and matching PV object on demand whenever a user creates a PVC referencing a StorageClass.",
+    "answer": "In **dynamic provisioning**, storage scales self-service without admin tickets:\n• **Workflow:** A developer submits a **PVC** specifying a `storageClassName` (or omits it to use the default StorageClass). The **StorageClass's CSI provisioner** calls the storage backend API to create the volume, creates the **PV**, and binds it to the PVC automatically.\n• **Topology awareness:** Setting `volumeBindingMode: WaitForFirstConsumer` delays volume creation until a pod using the PVC is scheduled, ensuring the disk is created in the **same availability zone** as the node.\n• **Lifecycle & resizing:** The StorageClass defines `reclaimPolicy` (`Delete` or `Retain`), encryption/IOPS parameters, and `allowVolumeExpansion: true` for online resizing.\n• **Why it's preferred:** Zero manual pre-provisioning, right-sized disks, fast CI/CD automation, and clean multi-team self-service.",
+    "code": "apiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: gp3-enc\nprovisioner: ebs.csi.aws.com\nvolumeBindingMode: WaitForFirstConsumer\nallowVolumeExpansion: true\nparameters:\n  type: gp3\n  encrypted: \"true\"",
+    "keyTakeaways": [
+      "Dynamic provisioning eliminates manual PV creation via StorageClass + CSI provisioner",
+      "Use `WaitForFirstConsumer` to prevent multi-AZ volume attachment mismatches",
+      "Enable `allowVolumeExpansion: true` so PVCs can grow without recreating disks"
+    ]
+  },
+  "s08-l08": {
+    "summary": "A PersistentVolumeClaim (PVC) is a namespaced request for storage specifying desired size, access mode, and StorageClass, decoupling application pods from backend storage details.",
+    "answer": "A **PVC** is to storage what a Pod's resource request is to CPU and memory:\n• **Scope:** PVCs are **namespace-scoped**, whereas PVs and StorageClasses are **cluster-scoped**.\n• **Key fields:**\n  • `accessModes`: `ReadWriteOnce` (RWO, single node), `ReadOnlyMany` (ROX), `ReadWriteMany` (RWX, multi-node shared), or `ReadWriteOncePod` (RWOP, single pod).\n  • `resources.requests.storage`: Minimum storage capacity requested (e.g., `10Gi`).\n  • `storageClassName`: Selects dynamic StorageClass (or `\"\"` to explicitly disable dynamic provisioning and bind only to static PVs with no class).\n  • `volumeMode`: `Filesystem` (default) or `Block` for raw block devices.\n• **Portability:** Developers write PVCs against logical classes (`fast-ssd`, `shared-rwx`), letting platform engineers swap underlying backends between AWS, GCP, or on-prem.",
+    "code": "apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: postgres-data\nspec:\n  accessModes: [\"ReadWriteOnce\"]\n  storageClassName: gp3-enc\n  resources:\n    requests:\n      storage: 50Gi",
+    "keyTakeaways": [
+      "PVCs are namespaced storage requests; PVs and StorageClasses are cluster-scoped",
+      "Know all four access modes: `RWO`, `ROX`, `RWX`, and `RWOP`",
+      "Pods reference the PVC by name, keeping workload manifests storage-agnostic"
+    ]
+  },
+  "s08-l09": {
+    "summary": "A StorageClass is a cluster-scoped blueprint that tells Kubernetes which CSI provisioner and backend parameters to use when dynamically creating volumes for PVCs.",
+    "answer": "StorageClasses standardize storage tiers across all namespaces:\n• **Backend abstraction:** Apps request a class name like `gp3-encrypted` or `standard-rwx` instead of cloud-specific disk APIs.\n• **Core fields:**\n  • `provisioner`: CSI driver responsible for creating/deleting volumes (e.g., `ebs.csi.aws.com`, `pd.csi.storage.gke.io`).\n  • `parameters`: Backend options such as disk type, IOPS, throughput, KMS encryption key, or replication factor.\n  • `reclaimPolicy`: `Delete` (default) removes the underlying disk on PVC deletion; `Retain` keeps it for manual recovery.\n  • `volumeBindingMode`: `Immediate` vs `WaitForFirstConsumer` (best for zonal block disks).\n  • `allowVolumeExpansion`: Allows resizing PVCs in place.\n• **Default StorageClass:** Marking one class with `storageclass.kubernetes.io/is-default-class: \"true\"` handles PVCs that omit `storageClassName`. Note: StorageClass specs are mostly **immutable** after creation.",
+    "code": "kubectl get sc\nkubectl patch sc gp3-enc -p '{\"metadata\":{\"annotations\":{\"storageclass.kubernetes.io/is-default-class\":\"true\"}}}'",
+    "keyTakeaways": [
+      "StorageClasses are cluster-scoped templates defining storage tiers and CSI drivers",
+      "Set a single default StorageClass for PVCs that do not specify `storageClassName`",
+      "Most StorageClass parameters are immutable—create a new class rather than editing in place"
+    ]
+  },
+  "s08-l10": {
+    "summary": "Troubleshooting PV, PVC, and StorageClass issues starts with `kubectl describe` on the PVC and Pod to inspect events for capacity mismatches, access-mode conflicts, AZ mismatches, or CSI driver errors.",
+    "answer": "Follow a structured bottom-up checklist when a PVC stays `Pending` or a pod is stuck in `ContainerCreating`:\n• **1. Check PVC status & events:** Run `kubectl describe pvc <name>` — look for `ProvisioningFailed`, missing default StorageClass, or `no persistent volumes available` (size, `accessModes`, or `storageClassName` mismatch).\n• **2. Check `WaitForFirstConsumer`:** A PVC with this binding mode stays `Pending` **by design** until a pod referencing it is created and scheduled.\n• **3. Inspect the Pod:** Run `kubectl describe pod <pod>` for `Multi-Attach error` (an RWO disk still attached to a dead/terminating node), `node(s) had volume node affinity conflict` (AZ mismatch), or mount/permission errors.\n• **4. Verify StorageClass & CSI pods:** Confirm the StorageClass name exists and check CSI controller/node pod health in `kube-system`.\n• **5. Reclaim state quirk:** In static provisioning, a deleted PVC can leave a `Retain` PV in `Released` state—it will not rebind until `spec.claimRef` is cleared carefully.",
+    "code": "kubectl get pv,pvc,sc\nkubectl describe pvc <pvc-name>\nkubectl describe pod <pod-name>\nkubectl get events --sort-by=.lastTimestamp | tail -n 20",
+    "keyTakeaways": [
+      "A `Pending` PVC with `WaitForFirstConsumer` is normal until a consumer pod is scheduled",
+      "Common root causes: StorageClass typo, capacity/access-mode mismatch, AZ conflict, or `Multi-Attach` on RWO disks",
+      "Check CSI controller logs and ensure `Retain` PVs aren't stuck in `Released` state"
+    ]
+  },
+  "s08-l11": {
+    "summary": "StatefulSets are preferred over Deployments for Kafka because each broker needs a stable unique identity, a predictable DNS name, and its own dedicated persistent volume that reattaches after restarts.",
+    "answer": "Deployments treat pods as interchangeable cattle, which breaks distributed stateful brokers like Kafka:\n• **Stable broker identity:** StatefulSets name pods predictably (`kafka-0`, `kafka-1`, `kafka-2`) so broker/KRaft node IDs stay consistent across restarts.\n• **Dedicated per-pod storage:** Via `volumeClaimTemplates`, each broker gets its own PVC (`data-kafka-0`, `data-kafka-1`). In a Deployment, all replicas share one PVC—causing lock conflicts or corruption with `ReadWriteOnce` disks.\n• **Predictable DNS:** Paired with a **headless Service** (`clusterIP: None`), each broker gets a stable FQDN (`kafka-0.kafka-headless.ns.svc.cluster.local`) so clients and peers can reach specific partition leaders directly.\n• **Ordered operations:** StatefulSets roll out, scale, and terminate pods sequentially, preventing simultaneous quorum loss during rolling upgrades.\n• **Production tip:** In practice, teams often run Kafka on Kubernetes via an operator like **Strimzi** built on top of StatefulSets/StrimziPodSets.",
+    "keyTakeaways": [
+      "Deployments share a single volume template across replicas and use random pod names",
+      "StatefulSets give each Kafka broker a stable ordinal name, dedicated PVC, and unique DNS record",
+      "Ordered rollouts and reverse-order termination protect Kafka/KRaft quorum"
+    ]
+  },
+  "s08-l12": {
+    "summary": "A StatefulSet combines a headless Service (`clusterIP: None`), ordered pod management, and `volumeClaimTemplates` so every replica keeps a fixed hostname and dedicated PVC across restarts.",
+    "answer": "Walk through a 3-broker Kafka example to make the mechanics concrete:\n• **1. Headless Service (`clusterIP: None`):** Creates no virtual load-balancer IP; instead, CoreDNS creates an `A` record for each pod: `kafka-0.kafka-hl.messaging.svc.cluster.local`, `kafka-1...`, `kafka-2...`.\n• **2. Ordered startup:** `kafka-0` starts and must pass its readiness probe before `kafka-1` is created, then `kafka-2`.\n• **3. Dedicated PVCs:** `volumeClaimTemplates` creates `data-kafka-0`, `data-kafka-1`, and `data-kafka-2`. If `kafka-1` is evicted and rescheduled, the new `kafka-1` pod automatically reattaches `data-kafka-1`.\n• **4. Ordered shutdown & retention:** Scaling down terminates `kafka-2` first. By default, PVCs are **not** deleted when scaling down or deleting the StatefulSet (configurable via `persistentVolumeClaimRetentionPolicy`).",
+    "code": "apiVersion: v1\nkind: Service\nmetadata:\n  name: kafka-hl\nspec:\n  clusterIP: None\n  selector:\n    app: kafka\n  ports:\n    - port: 9092\n---\napiVersion: apps/v1\nkind: StatefulSet\nmetadata:\n  name: kafka\nspec:\n  serviceName: kafka-hl\n  replicas: 3\n  selector:\n    matchLabels: { app: kafka }\n  template:\n    metadata:\n      labels: { app: kafka }\n    spec:\n      containers:\n        - name: kafka\n          image: apache/kafka:3.8\n          volumeMounts:\n            - name: data\n              mountPath: /var/lib/kafka/data\n  volumeClaimTemplates:\n    - metadata:\n        name: data\n      spec:\n        accessModes: [\"ReadWriteOnce\"]\n        storageClassName: gp3-enc\n        resources:\n          requests:\n            storage: 100Gi",
+    "keyTakeaways": [
+      "Always pair a StatefulSet with a headless Service (`clusterIP: None`) for per-pod DNS",
+      "POD FQDN follows `<pod-name>.<service-name>.<namespace>.svc.cluster.local`",
+      "PVCs created by `volumeClaimTemplates` persist even if pods are deleted or scaled down"
+    ]
+  },
+  "s08-l13": {
+    "summary": "ConfigMaps store non-sensitive plaintext configuration while Secrets store sensitive data—both can be mounted as env vars or volumes, but Secrets are only base64-encoded by default, not encrypted.",
+    "answer": "Both decouple configuration from container images, with key security differences:\n• **Intended data:** **ConfigMaps** hold feature flags, hostnames, and config files (`nginx.conf`). **Secrets** hold passwords, API keys, TLS certificates (`kubernetes.io/tls`), and registry pull creds (`kubernetes.io/dockerconfigjson`).\n• **Encoding vs encryption (critical interview point):** Secrets store values in **base64**—trivial to decode, **not encryption**. True protection requires **etcd encryption at rest** (e.g., KMS provider), strict **RBAC**, and ideally an external manager (HashiCorp Vault, AWS Secrets Manager + **External Secrets Operator**, or **Sealed Secrets**).\n• **Handling differences:** Kubelet writes Secret volumes to **tmpfs (in-memory)** rather than node disk and avoids logging raw values in `kubectl describe`.\n• **Size limit:** Both objects are stored in etcd and capped at **1 MiB**.\n• **Injection:** Both can be consumed via `envFrom`, `valueFrom`, or `volumeMounts`.",
+    "code": "kubectl create configmap app-cfg --from-literal=LOG_LEVEL=info\nkubectl create secret generic db-creds --from-literal=PASSWORD='change-me'",
+    "keyTakeaways": [
+      "Base64 is encoding, not encryption—enable etcd encryption at rest and strict RBAC for Secrets",
+      "Secret volumes are mounted via in-memory `tmpfs`, never written to node disk",
+      "In production, integrate Vault or External Secrets Operator instead of committing Secrets to Git"
+    ]
+  },
+  "s08-l14": {
+    "summary": "Environment variables from ConfigMaps or Secrets are snapshotted at container start and never update automatically; volume mounts update after kubelet's sync period (~60–120s)—except when mounted with `subPath`, which disables updates completely.",
+    "answer": "Update propagation depends on **how** you inject the ConfigMap or Secret:\n• **Environment variables (`env` / `envFrom`):** Read once when the container starts. Changes are **never** pushed to running pods—you must trigger a rollout (`kubectl rollout restart deployment/<name>`).\n• **Directory volume mount (no `subPath`):** Kubelet periodically polls the API server (roughly every **60s sync period + cache TTL**, so ~1–2 minutes) and atomically swaps the `..data` symlink. Your **application must still reload** the file (watch/SIGHUP) to pick up new values.\n• **`subPath` caveat (huge interview gotcha!):** If you mount a single key using `subPath`, **kubelet never updates that file** automatically—even for volume mounts. A pod restart is required.\n• **Automation solutions:** Use **Stakater Reloader** to trigger rolling restarts on ConfigMap/Secret changes, or use **immutable** ConfigMaps/Secrets (`immutable: true`) with versioned names (like Helm/Kustomize hashes) for safe, traceable rollouts.",
+    "code": "# Force pods to pick up updated env vars or subPath mounts:\nkubectl rollout restart deployment/my-app",
+    "keyTakeaways": [
+      "Env vars never hot-update; volume mounts sync in ~1–2 minutes via atomic symlink swap",
+      "Using `subPath` on a volume mount completely disables automatic kubelet updates",
+      "Use Stakater Reloader or content-hashed immutable ConfigMaps/Secrets for reliable rollouts"
+    ]
+  },
+  "s09-l02": {
+    "summary": "Kubernetes security follows defense in depth across the cluster control plane, nodes, network, supply chain, and pod runtime using RBAC, NetworkPolicies, PSA/PSS, and SecurityContexts.",
+    "answer": "This module covers practical cluster and workload hardening:\n• **Identity & access:** **ServiceAccounts**, **Roles/ClusterRoles**, and **Bindings** enforce least-privilege API access.\n• **Network isolation:** **NetworkPolicies** replace default allow-all pod networking with explicit ingress/egress allow rules.\n• **Admission & pod hardening:** **Pod Security Admission (PSA)** enforces **Pod Security Standards (PSS)** (`privileged`, `baseline`, `restricted`), while **SecurityContext** locks down users, capabilities, and privilege escalation inside containers.\n• **Runtime & supply chain:** External tools like **Trivy/Snyk**, **Falco**, and kernel primitives (**seccomp**, **AppArmor**, **SELinux**) protect images and detect live threats.",
+    "keyTakeaways": [
+      "Apply defense in depth across cluster, namespace, network, image, and container layers",
+      "Enforce least privilege with RBAC, NetworkPolicies, and non-root SecurityContexts",
+      "Automate guardrails with Pod Security Admission and continuous vulnerability scanning"
+    ]
+  },
+  "s09-l03": {
+    "summary": "Securing Kubernetes is challenging because its distributed control plane, flat pod network, dynamic workloads, and shared kernel multiply the blast radius of a single misconfiguration.",
+    "answer": "Attackers only need one weak layer unless you protect the full stack (**4Cs of Cloud Native Security**: Cloud, Cluster, Container, Code):\n• **Control plane & etcd:** Lock down `kube-apiserver` behind authn/authz (OIDC + RBAC), audit logging, and private endpoints; encrypt **etcd at rest** (KMS) and enforce mTLS between control-plane components.\n• **Nodes:** Keep OS/kubelet patched, minimize SSH exposure, restrict node IAM roles, and isolate worker pools.\n• **Workloads & network:** Default Kubernetes allows **all pod-to-pod traffic**, and many images still run as root—fix with **NetworkPolicies**, **PSA/PSS**, **SecurityContexts**, and **mTLS** via a service mesh.\n• **Supply chain & secrets:** Scan images in CI/CD, verify signatures (Cosign/Sigstore), use minimal distroless base images, and keep Secrets out of Git.",
+    "keyTakeaways": [
+      "Apply the 4Cs model: Cloud, Cluster, Container, and Code",
+      "Encrypt etcd at rest, lock down API server access, and avoid overly permissive RBAC",
+      "Fix insecure defaults: flat pod networking, root containers, and plaintext Secrets"
+    ]
+  },
+  "s09-l04": {
+    "summary": "A ServiceAccount gives a pod or controller a cryptographic identity in Kubernetes so it can authenticate to the API server (or external clouds via OIDC federation) with RBAC-scoped permissions.",
+    "answer": "While **Users** represent humans (managed externally via OIDC/IAM), **ServiceAccounts** represent workloads inside the cluster:\n• **Dedicated identity per app:** Every namespace starts with a `default` ServiceAccount, which should hold minimal/no permissions. Create a custom ServiceAccount per workload for namespace isolation and blast-radius control.\n• **Modern token injection:** Since Kubernetes 1.22+, pods receive **short-lived, bound projected JWT tokens** (via the `TokenRequest` API) mounted at `/var/run/secrets/kubernetes.io/serviceaccount/token`—replacing legacy long-lived Secret tokens.\n• **Opt out when unused:** If an app never calls the Kubernetes API, set `automountServiceAccountToken: false` to prevent token theft during container compromise.\n• **Cloud IAM integration:** ServiceAccounts also power **IRSA / EKS Pod Identity**, **GKE Workload Identity**, and **Azure Workload Identity** without static cloud keys.",
+    "code": "spec:\n  serviceAccountName: order-reader\n  automountServiceAccountToken: true",
+    "keyTakeaways": [
+      "ServiceAccounts are namespaced identities for pods, distinct from human user accounts",
+      "Modern clusters inject short-lived, audience-bound projected tokens instead of static Secrets",
+      "Set `automountServiceAccountToken: false` for pods that don't call the Kubernetes API"
+    ]
+  },
+  "s09-l05": {
+    "summary": "To grant a pod read-only access to pods in a single namespace, create a `ServiceAccount`, a `Role` with `get`/`list`/`watch` verbs on `pods`, and a `RoleBinding` linking them together.",
+    "answer": "Follow the **least-privilege three-object pattern** inside the target namespace:\n• **1. `ServiceAccount`:** Identity assigned to the pod via `spec.serviceAccountName`.\n• **2. `Role`:** Declares exact `apiGroups`, `resources`, and `verbs` allowed within **one namespace** (never use `*` unless strictly required).\n• **3. `RoleBinding`:** Attaches the `Role` to the `ServiceAccount`.\n• **Verify without guessing:** Use `kubectl auth can-i` to impersonate the ServiceAccount and confirm both allowed and denied actions.",
+    "code": "apiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name: pod-reader-sa\n  namespace: app\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata:\n  name: pod-reader\n  namespace: app\nrules:\n  - apiGroups: [\"\"]\n    resources: [\"pods\"]\n    verbs: [\"get\", \"list\", \"watch\"]\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: RoleBinding\nmetadata:\n  name: bind-pod-reader\n  namespace: app\nsubjects:\n  - kind: ServiceAccount\n    name: pod-reader-sa\n    namespace: app\nroleRef:\n  kind: Role\n  name: pod-reader\n  apiGroup: rbac.authorization.k8s.io\n# Verify:\n# kubectl auth can-i list pods -n app --as=system:serviceaccount:app:pod-reader-sa\n# kubectl auth can-i delete pods -n app --as=system:serviceaccount:app:pod-reader-sa",
+    "keyTakeaways": [
+      "Core resources like `pods` belong to `apiGroups: [\"\"]`",
+      "Use `get`, `list`, `watch` instead of `*` verbs to enforce least privilege",
+      "Always verify RBAC rules with `kubectl auth can-i --as=system:serviceaccount:<ns>:<sa>`"
+    ]
+  },
+  "s09-l06": {
+    "summary": "`ClusterRole` and `ClusterRoleBinding` grant permissions cluster-wide—across all namespaces or for non-namespaced resources like Nodes, PersistentVolumes, Namespaces, and CRDs.",
+    "answer": "Choose between `Role` and `ClusterRole` based on scope:\n• **Non-namespaced resources:** Objects like `nodes`, `persistentvolumes`, `storageclasses`, `namespaces`, and `clusterroles` do not live in a namespace and require a **ClusterRole** + **ClusterRoleBinding**.\n• **Cross-namespace access:** Monitoring agents (Prometheus), ingress controllers, or operators that must list pods/services in **every** namespace need a ClusterRole + ClusterRoleBinding.\n• **Reusable pattern (interview bonus!):** You can define a `ClusterRole` once (e.g., `app-reader`) and bind it inside a **single namespace** using a `RoleBinding`—avoiding duplicate `Role` manifests while keeping permissions strictly namespace-scoped.\n• **Risk warning:** Never bind `cluster-admin` to application ServiceAccounts; it grants unrestricted control over the entire cluster.",
+    "code": "apiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRole\nmetadata:\n  name: all-pods-reader\nrules:\n  - apiGroups: [\"\"]\n    resources: [\"pods\"]\n    verbs: [\"get\", \"list\", \"watch\"]\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRoleBinding\nmetadata:\n  name: prometheus-read-pods\nsubjects:\n  - kind: ServiceAccount\n    name: prometheus\n    namespace: monitoring\nroleRef:\n  kind: ClusterRole\n  name: all-pods-reader\n  apiGroup: rbac.authorization.k8s.io",
+    "keyTakeaways": [
+      "Use `ClusterRole` + `ClusterRoleBinding` for cluster-scoped objects (`nodes`, `pv`) or all-namespace access",
+      "A `RoleBinding` can reference a `ClusterRole` to grant reusable permissions in just one namespace",
+      "Reserve `cluster-admin` for break-glass admin access, never workload ServiceAccounts"
+    ]
+  },
+  "s09-l07": {
+    "summary": "By default Kubernetes allows unrestricted pod-to-pod traffic across namespaces, so NetworkPolicies act as L3/L4 firewalls to enforce zero-trust micro-segmentation and limit lateral movement.",
+    "answer": "Without NetworkPolicies, a compromised frontend pod can connect directly to production databases in any namespace:\n• **Zero trust & least privilege:** NetworkPolicies explicitly allow only required **Ingress** (incoming) and **Egress** (outgoing) flows based on pod labels, namespace labels, IP blocks, and ports.\n• **Additive behavior:** Rules are **OR'd together** (Kubernetes has no explicit deny rules). Once *any* policy selects a pod for a direction (`Ingress` or `Egress`), all unmatched traffic in that direction is denied.\n• **CNI requirement (gotcha!):** NetworkPolicies are **only enforced if your CNI plugin supports them** (e.g., **Calico**, **Cilium**, AWS VPC CNI Network Policy). **Flannel alone ignores them silently.**\n• **Egress DNS gotcha:** When applying default-deny egress, always explicitly allow UDP/TCP port **53** to `kube-dns`/CoreDNS or service discovery breaks.",
+    "keyTakeaways": [
+      "Default Kubernetes networking is allow-all; NetworkPolicies create pod-level L3/L4 firewalls",
+      "Your CNI (e.g., Calico, Cilium) must support NetworkPolicies—Flannel does not enforce them",
+      "When restricting egress, remember to allow DNS traffic (TCP/UDP 53) to CoreDNS"
+    ]
+  },
+  "s09-l08": {
+    "summary": "Start with a namespace-wide default-deny ingress policy (`podSelector: {}`), then layer targeted allow policies so `frontend` can reach `backend` and `backend` can reach `database` on specific ports.",
+    "answer": "Implementing tiered isolation in three small policies:\n• **1. Default deny ingress:** Selecting `podSelector: {}` with `policyTypes: [\"Ingress\"]` and no `ingress` rules blocks all incoming traffic to every pod in the namespace.\n• **2. Allow frontend → backend:** Targets `tier: backend` pods and permits TCP `8080` only from pods labeled `tier: frontend`.\n• **3. Allow backend → db:** Targets `tier: db` pods and permits TCP `5432` only from pods labeled `tier: backend`.\n• **Result:** Direct `frontend → db` traffic is blocked, reducing the blast radius of a compromised web tier. Note that you should add a matching `ingress-nginx` namespace selector if an ingress controller calls `frontend`.",
+    "code": "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: default-deny-ingress\n  namespace: shop\nspec:\n  podSelector: {}\n  policyTypes: [\"Ingress\"]\n---\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: allow-fe-to-be\n  namespace: shop\nspec:\n  podSelector:\n    matchLabels: { tier: backend }\n  policyTypes: [\"Ingress\"]\n  ingress:\n    - from:\n        - podSelector:\n            matchLabels: { tier: frontend }\n      ports:\n        - protocol: TCP\n          port: 8080\n---\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: allow-be-to-db\n  namespace: shop\nspec:\n  podSelector:\n    matchLabels: { tier: db }\n  policyTypes: [\"Ingress\"]\n  ingress:\n    - from:\n        - podSelector:\n            matchLabels: { tier: backend }\n      ports:\n        - protocol: TCP\n          port: 5432",
+    "keyTakeaways": [
+      "Always pair a default-deny baseline policy with explicit least-privilege allow rules",
+      "An empty `podSelector: {}` selects every pod in that namespace",
+      "NetworkPolicies are additive—combine pod selectors, namespace selectors, and ports precisely"
+    ]
+  },
+  "s09-l09": {
+    "summary": "Use Pod Security Admission (PSA) whenever you want built-in, namespace-level guardrails that reject, warn on, or audit unsafe pods—such as privileged containers or hostPath mounts—at creation time.",
+    "answer": "PSA replaced deprecated **PodSecurityPolicy (PSP)** (removed in Kubernetes 1.25) with zero extra controllers to install:\n• **Prevent risky specs:** Blocks `privileged: true`, `hostNetwork`, `hostPID`, root execution, unsafe Linux capabilities, and broad `hostPath` mounts before pods ever schedule.\n• **Namespace-based tiers:** Apply `privileged` to system namespaces (like `kube-system` or CNI/CSI namespaces), `baseline` for legacy apps transitioning upward, and `restricted` for modern production workloads.\n• **Safe rollout:** Start a namespace in `warn` + `audit` mode first to surface violations without breaking deployments, then flip to `enforce` once manifests comply.\n• **When to add Kyverno/OPA Gatekeeper:** If you need custom org policies (allowed registries, required labels, mutation, image signature verification), pair PSA with a policy engine like Kyverno or Gatekeeper.",
+    "keyTakeaways": [
+      "PSA is Kubernetes' built-in replacement for the removed PodSecurityPolicy (PSP)",
+      "Roll out safely by starting with `warn`/`audit` modes before enabling `enforce`",
+      "Use Kyverno or OPA Gatekeeper alongside PSA for custom rules beyond pod security fields"
+    ]
+  },
+  "s09-l10": {
+    "summary": "Pod Security Standards (PSS) define the three security profiles (`privileged`, `baseline`, `restricted`), while Pod Security Admission (PSA) is the built-in admission controller that enforces them on namespaces using `enforce`, `audit`, and `warn` modes.",
+    "answer": "Keep the distinction between **PSS (the spec)** and **PSA (the enforcer)** crystal clear:\n• **PSS Profiles (cumulative):**\n  • **`privileged`:** Completely unrestricted (only for trusted platform/node agents).\n  • **`baseline`:** Blocks known privilege escalations (`privileged: true`, `hostNetwork`, `hostPID`, `hostIPC`, `hostPath`, dangerous capabilities).\n  • **`restricted`:** Hardened production profile requiring `runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `capabilities.drop: [\"ALL\"]`, and `seccompProfile: RuntimeDefault` (or `Localhost`).\n• **PSA Modes (applied via namespace labels):**\n  • **`enforce`:** Rejects non-compliant pods at creation/update time.\n  • **`audit`:** Allows the pod but records an audit-log annotation.\n  • **`warn`:** Allows the pod and sends a user-facing warning to `kubectl`.\n• **Version pinning:** Append `-version: v1.30` (or `latest`) so Kubernetes upgrades don't unexpectedly break existing namespaces.",
+    "code": "apiVersion: v1\nkind: Namespace\nmetadata:\n  name: payments\n  labels:\n    pod-security.kubernetes.io/enforce: restricted\n    pod-security.kubernetes.io/enforce-version: v1.30\n    pod-security.kubernetes.io/audit: restricted\n    pod-security.kubernetes.io/warn: restricted",
+    "keyTakeaways": [
+      "PSS defines the rules (`privileged`, `baseline`, `restricted`); PSA enforces them via namespace labels",
+      "You can combine modes—e.g., `enforce: baseline` while `warn`/`audit: restricted`",
+      "Changing namespace labels doesn't kill already-running pods; PSA evaluates on admission"
+    ]
+  },
+  "s09-l11": {
+    "summary": "A `securityContext` configures OS-level privilege and isolation settings for a pod or individual container—preventing root execution, blocking privilege escalation, dropping Linux capabilities, and making root filesystems read-only.",
+    "answer": "`securityContext` enforces least privilege right at the container runtime boundary:\n• **Pod-level vs container-level:** `spec.securityContext` sets defaults for all containers (and pod-only fields like `fsGroup`), while `spec.containers[].securityContext` controls per-container settings and overrides overlapping pod fields.\n• **Essential hardening fields:**\n  • `runAsNonRoot: true` + `runAsUser: 10001`: Ensures container cannot run as UID 0.\n  • `allowPrivilegeEscalation: false`: Blocks `setuid` binaries from gaining extra privileges.\n  • `readOnlyRootFilesystem: true`: Stops attackers from dropping binaries or modifying app code (pair with `emptyDir` for `/tmp`).\n  • `capabilities: { drop: [\"ALL\"] }`: Strips unnecessary Linux kernel capabilities (re-add only what's required, like `NET_BIND_SERVICE`).\n  • `seccompProfile: { type: RuntimeDefault }`: Restricts allowed Linux syscalls.",
+    "code": "spec:\n  securityContext:\n    runAsNonRoot: true\n    runAsUser: 10001\n    fsGroup: 10001\n    seccompProfile:\n      type: RuntimeDefault\n  containers:\n    - name: api\n      image: myorg/api:1.2\n      securityContext:\n        allowPrivilegeEscalation: false\n        readOnlyRootFilesystem: true\n        capabilities:\n          drop: [\"ALL\"]",
+    "keyTakeaways": [
+      "Container-level `securityContext` overrides pod-level settings where fields overlap",
+      "Always set `runAsNonRoot`, `allowPrivilegeEscalation: false`, `drop: [\"ALL\"]`, and `seccompProfile`",
+      "Pair `readOnlyRootFilesystem: true` with `emptyDir` mounts for writable temp paths"
+    ]
+  },
+  "s09-l12": {
+    "summary": "Complement built-in Kubernetes controls with supply-chain scanners (Trivy, Snyk, Clair), policy engines (Kyverno, OPA Gatekeeper), runtime threat detection (Falco), and Linux kernel confinement (seccomp, AppArmor, SELinux).",
+    "answer": "Group external security tools by lifecycle stage so your answer feels structured:\n• **Image & manifest scanning (CI/CD + registry):** **Trivy**, **Snyk**, and **Clair** (or Grype) detect OS/library CVEs, misconfigured YAML, and leaked secrets before deployment.\n• **Policy as Code (admission control):** **Kyverno** and **OPA Gatekeeper** block unsigned images, enforce required labels/requests, and prevent `:latest` tags.\n• **Runtime threat detection:** **Falco** (powered by eBPF/kernel events) alerts in real time on anomalous behavior like a shell spawning inside a production container or reads of `/etc/shadow`.\n• **Kernel hardening:** **seccomp** filters syscalls, **AppArmor** restricts file/network capabilities per program, and **SELinux** enforces mandatory access control labels.\n• **Posture & secrets:** **Kubescape** / **kube-bench** (CIS Benchmarks), **Cosign** (image signing), and **Vault / External Secrets Operator**.",
+    "keyTakeaways": [
+      "Shift left with Trivy/Snyk/Clair in CI and block bad images with Kyverno or Gatekeeper",
+      "Use Falco for eBPF-based runtime intrusion and anomaly detection",
+      "Harden the host boundary using seccomp, AppArmor, or SELinux profiles"
+    ]
+  },
+  "s09-l13": {
+    "summary": "The Kubernetes scheduler filters feasible nodes and scores the best fit; features like nodeSelector, affinity/anti-affinity, taints/tolerations, PDBs, and cordon/drain let you control placement and protect availability during maintenance.",
+    "answer": "This module covers how to steer pods intentionally instead of relying solely on default scheduling:\n• **Node targeting:** **`nodeSelector`** (simple exact match) and **`nodeAffinity`** (expressive operators, hard vs soft rules) place pods on nodes with GPUs, SSDs, or specific AZs.\n• **Pod-to-pod placement:** **`podAffinity`** co-locates chatty pods to cut latency, while **`podAntiAffinity`** spreads replicas across nodes/zones for HA.\n• **Repelling & dedicating nodes:** **Taints and tolerations** keep general workloads off specialized nodes (control plane, GPU, spot).\n• **Safe operations:** **PodDisruptionBudgets (PDBs)** protect minimum availability during voluntary disruptions, and **`cordon` / `drain`** safely take nodes out of service.\n• **Debugging:** Diagnose `Pending` pods by reading scheduler failure events with `kubectl describe pod`.",
+    "keyTakeaways": [
+      "Scheduler runs two main phases: Filtering (hard constraints) and Scoring (soft preferences)",
+      "Use node/pod affinity to attract or spread pods, and taints/tolerations to repel pods",
+      "Pair PDBs with `kubectl drain` for zero-downtime node maintenance and upgrades"
+    ]
+  },
+  "s09-l14": {
+    "summary": "Node affinity constrains or prefers scheduling pods onto nodes with matching labels—such as GPU hardware, NVMe SSDs, high-memory pools, or specific availability zones—for performance, compliance, or cost control.",
+    "answer": "Node affinity gives you expressive, resilient hardware and topology placement:\n• **Hardware matching:** Pin ML training jobs to GPU nodes or databases to SSD/high-memory instances.\n• **Hard vs soft rules:**\n  • `requiredDuringSchedulingIgnoredDuringExecution`: **Hard** constraint—pod stays `Pending` if no node matches.\n  • `preferredDuringSchedulingIgnoredDuringExecution`: **Soft** weighted preference (1–100)—scheduler still places the pod elsewhere if ideal nodes are full.\n• **Expressive operators:** Supports `In`, `NotIn`, `Exists`, `DoesNotExist`, `Gt`, and `Lt`—far more flexible than simple key=value matching.\n• **`IgnoredDuringExecution` note:** If a node's label changes *after* the pod starts, the running pod is **not** evicted.",
+    "keyTakeaways": [
+      "Use hard (`required...`) rules for strict hardware/compliance needs and soft (`preferred...`) for optimization",
+      "Supports operators like `In`, `NotIn`, `Exists`, `DoesNotExist`, `Gt`, and `Lt`",
+      "`IgnoredDuringExecution` means label changes do not evict already-running pods"
+    ]
+  },
+  "s09-l15": {
+    "summary": "A hard `nodeAffinity` rule uses `requiredDuringSchedulingIgnoredDuringExecution` with `matchExpressions` to ensure a pod runs only on nodes carrying the target label—such as `node-type=high-mem`.",
+    "answer": "To schedule a memory-intensive pod exclusively on high-memory nodes:\n• **1. Label the nodes:** Apply `node-type=high-mem` (e.g., via node group labels or `kubectl label node`).\n• **2. Configure `spec.affinity.nodeAffinity`:** Use `matchExpressions` with operator `In` and value `[\"high-mem\"]`.\n• **Behavior:** If no matching node has enough CPU/memory, the pod stays `Pending` with a `FailedScheduling` event rather than running poorly on a small node.\n• **Combining rules:** Multiple `matchExpressions` inside one term are **AND'd**; multiple items under `nodeSelectorTerms` are **OR'd**.",
+    "code": "# Label node:\nkubectl label nodes worker-1 node-type=high-mem\n\n# Pod spec excerpt:\nspec:\n  affinity:\n    nodeAffinity:\n      requiredDuringSchedulingIgnoredDuringExecution:\n        nodeSelectorTerms:\n          - matchExpressions:\n              - key: node-type\n                operator: In\n                values: [\"high-mem\"]",
+    "keyTakeaways": [
+      "Items in `nodeSelectorTerms` are OR'd; items in `matchExpressions` are AND'd",
+      "Pod remains `Pending` if no node satisfies a `required` nodeAffinity rule",
+      "You can combine `required` and `preferred` terms in the same `nodeAffinity` block"
+    ]
+  },
+  "s09-l16": {
+    "summary": "`nodeSelector` only supports simple exact `key: value` equality (hard AND match), whereas `nodeAffinity` adds complex operators (`In`, `NotIn`, `Exists`, `Gt`, `Lt`), OR logic, and weighted soft preferences.",
+    "answer": "Compare the two when choosing the right scheduling tool:\n• **`nodeSelector`:**\n  • Simplest YAML syntax: `nodeSelector: { disktype: ssd }`.\n  • **Hard requirement only** (if missing, pod stays `Pending`).\n  • Exact key=value equality only; multiple pairs are AND'd.\n• **`nodeAffinity`:**\n  • Supports **operators**: `In`, `NotIn`, `Exists`, `DoesNotExist`, `Gt`, `Lt`.\n  • Supports **hard (`required`)** and **soft (`preferred` with weights 1–100)** rules.\n  • Supports **OR** logic via multiple `nodeSelectorTerms`.\n• **Rule of thumb:** Use `nodeSelector` for quick exact matches (e.g., `kubernetes.io/os: linux`); use `nodeAffinity` for production placement strategies needing fallbacks or exclusions.",
+    "code": "# Simple exact match:\nnodeSelector:\n  node-type: high-mem\n\n# Equivalent expressive affinity (adds soft preference/OR/NotIn support):\naffinity:\n  nodeAffinity:\n    preferredDuringSchedulingIgnoredDuringExecution:\n      - weight: 80\n        preference:\n          matchExpressions:\n            - key: node-type\n              operator: In\n              values: [\"high-mem\", \"xlarge\"]",
+    "keyTakeaways": [
+      "`nodeSelector` is concise but limited to hard, exact `key=value` AND matching",
+      "`nodeAffinity` adds `preferred` weights, OR semantics, and operators like `NotIn` and `Exists`",
+      "If you specify both, the pod must satisfy BOTH `nodeSelector` and `nodeAffinity`"
+    ]
+  },
+  "s09-l17": {
+    "summary": "Pod affinity co-locates a pod with other pods matching a label selector inside the same topology domain (node, zone, or region) to reduce network latency, avoid cross-AZ transfer costs, and improve throughput.",
+    "answer": "Instead of matching *node* labels, **pod affinity** schedules relative to *already-running pods*:\n• **Lower latency:** Place a latency-sensitive frontend or worker service in the same AZ or node as its API backend or Redis cache.\n• **Cost savings:** Keeping chatty microservices in the same availability zone avoids cloud cross-AZ network egress charges.\n• **Topology flexibility:** Setting `topologyKey` defines what \"near\" means—`kubernetes.io/hostname` (same node) or `topology.kubernetes.io/zone` (same AZ).\n• **Caveat:** Hard same-node pod affinity can create single points of failure and cause pods to stall `Pending` if the target node fills up—prefer `preferred...` or zone-level `topologyKey` unless strict co-location is essential.",
+    "keyTakeaways": [
+      "Pod affinity schedules pods close to other pods matching a `labelSelector`",
+      "`topologyKey` sets proximity: same node (`hostname`) or same AZ (`zone`)",
+      "Weigh latency/egress savings against blast radius and bin-packing constraints"
+    ]
+  },
+  "s09-l18": {
+    "summary": "A practical `podAffinity` rule matches the target pod's labels (e.g., `app: backend`) and sets a `topologyKey` like `topology.kubernetes.io/zone` so the frontend schedules in the same zone or node.",
+    "answer": "To schedule a `frontend` pod in the same availability zone as `backend` pods:\n• **`labelSelector`:** Matches pods labeled `app: backend`.\n• **`topologyKey`:** `topology.kubernetes.io/zone` keeps both tiers in the same AZ (swap to `kubernetes.io/hostname` to force the exact same node).\n• **Cross-namespace option:** By default it searches only the pod's own namespace; set `namespaces` or `namespaceSelector` to match pods in another namespace.\n• **Bootstrap caveat:** With `requiredDuringScheduling...`, if **no** `backend` pod is running yet, the `frontend` pod stays `Pending` until one is scheduled.",
+    "code": "spec:\n  affinity:\n    podAffinity:\n      requiredDuringSchedulingIgnoredDuringExecution:\n        - labelSelector:\n            matchExpressions:\n              - key: app\n                operator: In\n                values: [\"backend\"]\n          topologyKey: topology.kubernetes.io/zone",
+    "keyTakeaways": [
+      "Swap `topologyKey` between `kubernetes.io/hostname` (node) and `topology.kubernetes.io/zone` (AZ)",
+      "By default, `labelSelector` only matches pods in the same namespace",
+      "Use `preferredDuringScheduling...` if you want fallback placement when the target pod isn't present"
+    ]
+  },
+  "s09-l19": {
+    "summary": "Pod anti-affinity prevents pods matching a label selector from being scheduled together in the same topology domain—spreading replicas across nodes or availability zones for high availability and reduced resource contention.",
+    "answer": "Anti-affinity is the mirror image of pod affinity and is a staple of production HA:\n• **Fault tolerance:** Ensure two replicas of your API or database never land on the same node (`kubernetes.io/hostname`) or same AZ (`topology.kubernetes.io/zone`).\n• **Noisy-neighbor protection:** Keep heavy CPU/IO workloads from competing on the same physical host.\n• **Hard vs soft trade-off:** Hard anti-affinity on a 3-node cluster with 4 replicas leaves the 4th pod `Pending`. Use **soft (`preferred`)** anti-affinity when availability should stay best-effort during spikes.\n• **Modern complement:** For strict even balancing across zones/nodes (e.g., max skew of 1), **Topology Spread Constraints** (`topologySpreadConstraints`) are often cleaner and easier to reason about.",
+    "keyTakeaways": [
+      "Pod anti-affinity spreads replicas across nodes or zones to eliminate single points of failure",
+      "Hard anti-affinity blocks extra replicas once every node/zone already has one matching pod",
+      "Consider `topologySpreadConstraints` when you need even replica distribution with controlled skew"
+    ]
+  },
+  "s09-l20": {
+    "summary": "Apply a hard `podAntiAffinity` rule targeting `app: backend` with `topologyKey: kubernetes.io/hostname` so Kubernetes places at most one matching pod per node.",
+    "answer": "This example guarantees replicas never share the same worker node:\n• **Self-spreading:** Giving the Deployment pods `app: backend` and matching `app: backend` in `podAntiAffinity` spreads all replicas across distinct nodes.\n• **Zone-level HA:** Change `topologyKey` to `topology.kubernetes.io/zone` to spread across availability zones instead.\n• **Scaling note:** With a **hard** rule and 3 worker nodes, scaling `replicas` to `4` will leave the 4th pod `Pending` until a new node joins (triggering Cluster Autoscaler/Karpenter if configured).",
+    "code": "spec:\n  affinity:\n    podAntiAffinity:\n      requiredDuringSchedulingIgnoredDuringExecution:\n        - labelSelector:\n            matchExpressions:\n              - key: app\n                operator: In\n                values: [\"backend\"]\n          topologyKey: kubernetes.io/hostname",
+    "keyTakeaways": [
+      "Hard anti-affinity with `hostname` ensures max one matching pod per node",
+      "Hard anti-affinity can trigger autoscaling—or leave pods `Pending` if node count is capped",
+      "Use `preferredDuringScheduling...` if you'd rather co-locate briefly than leave pods `Pending`"
+    ]
+  },
+  "s09-l21": {
+    "summary": "Node affinity attracts pods to **nodes** based on node labels; pod affinity attracts pods toward **other pods**; pod anti-affinity repels pods away from **other pods** for fault tolerance.",
+    "answer": "Compare all three in one crisp mental model:\n• **Node Affinity (`pod → node`):** Places pods based on **node properties** (GPU, SSD, spot vs on-demand, region). Example: *\"Run ML jobs only on GPU nodes.\"*\n• **Pod Affinity (`pod ↔ pod`, attract):** Places pods **near** matching pods inside a `topologyKey` (same node/zone). Example: *\"Run cache proxy in the same zone as the API.\"*\n• **Pod Anti-Affinity (`pod ✕ pod`, repel):** Keeps pods **apart** from matching pods inside a `topologyKey`. Example: *\"Don't run two replicas of checkout API on the same node.\"*\n• **Shared concepts:** All three support hard (`requiredDuringSchedulingIgnoredDuringExecution`) and soft (`preferredDuringSchedulingIgnoredDuringExecution`) variants, and all three can be combined in one pod spec.\n• **Scale tip:** Large clusters should watch scheduler latency with heavy inter-pod affinity/anti-affinity rules.",
+    "keyTakeaways": [
+      "Node affinity checks node labels; pod affinity/anti-affinity check running pod labels + `topologyKey`",
+      "Use pod affinity for latency/locality and pod anti-affinity for HA and noisy-neighbor isolation",
+      "All three evaluate at scheduling time and do not evict running pods if labels change later"
+    ]
+  },
+  "s09-l22": {
+    "summary": "Taints are placed on nodes to **repel** pods, while tolerations are placed on pods to **permit** scheduling onto tainted nodes—ideal for dedicating GPU nodes, isolating control planes, or handling unhealthy nodes.",
+    "answer": "Think of taints as a lock on a node and tolerations as the key on a pod:\n• **Three taint effects:**\n  • `NoSchedule`: New pods without a matching toleration won't be scheduled (existing pods stay).\n  • `PreferNoSchedule`: Soft version—scheduler tries to avoid the node if possible.\n  • `NoExecute`: New pods can't schedule **and** existing pods without a matching toleration are **evicted** (optionally after `tolerationSeconds`).\n• **Crucial interview gotcha:** A toleration **allows** a pod onto a tainted node—it does **not force** it there! To *dedicate* a node pool to GPU jobs, combine a **taint + toleration** (keeps others out) with **nodeAffinity/nodeSelector** (pulls GPU jobs in).\n• **Built-in examples:** Control-plane nodes carry `node-role.kubernetes.io/control-plane:NoSchedule`, and unhealthy nodes get `not-ready` / `unreachable` `NoExecute` taints automatically.",
+    "keyTakeaways": [
+      "Taints repel pods from nodes; tolerations permit (never guarantee) placement on those nodes",
+      "Know all three effects: `NoSchedule`, `PreferNoSchedule`, and `NoExecute`",
+      "Pair taints/tolerations with `nodeAffinity` to fully dedicate node pools to specific workloads"
+    ]
+  },
+  "s09-l23": {
+    "summary": "Apply a taint with `kubectl taint nodes <node> key=value:NoSchedule` and add a matching `tolerations` entry in the pod spec (using operator `Equal` or `Exists`) to allow scheduling on that node.",
+    "answer": "Here is how to dedicate a GPU node and allow only GPU pods onto it:\n• **1. Taint the node:** `gpu=true:NoSchedule` blocks all regular workloads.\n• **2. Add a toleration to the pod:** Matches `key`, `value`, `operator: Equal`, and `effect: NoSchedule` (use `operator: Exists` with no `value` to match any value for that key).\n• **3. Remove a taint later:** Append a trailing minus sign (`-`) to the exact taint command.\n• **4. Control-plane example:** System DaemonSets like CNI/kube-proxy tolerate `node-role.kubernetes.io/control-plane` with `operator: Exists` and `effect: NoSchedule`.",
+    "code": "# Add taint (and remove by appending '-'):\nkubectl taint nodes gpu-node-1 gpu=true:NoSchedule\nkubectl taint nodes gpu-node-1 gpu=true:NoSchedule-\n\n# Pod spec excerpt:\nspec:\n  tolerations:\n    - key: \"gpu\"\n      operator: \"Equal\"\n      value: \"true\"\n      effect: \"NoSchedule\"",
+    "keyTakeaways": [
+      "Append `-` to `kubectl taint nodes ...` to remove an existing taint",
+      "Use `operator: Equal` for exact key=value matching, or `operator: Exists` to match any value",
+      "For `NoExecute` taints, add `tolerationSeconds` to control how long a pod stays before eviction"
+    ]
+  },
+  "s09-l24": {
+    "summary": "A PodDisruptionBudget (PDB) guarantees a minimum number (or percentage) of healthy replicas stay available during **voluntary** disruptions such as node drains, cluster upgrades, or autoscaler scale-downs.",
+    "answer": "PDBs act as a safety contract between app teams and cluster operators:\n• **Voluntary vs involuntary:** PDBs protect against **voluntary** evictions (`kubectl drain`, EKS/GKE upgrades, Karpenter/Cluster Autoscaler consolidation). They **cannot** prevent **involuntary** failures like node crashes, kernel panics, or OOM kills.\n• **Two mutually exclusive settings:**\n  • `minAvailable`: Minimum pods that must stay up (e.g., `2` or `50%`).\n  • `maxUnavailable`: Maximum pods allowed down at once (e.g., `1` or `25%`).\n• **Pitfall to avoid:** Setting `minAvailable: 100%` or `maxUnavailable: 0` (or `minAvailable: 1` with `replicas: 1`) **blocks node drains indefinitely** during upgrades.\n• **Best practice:** Run at least 2–3 replicas for critical stateless services and attach a PDB targeting their pod labels.",
+    "code": "apiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  name: api-pdb\nspec:\n  minAvailable: 2\n  selector:\n    matchLabels:\n      app: api",
+    "keyTakeaways": [
+      "PDBs protect only against voluntary disruptions (drains, upgrades), not hardware crashes",
+      "Specify either `minAvailable` OR `maxUnavailable`—never both",
+      "Never leave `0` allowed disruptions on single-replica apps unless you want node drains to hang"
+    ]
+  },
+  "s09-l25": {
+    "summary": "`kubectl cordon` marks a node unschedulable so no *new* pods land on it while existing pods keep running; `kubectl drain` cordons the node AND gracefully evicts existing pods (respecting PDBs) for maintenance or decommissioning.",
+    "answer": "Use them in sequence during safe node maintenance:\n• **`kubectl cordon <node>`:** Taints/marks node as `SchedulingDisabled`. Useful when investigating an issue without disturbing live traffic.\n• **`kubectl drain <node>`:** Automatically cordons the node, then calls the Eviction API to terminate pods gracefully (honoring `terminationGracePeriodSeconds` and **PDBs**).\n• **Common drain flags:**\n  • `--ignore-daemonsets`: DaemonSet pods (CNI, log agents, kube-proxy) belong on every node and would otherwise block the drain.\n  • `--delete-emptydir-data`: Required if pods use `emptyDir` scratch volumes (whose data will be lost on eviction).\n• **Don't forget:** After maintenance completes, run `kubectl uncordon <node>` so workloads can schedule on it again.",
+    "code": "kubectl cordon worker-2\nkubectl drain worker-2 --ignore-daemonsets --delete-emptydir-data\n# Perform OS/kubelet patching...\nkubectl uncordon worker-2",
+    "keyTakeaways": [
+      "`cordon` stops new pods only; `drain` cordons AND gracefully evicts existing pods",
+      "`drain` respects PodDisruptionBudgets and requires `--ignore-daemonsets` in practice",
+      "Always run `kubectl uncordon <node>` once maintenance is complete"
+    ]
+  },
+  "s09-l26": {
+    "summary": "Debug pod startup failures systematically by checking pod phase/status, reading events via `kubectl describe`, inspecting current or previous container logs separately, and launching an ephemeral debug container when needed.",
+    "answer": "Map the pod status directly to the right root cause and command:\n• **`Pending`:** Scheduler can't place the pod (insufficient CPU/RAM, node affinity/taint mismatch, or unbound PVC). Check `kubectl describe pod <pod>` under `Events`.\n• **`ImagePullBackOff` / `ErrImagePull`:** Bad image tag, private registry missing `imagePullSecrets`, or network/rate-limit failure.\n• **`CrashLoopBackOff`:** Container starts and exits repeatedly (app crash, missing env var/Secret, failing liveness probe). Read the **crashed** container with `kubectl logs <pod> --previous` and stream a **live** container separately with `kubectl logs -f <pod>`.\n• **`CreateContainerConfigError` / `ContainerCreating`:** Missing ConfigMap/Secret key, bad volume mount, or CNI/CSI attach error.\n• **Distroless/minimal images:** When there's no shell inside the container, attach an ephemeral debug container with `kubectl debug -it <pod> --image=busybox --target=<container>`.",
+    "code": "kubectl get pods -o wide\nkubectl describe pod <pod>\nkubectl get events --sort-by=.lastTimestamp\n\n# Crashed container logs (never combine --previous with -f):\nkubectl logs <pod> --previous\n# Stream live container logs separately:\nkubectl logs -f <pod>\n\n# Attach ephemeral debugger to a running pod:\nkubectl debug -it <pod> --image=busybox --target=<container>",
+    "keyTakeaways": [
+      "Always check `kubectl describe pod <pod>` Events first for `Pending` and `ImagePullBackOff` issues",
+      "Never combine `kubectl logs -f` with `--previous`—run them as separate commands",
+      "Use `kubectl debug -it <pod> --image=busybox` when the container lacks shell/networking tools"
+    ]
+  },
+  "s09-l27": {
+    "summary": "Kubernetes observability combines monitoring, logging, and distributed tracing—standardized via OpenTelemetry, enriched by service meshes, and wired into pod health with probes and DaemonSets.",
+    "answer": "This module covers how to understand complex, dynamic microservices in production:\n• **Monitoring vs Observability:** Monitoring tracks **known thresholds and alerts**; observability correlates **metrics, logs, and traces** to diagnose novel failures.\n• **OpenTelemetry (OTel):** CNCF vendor-neutral standard for instrumenting and collecting telemetry across languages.\n• **Service Mesh (Istio / Linkerd):** Sidecar (or ambient) proxies add mTLS, traffic control, and automatic golden-signal telemetry without changing app code.\n• **Kubernetes building blocks:** **Probes** (`startup`, `readiness`, `liveness`) drive safe rollouts and restarts, while **DaemonSets** run node-level telemetry and security agents everywhere.",
+    "keyTakeaways": [
+      "Observability rests on three pillars: metrics, logs, and distributed traces",
+      "OpenTelemetry avoids vendor lock-in across Prometheus, Grafana, Tempo, Jaeger, and Datadog",
+      "Probes keep traffic off unhealthy pods; DaemonSets ensure every node has telemetry agents"
+    ]
+  },
+  "s09-l28": {
+    "summary": "Monitoring continuously collects predefined metrics (CPU, memory, latency, error rates, pod restarts) and fires real-time alerts when thresholds or SLOs are breached.",
+    "answer": "Monitoring is your early-warning radar for **known failure modes**:\n• **What it tracks:** Cluster health (node readiness, API server latency, etcd leader), workload health (pod crashes, OOMKilled, pending pods), and golden signals (latency, traffic, errors, saturation).\n• **Actionable alerting:** Page on-call engineers immediately for API error spikes or saturation—never alert on noisy vanity metrics.\n• **Common K8s stack:** **Prometheus** scrapes `/metrics` endpoints and evaluates alert rules via **Alertmanager**, while **Grafana** visualizes dashboards.\n• **Automation link:** Monitoring metrics also drive **Horizontal Pod Autoscaler (HPA)**, **Cluster Autoscaler/Karpenter**, and **capacity planning**.",
+    "keyTakeaways": [
+      "Focus dashboards and alerts on the Four Golden Signals: latency, traffic, errors, saturation",
+      "Prometheus + Alertmanager + Grafana is the de facto Kubernetes monitoring stack",
+      "Monitoring detects *what* broke and powers autoscaling and capacity planning"
+    ]
+  },
+  "s09-l29": {
+    "summary": "Observability is the ability to infer a system's internal state from its external outputs—correlating metrics, logs, and distributed traces so you can diagnose unexpected root causes across microservices.",
+    "answer": "In distributed Kubernetes apps, a single user request can hop across 10+ services:\n• **Three pillars (correlated!):**\n  • **Metrics:** Fast, aggregated numeric trends (*\"p99 latency spiked at 14:02\"*).\n  • **Logs:** Detailed structured event context (*\"connection pool exhausted on `orders-db`\"*).\n  • **Traces:** End-to-end request waterfall across services showing *which* hop slowed down or failed.\n• **Why correlation matters:** Sharing a `trace_id` across logs, traces, and metrics (exemplars) lets engineers jump straight from an alert spike to the exact failing service call and stack trace.\n• **Business impact:** Cuts **MTTR** (Mean Time to Resolution) on outages you didn't predict ahead of time.",
+    "keyTakeaways": [
+      "Observability answers *why* something broke, even for failure modes you never anticipated",
+      "Correlating metrics, logs, and traces via `trace_id` dramatically lowers MTTR",
+      "Structured JSON logging and distributed context propagation are essential in microservices"
+    ]
+  },
+  "s09-l30": {
+    "summary": "Monitoring alerts you to **known unknowns** using predefined metrics and thresholds; observability lets you explore **unknown unknowns** by slicing correlated metrics, logs, and traces interactively.",
+    "answer": "A classic interview comparison—frame monitoring as a **subset** of observability:\n• **Monitoring:**\n  • Goal: Detect **known** failure conditions (*\"Is CPU > 85%? Is HTTP 5xx > 1%?\"*).\n  • Signals: Mostly metrics + threshold/SLO alerts.\n  • Answers: **\"What is broken?\"** and **\"When did it break?\"**\n• **Observability:**\n  • Goal: Debug **novel, emergent** failures across distributed services.\n  • Signals: Metrics + structured logs + distributed traces + high-cardinality context (user tier, region, release SHA).\n  • Answers: **\"Why is it broken?\"**\n• **Summary line:** *Monitoring tells you when to wake up; observability helps you fix it in 5 minutes instead of 2 hours.*",
+    "keyTakeaways": [
+      "Monitoring handles known unknowns (alerts/dashboards); observability handles unknown unknowns",
+      "Observability is a superset that relies on correlated metrics, logs, and traces",
+      "You need both: monitoring for fast detection, observability for deep root-cause analysis"
+    ]
+  },
+  "s09-l31": {
+    "summary": "OpenTelemetry (OTel) is an open-source, CNCF vendor-neutral standard (APIs, SDKs, OTLP protocol, and Collector) for generating, collecting, and exporting metrics, logs, and traces from any language.",
+    "answer": "OpenTelemetry solves telemetry fragmentation and vendor lock-in:\n• **One standard, all languages:** Replaces separate proprietary SDKs for Java, Go, Python, Node.js, and .NET with unified APIs and **auto-instrumentation**.\n• **Unified protocol (OTLP):** Transports metrics, logs, and traces over gRPC/HTTP with consistent resource attributes (e.g., `k8s.pod.name`, `service.name`, `trace_id`).\n• **OTel Collector pipeline:** Receives data, processes it (batching, sampling, PII redaction, K8s metadata enrichment), and **exports** to one or multiple backends simultaneously.\n• **No vendor lock-in:** Switch or dual-write between Prometheus, Grafana Loki/Tempo, Jaeger, Zipkin, Datadog, or Elastic just by editing Collector config—zero app code changes.",
+    "keyTakeaways": [
+      "OTel provides vendor-neutral SDKs, the OTLP wire protocol, and the OTel Collector",
+      "It unifies metrics, logs, and traces under shared semantic conventions and resource attributes",
+      "Swap observability backends purely via Collector exporters without re-instrumenting apps"
+    ]
+  },
+  "s09-l32": {
+    "summary": "OpenTelemetry has first-class Kubernetes support via the OpenTelemetry Operator, auto-instrumentation injection, and flexible Collector deployments (DaemonSet, sidecar, or central gateway).",
+    "answer": "You can integrate OTel into Kubernetes cleanly using three deployment patterns:\n• **DaemonSet (node agent):** Collects node/host metrics, container logs (`/var/log/containers`), and kubelet stats from every node.\n• **Sidecar:** Runs alongside a specific app pod when you need strict per-tenant isolation or custom local config.\n• **Gateway (Deployment):** Central tier that handles tail-based sampling, retries, buffering, authentication, and fan-out to backends.\n• **Kubernetes Operator:** The **OpenTelemetry Operator** manages Collector CRDs and injects **auto-instrumentation** SDKs via pod annotations (`instrumentation.opentelemetry.io/inject-java: \"true\"`).\n• **Metadata enrichment:** The `k8sattributes` processor automatically tags every metric, log, and trace with namespace, pod, node, and deployment labels before exporting to Prometheus, Grafana Tempo/Loki, Jaeger, Zipkin, Datadog, or Elastic.",
+    "code": "# Common OTel Collector pipeline (receivers -> processors -> exporters)\nservice:\n  pipelines:\n    traces:\n      receivers: [otlp]\n      processors: [k8sattributes, batch]\n      exporters: [otlp/tempo]",
+    "keyTakeaways": [
+      "Common topology: OTel Collector DaemonSet (agent) forwarding to a Deployment (gateway)",
+      "The OpenTelemetry Operator simplifies Collector lifecycle and zero-code auto-instrumentation",
+      "Use the `k8sattributes` processor to enrich telemetry with pod, namespace, and deployment metadata"
+    ]
+  },
+  "s09-l33": {
+    "summary": "A service mesh separates a **control plane** (policy, identity, routing config) from a **data plane** of lightweight proxies (like Envoy) sitting beside pods to handle mTLS, retries, traffic splitting, and telemetry transparently.",
+    "answer": "Service meshes like **Istio** and **Linkerd** move cross-cutting networking logic out of application code:\n• **Data plane:** Transparent proxies (Envoy in Istio, Rust-based `linkerd2-proxy` in Linkerd) intercept inbound/outbound pod traffic via sidecar containers—or **ambient mode** (node-level `ztunnel` + optional waypoints in Istio) to cut sidecar overhead.\n• **Control plane:** Issues short-lived X.509 certificates for **automatic mTLS**, watches Kubernetes Services, and pushes dynamic routing/resilience policies to proxies.\n• **Key capabilities:**\n  • **Security:** Zero-trust mTLS + L7 authorization policies.\n  • **Traffic management:** Canary rollouts, A/B splits, retries, timeouts, and circuit breaking.\n  • **Observability:** Automatic golden signals and distributed trace headers.\n• **Trade-off:** Adds operational complexity, extra CPU/memory overhead, and small latency hops—adopt it when multi-team mTLS or advanced traffic control justifies the cost.",
+    "keyTakeaways": [
+      "Control plane manages certs and policy; data plane proxies intercept pod traffic",
+      "Provides automatic mTLS, retries/circuit breakers, canary routing, and L7 telemetry",
+      "Istio (Envoy / ambient mode) and Linkerd are the two leading Kubernetes service meshes"
+    ]
+  },
+  "s09-l34": {
+    "summary": "A complete Kubernetes observability stack typically combines OpenTelemetry for collection, Prometheus/Grafana for metrics, Loki or ELK for logs, Jaeger/Tempo for traces, and optionally a service mesh for L7 telemetry.",
+    "answer": "Group the ecosystem cleanly by pillar so interviewers see practical architecture sense:\n• **Instrumentation & pipelines:** **OpenTelemetry** (SDKs + Collector) and **Fluent Bit / Promtail / Vector** for lightweight log shipping.\n• **Metrics & dashboards:** **Prometheus** (or **Thanos / Mimir / VictoriaMetrics** for long-term HA storage) + **Grafana** + **Alertmanager**.\n• **Logs:** **Grafana Loki** (label-indexed, cost-efficient) or **Elasticsearch + Kibana (ELK / OpenSearch)** (full-text search).\n• **Distributed tracing:** **Grafana Tempo**, **Jaeger**, or **Zipkin**.\n• **Mesh / eBPF visibility:** **Istio / Linkerd** (L7 metrics & traces) and **Cilium Hubble** (eBPF network flow visibility).\n• **Managed SaaS alternatives:** **Datadog**, **New Relic**, **Dynatrace**, **Honeycomb**, or **Grafana Cloud**.",
+    "keyTakeaways": [
+      "Popular open-source stack (LGTM): Loki (logs), Grafana (UI), Tempo (traces), Mimir/Prometheus (metrics)",
+      "Use OpenTelemetry as the collection layer to stay decoupled from backend storage vendors",
+      "Pair with Cilium Hubble or Istio/Linkerd when you need deep L4/L7 service-to-service visibility"
+    ]
+  },
+  "s09-l35": {
+    "summary": "Probes let kubelet monitor container health: **startupProbe** protects slow-starting apps, **readinessProbe** controls whether a pod receives Service traffic, and **livenessProbe** restarts deadlocked or unhealthy containers.",
+    "answer": "Understand the exact action each probe triggers:\n• **`startupProbe`:** Disables liveness and readiness checks until the app finishes booting (great for slow JVMs or large model loads). Prevents premature restart loops.\n• **`readinessProbe`:** Decides if the pod belongs in the **Service Endpoints / EndpointSlice**. If it fails, **traffic stops**—the container is **NOT restarted**.\n• **`livenessProbe`:** Detects deadlocks or unrecoverable states. If it fails repeatedly, **kubelet restarts the container**.\n• **Probe mechanisms:** `httpGet`, `tcpSocket`, `exec`, and native `grpc`.\n• **Critical pitfall:** **Never check external dependencies (like a database) in a `livenessProbe`!** A brief DB blip would cause Kubernetes to restart every healthy API pod simultaneously (cascading outage). Check external deps in readiness if appropriate, not liveness.",
+    "code": "startupProbe:\n  httpGet: { path: /healthz, port: 8080 }\n  failureThreshold: 30\n  periodSeconds: 5\nreadinessProbe:\n  httpGet: { path: /readyz, port: 8080 }\n  periodSeconds: 10\nlivenessProbe:\n  httpGet: { path: /healthz, port: 8080 }\n  periodSeconds: 15",
+    "keyTakeaways": [
+      "`readinessProbe` removes the pod from Service endpoints; `livenessProbe` restarts the container",
+      "Use `startupProbe` for slow-starting apps instead of inflating `initialDelaySeconds`",
+      "Never point a `livenessProbe` at an external DB or downstream service (causes cascading restarts)"
+    ]
+  },
+  "s09-l36": {
+    "summary": "A DaemonSet guarantees that exactly one copy of a pod runs on every eligible node in the cluster—automatically launching pods on new nodes and removing them when nodes leave.",
+    "answer": "Use a **DaemonSet** instead of a Deployment whenever a workload is tied **per node** rather than per replica count:\n• **Observability & logging:** Fluent Bit, Promtail, Prometheus `node-exporter`, Datadog agent, or OTel Collector node agent.\n• **Networking & storage drivers:** CNI plugins (`Calico`, `Cilium`), `kube-proxy`, and CSI node plugins.\n• **Security agents:** **Falco**, CrowdStrike, or runtime eBPF sensors.\n• **Targeting subsets:** Combine **`nodeSelector` / `nodeAffinity`** (e.g., GPU nodes only for the NVIDIA device plugin) with **`tolerations`** (to run on control-plane or tainted nodes).\n• **Operations note:** During `kubectl drain`, pass `--ignore-daemonsets` because DaemonSet pods belong on every node.",
+    "code": "apiVersion: apps/v1\nkind: DaemonSet\nmetadata:\n  name: node-log-agent\nspec:\n  selector:\n    matchLabels: { app: log-agent }\n  template:\n    metadata:\n      labels: { app: log-agent }\n    spec:\n      tolerations:\n        - operator: Exists\n      containers:\n        - name: fluent-bit\n          image: fluent/fluent-bit:3.1",
+    "keyTakeaways": [
+      "DaemonSets automatically deploy one pod onto every matching node, including newly added nodes",
+      "Ideal for log shippers, monitoring agents, CNI/CSI node plugins, and Falco",
+      "Add `tolerations` if the DaemonSet must run on control-plane or specially tainted nodes"
+    ]
+  },
+  "s09-l37": {
+    "summary": "This module covers Kubernetes' pluggable core interfaces (CRI, CNI, CSI), HA cluster architecture, Controllers vs Operators, packaging with Helm vs Kustomize, and declarative GitOps with Argo CD.",
+    "answer": "Core platform-engineering building blocks that come up constantly in mid/senior DevOps interviews:\n• **Pluggable interfaces:** **CRI** (container runtime), **CNI** (networking), and **CSI** (storage) keep Kubernetes vendor-neutral.\n• **Reliability:** **HA clusters** replicate control-plane nodes and etcd quorum across availability zones behind a load balancer.\n• **Extensibility:** **Controllers** reconcile built-in state, while **Operators** add **CRDs** to automate Day-2 operations for complex stateful apps.\n• **Delivery & GitOps:** **Helm** (charts + templating) and **Kustomize** (template-free overlays) manage manifests, while **Argo CD** continuously syncs cluster state from Git.",
+    "keyTakeaways": [
+      "CRI, CNI, and CSI decouple Kubernetes core from runtimes, networks, and storage systems",
+      "HA control planes require odd etcd node counts (3 or 5) across failure domains",
+      "Combine Helm/Kustomize with Argo CD for auditable, pull-based GitOps deployments"
+    ]
+  },
+  "s09-l38": {
+    "summary": "The Container Runtime Interface (CRI) is a gRPC API that lets kubelet pull images and manage container lifecycles across pluggable OCI runtimes like `containerd` and `CRI-O` without hardcoding a specific engine.",
+    "answer": "CRI keeps Kubernetes decoupled from container runtime implementations:\n• **How it works:** `kubelet` sends gRPC calls (`ImageService` and `RuntimeService`) over a Unix socket to the CRI runtime, which creates sandboxes/pods and delegates container execution to an OCI runtime (typically `runc`).\n• **Primary runtimes:** **`containerd`** (CNCF default across EKS, GKE, AKS, kubeadm) and **`CRI-O`** (lightweight Kubernetes-focused runtime used heavily in OpenShift).\n• **Docker clarification (common interview trap!):** Kubernetes **removed `dockershim` in v1.24**. Docker Engine itself does not natively implement CRI (though Docker still builds OCI-compatible images and uses `containerd` underneath). You can only run Docker Engine as a node runtime via the separate `cri-dockerd` adapter.\n• **Debug CLI:** Use **`crictl`** (instead of `docker ps`) to inspect containers and pods directly on nodes.",
+    "keyTakeaways": [
+      "CRI is the gRPC interface between kubelet and runtimes like `containerd` and `CRI-O`",
+      "`dockershim` was removed in K8s 1.24; Docker images still run identically on `containerd`",
+      "Use `crictl` on worker nodes to inspect CRI containers and pods when debugging kubelet issues"
+    ]
+  },
+  "s09-l39": {
+    "summary": "The Container Network Interface (CNI) is a plugin specification that configures pod networking—setting up each pod's network namespace, assigning a unique routable IP, enabling cross-node pod communication, and optionally enforcing NetworkPolicies.",
+    "answer": "Kubernetes assumes a flat pod network where every pod can talk to every other pod without NAT—**CNI plugins make that happen**:\n• **Core responsibilities:** Attach pod veth/eBPF interfaces, allocate unique pod IPs (IPAM), configure overlay/underlay routing (VXLAN, Geneve, BGP, or cloud VPC IPs), and clean up on pod deletion.\n• **Popular CNI plugins:** **Cilium** (eBPF-powered, high performance, NetworkPolicy + optional kube-proxy replacement), **Calico** (BGP/VXLAN, rich NetworkPolicies), **Flannel** (simple VXLAN overlay—no NetworkPolicy enforcement), and **cloud-native CNIs** (AWS VPC CNI, Azure CNI).\n• **Clear boundary (don't blur this!):** CNI handles **pod IPs and connectivity**. **`kube-proxy`** (or Cilium eBPF) handles **ClusterIP/NodePort Services**, and **Ingress / Gateway API** controllers handle **L7 external HTTP routing**.",
+    "keyTakeaways": [
+      "CNI configures pod network namespaces, IP allocation, and cross-node pod-to-pod routing",
+      "Know the difference: Flannel (basic overlay, no NetworkPolicy), Calico (BGP + policy), Cilium (eBPF)",
+      "Services are handled by `kube-proxy` (or eBPF); external L7 routing is handled by Ingress/Gateway API"
+    ]
+  },
+  "s09-l40": {
+    "summary": "The Container Storage Interface (CSI) is a standardized gRPC specification allowing storage vendors to build out-of-tree volume plugins for dynamic provisioning, mounting, snapshots, and resizing across cloud and on-prem backends.",
+    "answer": "CSI replaced legacy in-tree volume plugins that were tightly coupled to Kubernetes release cycles:\n• **Architecture:** Split into **controller plugin** (runs as a Deployment—calls cloud APIs like `CreateVolume`, `AttachVolume`, snapshots) and **node plugin** (runs as a DaemonSet—formats, mounts, and unmounts disks on each worker node).\n• **Lifecycle RPCs:** Handles dynamic creation/deletion, attaching to nodes (`ControllerPublishVolume`), staging/mounting (`NodeStageVolume`, `NodePublishVolume`), **online expansion**, and **VolumeSnapshots / cloning**.\n• **Common CSI drivers:** AWS EBS CSI, AWS EFS CSI, Google Cloud Persistent Disk CSI, Azure Disk/File CSI, **Rook-Ceph**, **Longhorn**, and NFS CSI.\n• **Operational benefit:** Storage drivers update independently of Kubernetes upgrades and support rich features like raw block volumes and topology-aware scheduling.",
+    "keyTakeaways": [
+      "CSI moved storage drivers out-of-tree via a standard gRPC API",
+      "Drivers split into a Controller Deployment (cloud attach/create APIs) and a Node DaemonSet (host mounts)",
+      "Powers dynamic provisioning, resizing, snapshots, cloning, and topology-aware binding"
+    ]
+  },
+  "s09-l41": {
+    "summary": "An HA Kubernetes cluster runs an **odd number** of control-plane nodes (3 or 5) across multiple availability zones behind an external load balancer, with Raft-based etcd quorum, multi-AZ workers, TLS, monitoring, and automated etcd backups.",
+    "answer": "Eliminate every single point of failure across control plane, data plane, and storage:\n• **Control plane & Load Balancer:** Run **3 (or 5) control-plane nodes** in separate AZs behind a highly available L4 load balancer fronting `kube-apiserver` on port `6443`. Controller Manager and Scheduler use **leader election** (one active, others standby).\n• **etcd quorum (Raft consensus):** Quorum requires `floor(N/2) + 1` healthy nodes:\n  • **3 nodes:** quorum = 2 (tolerates **1** node failure).\n  • **5 nodes:** quorum = 3 (tolerates **2** node failures).\n  • Avoid even counts like 4 (quorum = 3, still tolerates only 1 failure—wasted node).\n• **Topology choice:** **Stacked etcd** (co-located on control-plane nodes; simpler) vs **External etcd** (dedicated etcd cluster; better fault isolation at large scale).\n• **Hardening & DR:** Multi-AZ worker nodes + `topologySpreadConstraints`/anti-affinity, multi-AZ or replicated storage, TLS certificate rotation, monitoring, and **scheduled encrypted `etcdctl snapshot save` backups** stored off-cluster.",
+    "code": "# Back up etcd snapshot (run on control-plane / etcd node):\nETCDCTL_API=3 etcdctl snapshot save /backup/etcd-snap.db \\\n  --endpoints=https://127.0.0.1:2379 \\\n  --cacert=/etc/kubernetes/pki/etcd/ca.crt \\\n  --cert=/etc/kubernetes/pki/etcd/server.crt \\\n  --key=/etc/kubernetes/pki/etcd/server.key",
+    "keyTakeaways": [
+      "Always use an odd number of etcd nodes (3 or 5) across AZs: quorum = `floor(N/2) + 1`",
+      "Place an external L4 load balancer in front of all `kube-apiserver` instances (port 6443)",
+      "Automate and regularly test restoring encrypted `etcd` snapshots"
+    ]
+  },
+  "s09-l42": {
+    "summary": "Kubernetes controllers run continuous reconciliation loops inside `kube-controller-manager` (or as add-ons) to drive actual cluster state toward desired state—covering workloads, nodes, autoscaling, Services, and traffic routing.",
+    "answer": "Key controllers every engineer should be able to explain quickly:\n• **Node Controller:** Monitors node heartbeats, marks unreachable nodes, and triggers pod eviction/taints.\n• **ReplicaSet / Deployment Controllers:** Maintain desired replica counts; Deployment manages rolling updates and rollbacks via ReplicaSets.\n• **StatefulSet & DaemonSet Controllers:** Manage ordered stateful pods/PVCs and one-pod-per-node system agents.\n• **Job / CronJob Controllers:** Run batch workloads to completion or on a cron schedule.\n• **EndpointSlice / Service Controllers:** Map Services to healthy ready pods (and cloud LoadBalancers via Cloud Controller Manager).\n• **HPA (Horizontal Pod Autoscaler):** Scales replica counts based on CPU, memory, or custom metrics.\n• **Namespace Controller:** Cleans up namespaced objects when a Namespace is deleted.\n• **Ingress & Gateway API Controllers:** Add-on controllers (NGINX, Envoy Gateway, AWS LBC) that translate L7 HTTP/TLS routing rules into proxy/load-balancer config.",
+    "keyTakeaways": [
+      "Every controller implements the control loop: Observe → Diff (actual vs desired) → Act",
+      "Built-in workload/node controllers run inside `kube-controller-manager`; Ingress/Gateway controllers run as add-ons",
+      "Gateway API is the modern, role-oriented evolution of the Ingress resource"
+    ]
+  },
+  "s09-l43": {
+    "summary": "A Kubernetes Operator extends the cluster by pairing **Custom Resource Definitions (CRDs)** with a **custom controller** to automate Day-1 installation and Day-2 lifecycle tasks (backups, upgrades, failover, rebalancing) for complex stateful apps.",
+    "answer": "Think of an Operator as **packaging a human SRE's runbook into code** inside Kubernetes:\n• **How it works:**\n  • **CRD:** Extends the Kubernetes API with a domain object (e.g., `kind: Kafka` or `kind: Cluster` for Postgres).\n  • **Custom Resource (CR):** Declarative YAML describing *what* you want (version, replicas, backup schedule).\n  • **Operator Controller:** Watches the CR and continuously handles complex orchestration to keep it healthy.\n• **Day-2 automation examples:** Rolling major/minor version upgrades, automated primary failover, backup/restore, TLS cert rotation, shard/partition rebalancing, and zero-downtime scaling.\n• **Real-world Operators:** **Strimzi** (Kafka), **CloudNativePG** (PostgreSQL), **MongoDB Enterprise/Community Operator**, **Prometheus Operator**, and **cert-manager**.",
+    "keyTakeaways": [
+      "Operator = CRD (API schema) + custom controller (domain-specific automation logic)",
+      "Encodes Day-2 operations like backups, failover, TLS rotation, and zero-downtime upgrades",
+      "Popular examples: Strimzi (Kafka), CloudNativePG (Postgres), MongoDB Operator, Prometheus Operator"
+    ]
+  },
+  "s09-l44": {
+    "summary": "Every Operator is a Controller, but not every Controller is an Operator: built-in **Controllers** reconcile standard Kubernetes resources, while **Operators** pair a custom controller with **CRDs** to encode domain-specific Day-2 operational knowledge.",
+    "answer": "Draw the distinction sharply in interviews:\n• **Controller (general pattern):**\n  • Watches built-in resources (`Deployment`, `ReplicaSet`, `StatefulSet`, `Service`, `Node`).\n  • Focuses on generic reconciliation (*\"desired = 3 pods, actual = 2 → start 1 pod\"*).\n  • No domain awareness of database replication, quorums, or schema migrations.\n• **Operator (Controller + CRD + domain logic):**\n  • Extends the Kubernetes API with **Custom Resource Definitions (CRDs)**.\n  • Knows *application semantics*—for example, draining a Kafka broker's partition leaders safely before restarting it, or promoting a healthy Postgres standby during failover.\n• **One-line takeaway:** *A Controller manages Kubernetes objects; an Operator manages complex applications using Kubernetes objects.*",
+    "keyTakeaways": [
+      "All Operators are Controllers, but only Controllers using CRDs + app-specific lifecycle logic are Operators",
+      "Built-in controllers know pod counts, not database replication or broker quorum rules",
+      "Operators follow the Operator Capability Model (Install → Upgrades → Deep Insights → Auto-Pilot)"
+    ]
+  },
+  "s09-l45": {
+    "summary": "Helm is the package manager for Kubernetes that bundles related YAML manifests into versioned **Charts** using Go templates and `values.yaml`, enabling repeatable installs, upgrades, and rollbacks across environments.",
+    "answer": "Without Helm, deploying an app means copying and hand-editing dozens of YAML files per environment:\n• **DRY packaging:** A single **Chart** holds templates (`Deployment`, `Service`, `Ingress`, `ConfigMap`, `HPA`) parameterized by `values.yaml` (plus overrides like `values-dev.yaml`, `values-prod.yaml`).\n• **Release lifecycle:** Single-command `helm upgrade --install` tracks versioned **releases** (stored as Secrets in the namespace) with built-in **`helm rollback`**.\n• **Ecosystem & dependencies:** Consume battle-tested third-party charts (Prometheus, cert-manager, ingress-nginx) with pinned dependency versions.\n• **Lifecycle hooks:** Run pre-upgrade/post-install jobs (e.g., DB migrations) automatically.\n• **Caveat:** Heavy Go templating can become hard to read and debug—inspect rendered output with `helm template` before deploying.",
+    "code": "helm upgrade --install my-api ./charts/api \\\n  -n prod --create-namespace \\\n  -f values-prod.yaml\nhelm history my-api -n prod\nhelm rollback my-api 1 -n prod",
+    "keyTakeaways": [
+      "Helm packages YAML manifests as versioned Charts with Go templates and `values.yaml` overrides",
+      "Provides release tracking, one-command upgrades, hooks, and `helm rollback`",
+      "Preview final YAML anytime with `helm template` or `helm diff`"
+    ]
+  },
+  "s09-l46": {
+    "summary": "Kustomize is a **template-free** configuration tool built directly into `kubectl` (`kubectl apply -k`) that customizes plain Kubernetes YAML across environments using a shared **base** and environment-specific **overlays** and patches.",
+    "answer": "Kustomize eliminates YAML duplication without introducing a templating language:\n• **Base + Overlays:** Keep clean, valid Kubernetes YAML in `base/` and put only differences (replica counts, image tags, CPU limits, ingress hosts) inside `overlays/dev`, `overlays/staging`, and `overlays/prod`.\n• **Built into `kubectl`:** Zero extra binary needed—use `kubectl kustomize <dir>` to preview and `kubectl apply -k <dir>` to apply.\n• **Smart generators:** `configMapGenerator` and `secretGenerator` automatically append a **content hash suffix** to names, forcing rolling updates whenever config changes.\n• **Clean diffs:** Because every file is valid YAML, reviewers see exact strategic-merge or JSON patches instead of nested `{{ if .Values... }}` logic.",
+    "code": "# overlays/prod/kustomization.yaml\napiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\nresources:\n  - ../../base\nnamePrefix: prod-\npatches:\n  - path: replicas-patch.yaml\nimages:\n  - name: myorg/api\n    newTag: v2.4.1\n\n# Apply directly with kubectl:\n# kubectl apply -k overlays/prod",
+    "keyTakeaways": [
+      "Kustomize uses base + overlays + patches on plain, valid YAML—no templating syntax",
+      "Built natively into `kubectl` via `kubectl apply -k` and `kubectl kustomize`",
+      "`configMapGenerator` adds content hashes to trigger automatic pod rollouts on config edits"
+    ]
+  },
+  "s09-l47": {
+    "summary": "Use **Helm** when packaging, versioning, and distributing reusable apps (especially third-party charts) with release rollbacks; use **Kustomize** for lightweight, template-free environment overlays on your own plain YAML.",
+    "answer": "Most mature platform teams actually **combine** both rather than choosing exclusively:\n• **Approach:** Helm uses **Go templating** (`{{ .Values.x }}`) + charts. Kustomize uses **overlays and patches** on pure YAML.\n• **Release management:** Helm tracks versioned releases, supports hooks, and offers `helm rollback`. Kustomize is purely a manifest renderer—Git/GitOps (like Argo CD) tracks history and rollbacks.\n• **Readability & authoring:** Kustomize is built into `kubectl` with zero template learning curve and easy PR diffs; Helm handles complex conditional logic and large multi-component charts better.\n• **Best-of-both pattern:** Pull upstream third-party apps via **Helm**, and apply org-specific patches/labels via **Kustomize** (or Argo CD's native Helm + Kustomize support).",
+    "keyTakeaways": [
+      "Helm excels at packaging/distributing apps, third-party charts, hooks, and release management",
+      "Kustomize excels at template-free dev/stage/prod overlays over clean internal YAML",
+      "You can combine them—render a Helm chart and patch the output with Kustomize or Argo CD"
+    ]
+  },
+  "s09-l48": {
+    "summary": "Implement GitOps with Argo CD by storing Kubernetes manifests (plain YAML, Helm, or Kustomize) in Git as the single source of truth, letting the in-cluster Argo CD controller pull changes, detect drift, and sync live cluster state automatically or manually.",
+    "answer": "Argo CD replaces brittle CI-side `kubectl apply` scripts with **pull-based continuous reconciliation**:\n• **1. Declare desired state in Git:** Structure repos (or App-of-Apps / `ApplicationSet`) with dev/staging/prod manifests, Helm values, or Kustomize overlays.\n• **2. Install Argo CD & define an `Application` CR:** Points a Git repo/path/branch (`source`) to a target cluster/namespace (`destination`).\n• **3. Continuous drift detection:** Argo CD compares Git vs live cluster state, surfacing `Synced` / `OutOfSync` and `Healthy` / `Degraded`.\n• **4. Sync policies:** Enable `automated` sync with **`prune: true`** (deletes removed resources) and **`selfHeal: true`** (reverts manual `kubectl edit` drift)—or keep manual approval for sensitive prod clusters.\n• **5. Audit, rollbacks & secrets:** Every change is a Git commit/PR, so rollbacks are just `git revert`. **Never commit plaintext Secrets**—use **External Secrets Operator**, **Sealed Secrets**, or **SOPS**.",
+    "code": "apiVersion: argoproj.io/v1alpha1\nkind: Application\nmetadata:\n  name: orders-prod\n  namespace: argocd\nspec:\n  project: default\n  source:\n    repoURL: https://github.com/org/gitops-repo.git\n    targetRevision: main\n    path: apps/orders/overlays/prod\n  destination:\n    server: https://kubernetes.default.svc\n    namespace: orders\n  syncPolicy:\n    automated:\n      prune: true\n      selfHeal: true\n    syncOptions:\n      - CreateNamespace=true",
+    "keyTakeaways": [
+      "Pull-based GitOps removes the need to give external CI servers cluster-admin credentials",
+      "`selfHeal: true` reverts out-of-band `kubectl` drift; `prune: true` cleans up deleted manifests",
+      "Use External Secrets Operator, Sealed Secrets, or SOPS so Secrets are never plaintext in Git"
+    ]
+  }
+}

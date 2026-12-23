@@ -1,0 +1,26 @@
+# OS & Editor junk
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*~
+.vscode/
+
+# Python / Node caches
+__pycache__/
+*.py[cod]
+node_modules/
+
+# Secrets & environment overrides (keep *.example tracked)
+.env
+.env.*
+!.env.example
+
+# Terraform local state & plugin caches inside labs
+**/.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+*.tfvars
+!*.tfvars.example
+crash.log

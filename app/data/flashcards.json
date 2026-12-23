@@ -1,0 +1,1493 @@
+{
+  "version": 1,
+  "cards": [
+    {
+      "id": "fc-devops-01",
+      "sectionId": 2,
+      "domain": "devops",
+      "difficulty": "core",
+      "front": "What is DevOps, and what core problem does it solve?",
+      "back": "DevOps is a culture and set of practices uniting software development and IT operations to deliver software faster and more reliably. It eliminates handoff silos through shared ownership, automation, CI/CD, Infrastructure as Code, and continuous feedback via observability.",
+      "tags": ["culture", "fundamentals"]
+    },
+    {
+      "id": "fc-devops-02",
+      "sectionId": 2,
+      "domain": "devops",
+      "difficulty": "core",
+      "front": "How did software delivery evolve from Waterfall to Agile to DevOps?",
+      "back": "• Waterfall: long sequential phases (requirements → dev → test → deploy) with rare, high-risk big-bang releases.\n• Agile: short iterative sprints with frequent feedback between devs and stakeholders, but operations remained a separate bottleneck.\n• DevOps: extends agility all the way to production using automated CI/CD pipelines, IaC, and shared reliability ownership.",
+      "tags": ["agile", "evolution"]
+    },
+    {
+      "id": "fc-devops-03",
+      "sectionId": 2,
+      "domain": "devops",
+      "difficulty": "core",
+      "front": "What is Continuous Integration (CI)?",
+      "back": "CI is the practice of merging developer code changes into a shared mainline branch frequently (ideally daily). Every push automatically triggers a build, linting, unit tests, and security scans so integration defects are caught immediately on small diffs.",
+      "tags": ["cicd", "ci"]
+    },
+    {
+      "id": "fc-devops-04",
+      "sectionId": 2,
+      "domain": "devops",
+      "difficulty": "core",
+      "front": "What is the core difference between Continuous Delivery and Continuous Deployment?",
+      "back": "• Continuous Delivery: every passing build is automatically packaged, tested, and verified in staging — always release-ready — but a manual approval gate promotes it to production.\n• Continuous Deployment: removes the manual gate so every commit that passes automated checks deploys straight to production.\n• Trade-off: Delivery suits regulated/compliance teams; Deployment maximizes velocity when automated testing and rollback observability are mature.",
+      "tags": ["cicd", "automation"]
+    },
+    {
+      "id": "fc-devops-05",
+      "sectionId": 2,
+      "domain": "devops",
+      "difficulty": "intermediate",
+      "front": "What types of automated gates belong in a mature CI/CD pipeline?",
+      "back": "• Build & unit tests (fast feedback on commit).\n• Static analysis & security scans (SAST, dependency SCA, secret scanning, IaC linting).\n• Artifact packaging & container CVE scan (e.g., Trivy).\n• Integration/contract tests and smoke tests in staging.\n• Deployment health gates (readiness probes, canary error-rate checks, manual CAB approval if regulated).",
+      "tags": ["cicd", "quality-gates"]
+    },
+    {
+      "id": "fc-devops-06",
+      "sectionId": 2,
+      "domain": "devops",
+      "difficulty": "core",
+      "front": "What is Infrastructure as Code (IaC), and why is it essential?",
+      "back": "IaC manages and provisions servers, networks, databases, and IAM policies through version-controlled code rather than manual console clicks. It eliminates configuration drift, enables peer review via pull requests, and produces repeatable environments across dev, QA, staging, and production.",
+      "tags": ["iac", "automation"]
+    },
+    {
+      "id": "fc-devops-07",
+      "sectionId": 2,
+      "domain": "devops",
+      "difficulty": "intermediate",
+      "front": "How do provisioning IaC tools differ from configuration management tools?",
+      "back": "• Provisioning tools (Terraform, Pulumi, CloudFormation, Bicep) create and manage cloud infrastructure resources and typically track state.\n• Configuration management tools (Ansible, Chef, Puppet) install packages, edit config files, and manage OS/app state inside existing servers.\n• Many teams pair both — or replace OS config drift with immutable container/VM images.",
+      "tags": ["iac", "terraform", "ansible"]
+    },
+    {
+      "id": "fc-devops-08",
+      "sectionId": 2,
+      "domain": "devops",
+      "difficulty": "core",
+      "front": "Why is standardization important in DevOps, and how do containers help?",
+      "back": "Without standardization, different languages and runtimes require custom setup scripts on every host, causing 'works on my machine' failures. Containers package app code, runtime, and dependencies into a uniform OCI image that runs identically across laptops, CI, and cloud orchestrators like Kubernetes.",
+      "tags": ["standardization", "containers"]
+    },
+    {
+      "id": "fc-devops-09",
+      "sectionId": 2,
+      "domain": "devops",
+      "difficulty": "core",
+      "front": "What are the three pillars of observability?",
+      "back": "• Metrics: numeric time-series data answering 'Is there a problem and how big?' (e.g., error rate, p99 latency, CPU).\n• Logs: timestamped structured events answering 'What specifically happened?'\n• Traces: distributed request spans tied by a trace ID answering 'Where across microservices is the slowdown or failure?'",
+      "tags": ["observability", "monitoring"]
+    },
+    {
+      "id": "fc-devops-10",
+      "sectionId": 2,
+      "domain": "devops",
+      "difficulty": "advanced",
+      "front": "What is OpenTelemetry (OTel), and why do teams adopt it?",
+      "back": "OpenTelemetry is an open-source, vendor-neutral CNCF standard defining APIs, SDKs, and a Collector for generating and exporting metrics, logs, and traces. Instrumenting apps once with OTel avoids vendor lock-in when routing telemetry to Prometheus, Grafana Tempo, Datadog, CloudWatch, Azure Monitor, or Cloud Trace.",
+      "tags": ["observability", "opentelemetry"]
+    },
+    {
+      "id": "fc-devops-11",
+      "sectionId": 2,
+      "domain": "devops",
+      "difficulty": "advanced",
+      "front": "What are SLI, SLO, and SLA in DevOps/SRE?",
+      "back": "• SLI (Indicator): the actual measurement of user experience (e.g., % HTTP 2xx responses under 300 ms).\n• SLO (Objective): the internal reliability target for an SLI (e.g., 99.9% over 30 days, creating an error budget of 43.8 min).\n• SLA (Agreement): the external customer contract with penalties/credits, usually set slightly looser than the SLO.",
+      "tags": ["sre", "observability"]
+    },
+    {
+      "id": "fc-devops-12",
+      "sectionId": 2,
+      "domain": "devops",
+      "difficulty": "core",
+      "front": "Can DevOps be practiced without the public cloud?",
+      "back": "Yes. DevOps is a cultural and engineering methodology, not a cloud vendor feature. On-premises and hybrid teams still apply Git, CI/CD (Jenkins, GitLab CI), containers (Docker, self-managed Kubernetes/OpenShift), IaC (Terraform with vSphere/bare-metal, Ansible), and observability (Prometheus/Grafana).",
+      "tags": ["on-prem", "hybrid"]
+    },
+    {
+      "id": "fc-devops-13",
+      "sectionId": 2,
+      "domain": "devops",
+      "difficulty": "intermediate",
+      "front": "Compare Rolling, Blue-Green, and Canary deployment strategies.",
+      "back": "• Rolling: replaces old instances in small batches — zero downtime and low cost, but mixed versions coexist briefly.\n• Blue-Green: runs two identical environments and switches traffic instantaneously — instant rollback, but temporarily doubles compute cost.\n• Canary: shifts 1% → 10% → 50% → 100% traffic while watching SLOs — smallest blast radius, requires smart traffic routing.",
+      "tags": ["cicd", "deployments"]
+    },
+    {
+      "id": "fc-devops-14",
+      "sectionId": 2,
+      "domain": "devops",
+      "difficulty": "intermediate",
+      "front": "How do you measure whether a DevOps transformation is working?",
+      "back": "Track the four DORA metrics:\n• Deployment Frequency (how often code ships to prod).\n• Lead Time for Changes (commit to prod duration).\n• Change Failure Rate (% of deployments causing an incident or rollback).\n• Mean Time to Recovery / MTTR (how fast service recovers after failure).",
+      "tags": ["metrics", "dora"]
+    },
+    {
+      "id": "fc-docker-01",
+      "sectionId": 3,
+      "domain": "docker",
+      "difficulty": "core",
+      "front": "How do Virtual Machines (VMs) compare to Containers?",
+      "back": "• Architecture: VMs run a full guest OS on top of a hypervisor; containers share the host OS kernel via namespaces and cgroups.\n• Boot time & size: VMs take minutes and GBs; containers start in milliseconds/seconds and are tens to hundreds of MBs.\n• Isolation: VMs offer stronger hardware-level isolation; containers trade slight isolation for density and portability.",
+      "tags": ["vm", "containers", "fundamentals"]
+    },
+    {
+      "id": "fc-docker-02",
+      "sectionId": 3,
+      "domain": "docker",
+      "difficulty": "core",
+      "front": "What are the main components of Docker's container architecture?",
+      "back": "• Docker CLI (`docker`): user client sending REST commands.\n• Docker Daemon (`dockerd`) + containerd + runc: manages images, builds, networks, volumes, and executes containers.\n• Container Image: immutable layered template packaged with app & dependencies.\n• Registry: stores/distributes images (Docker Hub, AWS ECR, Azure ACR, GCP Artifact Registry).",
+      "tags": ["architecture", "registry"]
+    },
+    {
+      "id": "fc-docker-03",
+      "sectionId": 3,
+      "domain": "docker",
+      "difficulty": "core",
+      "front": "Explain the end-to-end sequence to build and deploy a containerized app.",
+      "back": "1. Write a `Dockerfile` defining base image, dependencies, and startup command.\n2. Run `docker build` to create a versioned, immutable image.\n3. Push the tagged image to a container registry (ECR, ACR, Artifact Registry, Docker Hub).\n4. Target host or orchestrator pulls the image and starts containers with environment-specific config and secrets.",
+      "tags": ["workflow", "images"]
+    },
+    {
+      "id": "fc-docker-04",
+      "sectionId": 3,
+      "domain": "docker",
+      "difficulty": "core",
+      "front": "What is the difference between ENTRYPOINT and CMD in a Dockerfile?",
+      "back": "• `ENTRYPOINT` sets the main executable that always runs (harder to override; requires `--entrypoint`).\n• `CMD` provides default arguments for `ENTRYPOINT`, or the full default command if no `ENTRYPOINT` exists.\n• Best practice: combine both in exec (JSON array) form so `docker run img --port 9000` cleanly overrides only `CMD`.",
+      "code": "ENTRYPOINT [\"node\", \"server.js\"]\nCMD [\"--port\", \"8080\"]",
+      "tags": ["dockerfile", "commands"]
+    },
+    {
+      "id": "fc-docker-05",
+      "sectionId": 3,
+      "domain": "docker",
+      "difficulty": "core",
+      "front": "What is the difference between ADD and COPY in a Dockerfile?",
+      "back": "• `COPY` simply copies local files and directories from the build context into the image — predictable and preferred.\n• `ADD` does everything `COPY` does plus auto-extracts local tar archives and downloads remote URLs.\n• Best practice: always use `COPY` unless you specifically need automatic local tar extraction; avoid `ADD` for remote downloads (use `curl`/`wget` with checksum verification).",
+      "tags": ["dockerfile", "best-practices"]
+    },
+    {
+      "id": "fc-docker-06",
+      "sectionId": 3,
+      "domain": "docker",
+      "difficulty": "core",
+      "front": "Why is proper container image tagging important in production?",
+      "back": "Tags identify exact software versions (e.g., `1.4.2`, Git SHA, or immutable `@sha256` digest) for traceable promotions across dev/stage/prod and reliable rollbacks. Never rely on `:latest` in production — it is mutable, breaks caching expectations, and makes rollbacks ambiguous.",
+      "code": "docker build -t myorg/api:1.4.2 .\ndocker tag myorg/api:1.4.2 myorg/api:sha-9f3a2c1",
+      "tags": ["tagging", "immutability"]
+    },
+    {
+      "id": "fc-docker-07",
+      "sectionId": 3,
+      "domain": "docker",
+      "difficulty": "intermediate",
+      "front": "How do you design a Dockerfile to maximize layer cache reuse?",
+      "back": "Order instructions from least-frequently changed to most-frequently changed because invalidating one layer invalidates all subsequent layers. Copy dependency manifests (`package*.json`, `requirements.txt`, `pom.xml`) and install dependencies BEFORE copying the application source code.",
+      "code": "COPY package*.json ./\nRUN npm ci\nCOPY . .",
+      "tags": ["dockerfile", "caching", "optimization"]
+    },
+    {
+      "id": "fc-docker-08",
+      "sectionId": 3,
+      "domain": "docker",
+      "difficulty": "intermediate",
+      "front": "What is a multi-stage Docker build, and why use it?",
+      "back": "A multi-stage build uses multiple `FROM` statements in one Dockerfile: a heavy builder stage with compilers/SDKs produces the artifact, and a minimal runtime stage copies only that artifact. This shrinks image size dramatically, speeds up pulls/deploys, and removes build tools to reduce the attack surface.",
+      "code": "FROM golang:1.23 AS build\nCOPY . /src\nRUN cd /src && CGO_ENABLED=0 go build -o /app\n\nFROM gcr.io/distroless/static:nonroot\nCOPY --from=build /app /app\nENTRYPOINT [\"/app\"]",
+      "tags": ["dockerfile", "multi-stage", "security"]
+    },
+    {
+      "id": "fc-docker-09",
+      "sectionId": 3,
+      "domain": "docker",
+      "difficulty": "core",
+      "front": "What is the purpose of a `.dockerignore` file?",
+      "back": "`.dockerignore` excludes specified files and folders (e.g., `.git`, `node_modules`, `target`, `.env`, local logs) from the build context sent to the Docker daemon. It speeds up builds, keeps images lean, prevents cache invalidation from unrelated edits, and stops secrets from leaking into image layers.",
+      "tags": ["dockerfile", "build-context"]
+    },
+    {
+      "id": "fc-docker-10",
+      "sectionId": 3,
+      "domain": "docker",
+      "difficulty": "intermediate",
+      "front": "What is the Open Container Initiative (OCI) and why does it matter?",
+      "back": "OCI is a vendor-neutral governance body defining three open standards: Image Spec, Runtime Spec (e.g., `runc`), and Distribution Spec (registries). Because Docker, Podman, containerd, and Kubernetes all adhere to OCI, an image built with one tool runs seamlessly across registries and orchestrators.",
+      "tags": ["oci", "standards"]
+    },
+    {
+      "id": "fc-docker-11",
+      "sectionId": 3,
+      "domain": "docker",
+      "difficulty": "intermediate",
+      "front": "What are alternatives to manually writing Dockerfiles?",
+      "back": "• Cloud Native Buildpacks (Paketo, Heroku): auto-detect language/framework and build secure, layered OCI images without a Dockerfile.\n• Google Jib: builds optimized Java images directly from Maven/Gradle without requiring a Docker daemon.\n• Ko (for Go) and Kaniko/BuildKit for rootless CI image builds.",
+      "tags": ["buildpacks", "jib", "images"]
+    },
+    {
+      "id": "fc-docker-12",
+      "sectionId": 3,
+      "domain": "docker",
+      "difficulty": "core",
+      "front": "Can you modify an existing container image, and how do you limit container CPU/memory?",
+      "back": "Container images are immutable — editing a running container only writes to its ephemeral copy-on-write layer. You should rebuild from a revised Dockerfile (never rely on `docker commit` for production). Enforce resource limits at runtime with `--memory` and `--cpus`, and observe usage with `docker stats`.",
+      "code": "docker run -d --memory=512m --cpus=1.5 myorg/api:1.4.2\ndocker stats",
+      "tags": ["immutability", "resources", "lifecycle"]
+    },
+    {
+      "id": "fc-docker-13",
+      "sectionId": 4,
+      "domain": "docker",
+      "difficulty": "core",
+      "front": "Why is data persistence required for stateful containers?",
+      "back": "A container's writable filesystem layer is ephemeral and deleted when the container is removed. Databases, caches, message brokers, and file uploads must store data outside that layer (via volumes or bind mounts) so data survives restarts, crashes, upgrades, and container replacement.",
+      "tags": ["volumes", "storage"]
+    },
+    {
+      "id": "fc-docker-14",
+      "sectionId": 4,
+      "domain": "docker",
+      "difficulty": "core",
+      "front": "Compare Docker Volumes vs Bind Mounts.",
+      "back": "• Volumes: created and managed by Docker inside its storage directory (`/var/lib/docker/volumes`), portable across OSes, easier to back up, and recommended for production.\n• Bind Mounts: map an explicit host directory path into the container — great for local development hot-reload, but tightly coupled to the host filesystem and riskier for security.",
+      "code": "# Named volume\ndocker run -v pgdata:/var/lib/postgresql/data postgres:16\n# Bind mount\ndocker run -v $(pwd)/src:/app/src node:22-alpine",
+      "tags": ["volumes", "bind-mounts"]
+    },
+    {
+      "id": "fc-docker-15",
+      "sectionId": 4,
+      "domain": "docker",
+      "difficulty": "intermediate",
+      "front": "What is a Docker tmpfs mount, and when should you use it?",
+      "back": "A `tmpfs` mount stores data exclusively in host RAM (Linux only) — it is never written to the container's writable layer or host disk. Use it for sensitive ephemeral credentials, scratch files, or runtime paths inside `--read-only` containers.",
+      "tags": ["storage", "security"]
+    },
+    {
+      "id": "fc-docker-16",
+      "sectionId": 4,
+      "domain": "docker",
+      "difficulty": "intermediate",
+      "front": "How do you share data between containers or recover data after deleting a container?",
+      "back": "Mount the same named volume into multiple containers using `-v shared-data:/data` (prefer explicit mounting over legacy `--volumes-from`). If a container is accidentally deleted, the named volume or bind mount persists intact — simply launch a new container pointing to it. Take scheduled backups of volume contents for disaster recovery.",
+      "tags": ["volumes", "recovery"]
+    },
+    {
+      "id": "fc-docker-17",
+      "sectionId": 4,
+      "domain": "docker",
+      "difficulty": "intermediate",
+      "front": "What are Docker volume drivers?",
+      "back": "Volume drivers are storage plugins that extend Docker volumes beyond a single host's local disk. They let containers persist and share data on NFS, AWS EBS/EFS, Azure Files, or Google Cloud Persistent Disks — important when workloads move across hosts.",
+      "tags": ["volumes", "drivers"]
+    },
+    {
+      "id": "fc-docker-18",
+      "sectionId": 4,
+      "domain": "docker",
+      "difficulty": "core",
+      "front": "What are the main Docker network drivers and when do you use each?",
+      "back": "• `bridge`: default single-host private network (use user-defined bridges for DNS & isolation).\n• `host`: container shares host network namespace directly (low latency, no port isolation).\n• `none`: loopback only; disables external networking.\n• `overlay`: encrypted multi-host container networking (Docker Swarm).\n• `macvlan`: gives container its own MAC address on the physical LAN.",
+      "tags": ["networking", "drivers"]
+    },
+    {
+      "id": "fc-docker-19",
+      "sectionId": 4,
+      "domain": "docker",
+      "difficulty": "intermediate",
+      "front": "How does a user-defined bridge network differ from the default bridge network?",
+      "back": "User-defined bridges provide automatic embedded DNS resolution so containers communicate by name (e.g., `http://api:8080`), tighter isolation between app stacks, and dynamic attach/detach via `docker network connect`. On the default `bridge`, containers can only reach each other by IP address (unless using deprecated `--link`).",
+      "code": "docker network create app-net\ndocker run -d --name db --network app-net postgres:16\ndocker run -d --name api --network app-net myorg/api:1.0",
+      "tags": ["networking", "dns", "isolation"]
+    },
+    {
+      "id": "fc-docker-20",
+      "sectionId": 4,
+      "domain": "docker",
+      "difficulty": "intermediate",
+      "front": "What happens when two containers sit on different Docker networks, and how can one join multiple networks?",
+      "back": "By default, containers on separate Docker networks are completely isolated and cannot resolve or route to each other directly. You can bridge them by connecting a container to an additional network with `docker network connect <net> <container>`, publishing a host port, or moving shared services onto a common network (e.g., `frontend` + `backend`).",
+      "code": "docker network connect backend api-gateway",
+      "tags": ["networking", "multi-network"]
+    },
+    {
+      "id": "fc-docker-21",
+      "sectionId": 5,
+      "domain": "docker",
+      "difficulty": "core",
+      "front": "Why is container security critical, and how do you run a container as non-root?",
+      "back": "Containers share the host OS kernel, so a root container breakout can compromise the host and sibling containers. Create a dedicated unprivileged user/group in the Dockerfile, grant ownership only to required app folders, and switch with `USER` before the runtime entrypoint.",
+      "code": "RUN addgroup -S app && adduser -S app -G app\nCOPY --chown=app:app /app /app\nUSER app",
+      "tags": ["security", "non-root"]
+    },
+    {
+      "id": "fc-docker-22",
+      "sectionId": 5,
+      "domain": "docker",
+      "difficulty": "intermediate",
+      "front": "How do you harden containers by removing Linux capabilities?",
+      "back": "Linux splits root privileges into discrete capabilities (`NET_ADMIN`, `SYS_TIME`, `NET_BIND_SERVICE`, etc.). Follow least privilege: drop ALL capabilities by default and selectively add back only what the process strictly needs, alongside `no-new-privileges`.",
+      "code": "docker run --cap-drop=ALL --cap-add=NET_BIND_SERVICE \\\n  --security-opt=no-new-privileges:true myorg/web:1.0",
+      "tags": ["security", "capabilities"]
+    },
+    {
+      "id": "fc-docker-23",
+      "sectionId": 5,
+      "domain": "docker",
+      "difficulty": "intermediate",
+      "front": "How do Docker health checks work?",
+      "back": "A `HEALTHCHECK` instruction (or Compose block) periodically executes an HTTP/TCP/script command inside the container and marks it `starting`, `healthy`, or `unhealthy`. Tune `--interval`, `--timeout`, `--retries`, and `--start-period` so orchestrators and `depends_on: condition: service_healthy` know when the app is truly ready.",
+      "code": "HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \\\n  CMD curl -fsS http://127.0.0.1:8080/health || exit 1",
+      "tags": ["healthcheck", "reliability"]
+    },
+    {
+      "id": "fc-docker-24",
+      "sectionId": 5,
+      "domain": "docker",
+      "difficulty": "advanced",
+      "front": "What is Docker Content Trust (DCT) and image signing?",
+      "back": "DCT uses Notary/cryptographic signatures to verify the integrity and publisher identity of container images before pulling or running them. Enable it with `DOCKER_CONTENT_TRUST=1` (or modern Sigstore/`cosign` in CI/CD) to prevent supply-chain tampering and man-in-the-middle image substitution.",
+      "tags": ["security", "dct", "supply-chain"]
+    },
+    {
+      "id": "fc-docker-25",
+      "sectionId": 5,
+      "domain": "docker",
+      "difficulty": "core",
+      "front": "What are CVEs, and how do you scan Docker images with Trivy?",
+      "back": "CVEs (Common Vulnerabilities and Exposures) are publicly cataloged security flaws with severity scores (CVSS). Trivy scans OS packages and language dependencies inside images (plus IaC and secrets) — integrate it into CI and fail the build on unpatched `HIGH`/`CRITICAL` findings.",
+      "code": "trivy image --severity HIGH,CRITICAL --exit-code 1 myorg/api:1.4.2",
+      "tags": ["security", "cve", "trivy"]
+    },
+    {
+      "id": "fc-docker-26",
+      "sectionId": 5,
+      "domain": "docker",
+      "difficulty": "core",
+      "front": "How is Docker Compose different from Docker Swarm and Kubernetes?",
+      "back": "• Docker Compose: defines and runs multi-container apps on a single host — ideal for local dev, testing, and small stacks.\n• Docker Swarm: lightweight built-in multi-host clustering with simpler setup than K8s, smaller ecosystem.\n• Kubernetes: production-grade distributed orchestrator offering self-healing, autoscaling, rolling updates, RBAC, and rich ecosystem across clouds.",
+      "tags": ["compose", "swarm", "kubernetes"]
+    },
+    {
+      "id": "fc-docker-27",
+      "sectionId": 5,
+      "domain": "docker",
+      "difficulty": "core",
+      "front": "How are `.env` files used in Docker Compose?",
+      "back": "Compose automatically loads a `.env` file in the project directory to interpolate `${VARIABLE}` placeholders inside `compose.yaml` (ports, tags, config). Use `env_file:` on a service to pass variables directly into the container environment — and never commit real `.env` secrets to Git (commit `.env.example` instead).",
+      "tags": ["compose", "env", "config"]
+    },
+    {
+      "id": "fc-docker-28",
+      "sectionId": 5,
+      "domain": "docker",
+      "difficulty": "intermediate",
+      "front": "Give examples of minimal Docker base images and their trade-offs.",
+      "back": "• `alpine` (~5 MB): tiny musl-based Linux with `apk` and shell — beware occasional glibc compatibility quirks.\n• `distroless` (Google): contains only app + runtime libs (no shell or package manager) — great security posture, harder interactive debugging.\n• `scratch`: completely empty (0 B) — ideal for static Go/Rust binaries.",
+      "tags": ["images", "minimal", "security"]
+    },
+    {
+      "id": "fc-docker-29",
+      "sectionId": 5,
+      "domain": "docker",
+      "difficulty": "advanced",
+      "front": "How do Linux namespaces and control groups (cgroups) enable containerization?",
+      "back": "• Namespaces provide isolation (what a container can SEE): PID (processes), NET (interfaces/ports), MNT (filesystems), UTS (hostname), IPC, and USER.\n• Control groups (cgroups) provide resource limits and accounting (what a container can USE): caps CPU, memory, disk I/O, and PIDs so one noisy container cannot starve the host.",
+      "tags": ["internals", "linux", "namespaces", "cgroups"]
+    },
+    {
+      "id": "fc-docker-30",
+      "sectionId": 5,
+      "domain": "docker",
+      "difficulty": "intermediate",
+      "front": "How would you systematically troubleshoot a container that fails to start or keeps crashing?",
+      "back": "1. Check status & exit code: `docker ps -a` and `docker inspect <c>` (`ExitCode`, `OOMKilled`).\n2. Read logs: `docker logs <c>` to catch app exceptions or missing env vars.\n3. Check daemon events: `docker events` for OOM or health failures.\n4. Override entrypoint to inspect filesystem/config: `docker run -it --entrypoint sh <image>`.\n5. Check ports, network attachments, and volume permissions.",
+      "tags": ["troubleshooting", "debugging"]
+    },
+    {
+      "id": "fc-docker-31",
+      "sectionId": 6,
+      "domain": "docker",
+      "difficulty": "intermediate",
+      "front": "What do Docker exit codes 0, 1, 125, 126, 127, and 137 mean?",
+      "back": "• `0`: clean shutdown (PID 1 finished).\n• `1`: generic application error.\n• `125`: `docker run` failed itself (bad flag).\n• `126`: command exists but is not executable / permission error.\n• `127`: command not found in `$PATH`.\n• `137`: terminated by `SIGKILL` (often OOM-killer exceeding `--memory` limit).",
+      "tags": ["troubleshooting", "exit-codes"]
+    },
+    {
+      "id": "fc-docker-32",
+      "sectionId": 6,
+      "domain": "docker",
+      "difficulty": "core",
+      "front": "Which Docker commands give system-level health and disk usage info?",
+      "back": "• `docker info`: daemon configuration, storage driver, runtime, and counts.\n• `docker system df`: disk usage by images, containers, volumes, and build cache.\n• `docker stats`: live CPU/memory/network/IO per running container.\n• `docker events`: real-time event stream.\n• `docker system prune -af`: remove unused stopped containers, networks, and images.",
+      "tags": ["commands", "operations"]
+    },
+    {
+      "id": "fc-k8s-01",
+      "sectionId": 7,
+      "domain": "kubernetes",
+      "difficulty": "core",
+      "front": "What challenges in microservices architecture does Kubernetes solve?",
+      "back": "Running dozens or hundreds of services introduces scaling, service discovery, zero-downtime rollouts, self-healing, config/secret management, load balancing, and resource bin-packing challenges. Kubernetes automates scheduling, healing, rolling updates, networking, and autoscaling declaratively across a fleet of nodes.",
+      "tags": ["microservices", "fundamentals"]
+    },
+    {
+      "id": "fc-k8s-02",
+      "sectionId": 7,
+      "domain": "kubernetes",
+      "difficulty": "core",
+      "front": "Name the control plane and worker node components in Kubernetes architecture.",
+      "back": "• Control Plane: `kube-apiserver` (central REST gateway), `etcd` (consistent key-value cluster store), `kube-scheduler` (assigns Pods to nodes), `kube-controller-manager` (reconciliation loops), `cloud-controller-manager`.\n• Worker Node: `kubelet` (ensures containers match PodSpec), `kube-proxy` (service routing rules), container runtime (CRI — `containerd`/`CRI-O`).",
+      "tags": ["architecture", "control-plane"]
+    },
+    {
+      "id": "fc-k8s-03",
+      "sectionId": 7,
+      "domain": "kubernetes",
+      "difficulty": "core",
+      "front": "Explain the relationship between Deployment, ReplicaSet, and Pod.",
+      "back": "• Pod: smallest deployable unit holding one or more tightly coupled containers sharing network IP and volumes.\n• ReplicaSet: ensures a specified number of identical Pod replicas are running at all times.\n• Deployment: higher-level controller managing ReplicaSets to deliver declarative rolling updates, rollbacks, and version history.",
+      "tags": ["workloads", "deployment"]
+    },
+    {
+      "id": "fc-k8s-04",
+      "sectionId": 7,
+      "domain": "kubernetes",
+      "difficulty": "intermediate",
+      "front": "What happens behind the scenes when you run `kubectl apply` on a Deployment?",
+      "back": "1. `kubectl` sends YAML to `kube-apiserver`, which authenticates, authorizes, validates, and persists it to `etcd`.\n2. Deployment controller creates a ReplicaSet matching the pod template.\n3. ReplicaSet controller creates the desired Pod objects (node unassigned).\n4. `kube-scheduler` binds each Pod to a suitable worker node.\n5. Node's `kubelet` calls the CRI to pull images, mount volumes/CNI, start containers, and report status back.",
+      "tags": ["internals", "deployment"]
+    },
+    {
+      "id": "fc-k8s-05",
+      "sectionId": 7,
+      "domain": "kubernetes",
+      "difficulty": "intermediate",
+      "front": "What happens in the background when you scale or update the image of a Deployment?",
+      "back": "• Scale: Deployment updates `replicas` on the active ReplicaSet; ReplicaSet creates or terminates Pods (and scheduler/kubelet react), updating Service Endpoints automatically.\n• Image Update: Deployment creates a NEW ReplicaSet with the new image, scales it up while scaling the old ReplicaSet down according to `maxSurge` and `maxUnavailable` for zero-downtime rollout — keeping the old ReplicaSet at 0 for instant `rollout undo`.",
+      "tags": ["deployment", "rollout", "scaling"]
+    },
+    {
+      "id": "fc-k8s-06",
+      "sectionId": 7,
+      "domain": "kubernetes",
+      "difficulty": "core",
+      "front": "Why do we need a Kubernetes Service when Pods already have IP addresses?",
+      "back": "Pod IPs are ephemeral — every restart, scale event, or rescheduling assigns a new IP. A Service provides a stable virtual IP (ClusterIP), stable DNS name, and label-selector-based load balancing across healthy backing Pods.",
+      "tags": ["services", "networking"]
+    },
+    {
+      "id": "fc-k8s-07",
+      "sectionId": 7,
+      "domain": "kubernetes",
+      "difficulty": "core",
+      "front": "What are the main Kubernetes Service types?",
+      "back": "• `ClusterIP` (default): internal cluster-only virtual IP.\n• `NodePort`: exposes the Service on a static port (30000–32767) on every node IP.\n• `LoadBalancer`: provisions an external cloud LB routing to NodePorts/Pods.\n• `ExternalName`: DNS CNAME alias pointing to an external hostname.\n• Headless (`clusterIP: None`): returns individual Pod IPs directly via DNS (used by StatefulSets).",
+      "tags": ["services", "networking"]
+    },
+    {
+      "id": "fc-k8s-08",
+      "sectionId": 7,
+      "domain": "kubernetes",
+      "difficulty": "intermediate",
+      "front": "How does DNS-based Service Discovery and FQDN work in Kubernetes?",
+      "back": "CoreDNS watches Services and creates DNS records automatically. Within the same namespace, Pods call `http://<service-name>`. Across namespaces, they use `<service>.<namespace>` or the full FQDN `<service>.<namespace>.svc.cluster.local`.",
+      "tags": ["dns", "service-discovery", "coredns"]
+    },
+    {
+      "id": "fc-k8s-09",
+      "sectionId": 7,
+      "domain": "kubernetes",
+      "difficulty": "intermediate",
+      "front": "Compare an Ingress vs a LoadBalancer Service.",
+      "back": "• `LoadBalancer` Service: provisions a dedicated cloud L4/L7 load balancer per Service — simple, but expensive and messy at dozens of microservices.\n• `Ingress`: routes HTTP/HTTPS (L7) traffic for many Services by hostname and path through a SINGLE shared LoadBalancer managed by an Ingress Controller (e.g., NGINX, AWS ALB, Traefik), centralizing TLS termination.",
+      "tags": ["ingress", "loadbalancer", "networking"]
+    },
+    {
+      "id": "fc-k8s-10",
+      "sectionId": 7,
+      "domain": "kubernetes",
+      "difficulty": "advanced",
+      "front": "Why was Kubernetes Gateway API created, and how does it improve on Ingress?",
+      "back": "Ingress had limited L4/L7 expressiveness, forced vendor-specific annotations, and mixed infra/app permissions in one object. Gateway API is role-oriented — separating `GatewayClass` (infra provider), `Gateway` (cluster ops), and `HTTPRoute`/`GRPCRoute` (app devs) — with native support for header routing, traffic splitting/canaries, TLS, and multi-tenant sharing.",
+      "tags": ["gateway-api", "ingress", "networking"]
+    },
+    {
+      "id": "fc-k8s-11",
+      "sectionId": 7,
+      "domain": "kubernetes",
+      "difficulty": "core",
+      "front": "What are labels and selectors in Kubernetes?",
+      "back": "Labels are arbitrary key-value metadata attached to objects (e.g., `app: orders`, `tier: backend`, `env: prod`). Selectors query objects by those labels — loosely coupling Deployments to Pods, Services to Pods, and NetworkPolicies to workloads.",
+      "tags": ["labels", "selectors", "fundamentals"]
+    },
+    {
+      "id": "fc-k8s-12",
+      "sectionId": 7,
+      "domain": "kubernetes",
+      "difficulty": "core",
+      "front": "What is the declarative approach in Kubernetes, and why is it preferred over imperative?",
+      "back": "Imperative commands (`kubectl run`, `kubectl scale`) tell Kubernetes step-by-step WHAT actions to execute. Declarative manifests (`kubectl apply -f`) describe the DESIRED state in Git-tracked YAML; controllers continuously reconcile actual state toward desired state — enabling repeatability, auditing, drift detection, and GitOps.",
+      "tags": ["declarative", "gitops"]
+    },
+    {
+      "id": "fc-k8s-13",
+      "sectionId": 7,
+      "domain": "kubernetes",
+      "difficulty": "core",
+      "front": "What are Namespaces, and when should you use them?",
+      "back": "Namespaces are virtual partitions inside a single cluster for isolating resources, naming scope, RBAC permissions, NetworkPolicies, and ResourceQuotas/LimitRanges. Common uses include separating teams or environments (`dev`, `qa`, `staging`). For strict regulatory or blast-radius isolation (e.g., prod vs non-prod), prefer separate clusters.",
+      "tags": ["namespaces", "multi-tenancy"]
+    },
+    {
+      "id": "fc-k8s-14",
+      "sectionId": 7,
+      "domain": "kubernetes",
+      "difficulty": "core",
+      "front": "What is Horizontal Pod Autoscaler (HPA), and what does it require?",
+      "back": "HPA automatically adjusts the replica count of a Deployment/StatefulSet based on observed CPU, memory, or custom/external metrics (e.g., queue depth via KEDA). It requires `metrics-server` (for CPU/mem) and `resources.requests` set on containers so utilization percentages can be calculated.",
+      "tags": ["hpa", "autoscaling"]
+    },
+    {
+      "id": "fc-k8s-15",
+      "sectionId": 7,
+      "domain": "kubernetes",
+      "difficulty": "intermediate",
+      "front": "Compare HPA, VPA, and Cluster Autoscaler.",
+      "back": "• HPA (Horizontal Pod Autoscaler): adds/removes Pod replicas (scales out/in) — best for stateless traffic spikes.\n• VPA (Vertical Pod Autoscaler): adjusts CPU/memory requests & limits of existing Pods (scales up/down) — great for right-sizing; avoid running on the same CPU/mem metric as HPA.\n• Cluster Autoscaler: adds/removes worker nodes when Pods are `Pending` due to insufficient node capacity or nodes are underutilized.",
+      "tags": ["hpa", "vpa", "cluster-autoscaler"]
+    },
+    {
+      "id": "fc-k8s-16",
+      "sectionId": 7,
+      "domain": "kubernetes",
+      "difficulty": "intermediate",
+      "front": "What are alternatives to Cluster Autoscaler, notably Karpenter?",
+      "back": "Cluster Autoscaler works with pre-defined cloud node groups (ASGs/VMSS/MIGs). **Karpenter** (popular on AWS EKS and expanding to Azure) watches unschedulable Pods directly and provisions right-sized, cost-optimal compute nodes in seconds — supporting Spot/On-Demand consolidation without managing dozens of node groups.",
+      "tags": ["karpenter", "autoscaling"]
+    },
+    {
+      "id": "fc-k8s-17",
+      "sectionId": 7,
+      "domain": "kubernetes",
+      "difficulty": "core",
+      "front": "What are the managed Kubernetes services on AWS, Azure, and GCP?",
+      "back": "• AWS: **Amazon EKS** (supports EC2 managed node groups, Karpenter, and serverless Fargate).\n• Azure: **Azure Kubernetes Service (AKS)** (deep Entra ID integration, free control plane tier).\n• GCP: **Google Kubernetes Engine (GKE)** (Standard and Autopilot modes with rapid K8s release adoption).\nAll three manage the control plane (API server, etcd, scheduler) for you.",
+      "tags": ["cloud", "eks", "aks", "gke"]
+    },
+    {
+      "id": "fc-k8s-18",
+      "sectionId": 7,
+      "domain": "kubernetes",
+      "difficulty": "intermediate",
+      "front": "How does the Kubernetes release cycle work, and why does it matter for ops?",
+      "back": "Kubernetes ships roughly 3 minor releases per year (`1.x`), each supported for ~14 months (~1 year). Clusters must upgrade regularly to stay on patched security releases, watch for deprecated API versions (e.g., old Ingress or PodSecurityPolicy), and keep skew policies valid between control plane and kubelets.",
+      "tags": ["lifecycle", "upgrades"]
+    },
+    {
+      "id": "fc-k8s-19",
+      "sectionId": 8,
+      "domain": "kubernetes",
+      "difficulty": "core",
+      "front": "Why do Kubernetes Volumes exist, and what are common volume types?",
+      "back": "Container filesystems are wiped when a container crashes or restarts. Volumes preserve data across container restarts or pod rescheduling. Common types: `emptyDir` (ephemeral scratch shared across containers in a Pod), `hostPath` (node filesystem — avoid in prod), `configMap`/`secret`, and `persistentVolumeClaim` (durable cloud/network storage).",
+      "tags": ["storage", "volumes"]
+    },
+    {
+      "id": "fc-k8s-20",
+      "sectionId": 8,
+      "domain": "kubernetes",
+      "difficulty": "core",
+      "front": "Explain PV, PVC, and StorageClass in Kubernetes.",
+      "back": "• PersistentVolume (PV): actual piece of storage provisioned in the cluster (backed by EBS, Azure Disk, GCE PD, NFS).\n• PersistentVolumeClaim (PVC): a workload's request for storage size and access mode (e.g., 20Gi, `ReadWriteOnce`).\n• StorageClass: blueprint defining provisioner (CSI driver), disk type (`gp3`, `pd-ssd`), volume binding mode, and reclaim policy for dynamic provisioning.",
+      "tags": ["pv", "pvc", "storageclass"]
+    },
+    {
+      "id": "fc-k8s-21",
+      "sectionId": 8,
+      "domain": "kubernetes",
+      "difficulty": "intermediate",
+      "front": "Compare Static vs Dynamic Volume Provisioning.",
+      "back": "• Static: cluster admin manually pre-creates PVs pointing to existing storage; developer creates a PVC that binds to a matching PV — slower, operational toil.\n• Dynamic: admin defines a `StorageClass`; developer only creates a PVC, and the CSI provisioner automatically creates the cloud disk and matching PV on demand.",
+      "tags": ["storage", "provisioning"]
+    },
+    {
+      "id": "fc-k8s-22",
+      "sectionId": 8,
+      "domain": "kubernetes",
+      "difficulty": "intermediate",
+      "front": "What are Kubernetes PV Access Modes and Reclaim Policies?",
+      "back": "• Access Modes: `ReadWriteOnce` (RWO — single node, block disks like EBS), `ReadOnlyMany` (ROX — many nodes read-only), `ReadWriteMany` (RWX — many nodes read/write, shared file like EFS/Azure Files/Filestore).\n• Reclaim Policies: `Retain` (keeps disk/data when PVC is deleted — safer for prod) vs `Delete` (automatically deletes underlying cloud disk).",
+      "tags": ["storage", "pv", "access-modes"]
+    },
+    {
+      "id": "fc-k8s-23",
+      "sectionId": 8,
+      "domain": "kubernetes",
+      "difficulty": "intermediate",
+      "front": "Why prefer a StatefulSet over a Deployment for Kafka, Postgres, or ZooKeeper?",
+      "back": "Deployments treat Pods as interchangeable cattle with random names and shared PVCs. StatefulSets give each Pod a stable sticky identity (`kafka-0`, `kafka-1`), predictable DNS via a headless Service (`kafka-0.kafka-hl.ns.svc.cluster.local`), ordered startup/scaling/termination, and a dedicated persistent volume per Pod via `volumeClaimTemplates`.",
+      "tags": ["statefulset", "storage", "kafka"]
+    },
+    {
+      "id": "fc-k8s-24",
+      "sectionId": 8,
+      "domain": "kubernetes",
+      "difficulty": "core",
+      "front": "How is a Secret different from a ConfigMap — and are Kubernetes Secrets truly encrypted by default?",
+      "back": "ConfigMaps store non-sensitive configuration (URLs, feature flags); Secrets store sensitive data (API keys, TLS certs, DB passwords). Importantly, Secrets are only **base64-encoded**, NOT encrypted by default — you must enable KMS encryption at rest in etcd, restrict RBAC, or integrate External Secrets Operator / CSI Secrets Store.",
+      "tags": ["configmap", "secret", "security"]
+    },
+    {
+      "id": "fc-k8s-25",
+      "sectionId": 8,
+      "domain": "kubernetes",
+      "difficulty": "intermediate",
+      "front": "Why don't changes to ConfigMaps and Secrets appear immediately inside running Pods?",
+      "back": "• Mounted as **environment variables**: values are injected only at container start, so running Pods NEVER see updates until restarted.\n• Mounted as **volumes**: kubelet syncs updates eventually (~60–90s cache TTL), EXCEPT when mounted with `subPath`, which disables automatic updates.",
+      "tags": ["configmap", "secret", "troubleshooting"]
+    },
+    {
+      "id": "fc-k8s-26",
+      "sectionId": 8,
+      "domain": "kubernetes",
+      "difficulty": "intermediate",
+      "front": "How do you troubleshoot a PVC stuck in `Pending` state?",
+      "back": "Run `kubectl describe pvc <name>` and inspect Events. Common causes: missing/wrong `storageClassName`, no matching PV for static provisioning, requested access mode (`RWX`) unsupported by block CSI driver, `WaitForFirstConsumer` waiting for a Pod to be scheduled, or missing cloud IAM/CSI driver permissions.",
+      "tags": ["pvc", "troubleshooting", "storage"]
+    },
+    {
+      "id": "fc-k8s-27",
+      "sectionId": 9,
+      "domain": "kubernetes",
+      "difficulty": "core",
+      "front": "What is a Kubernetes ServiceAccount, and why is it important?",
+      "back": "A ServiceAccount provides an identity for processes running inside Pods to authenticate to the Kubernetes API (or cloud APIs via IRSA / AKS Workload Identity / GKE Workload Identity). Best practice: create dedicated least-privilege ServiceAccounts per app and set `automountServiceAccountToken: false` when API access isn't needed.",
+      "tags": ["security", "serviceaccount", "iam"]
+    },
+    {
+      "id": "fc-k8s-28",
+      "sectionId": 9,
+      "domain": "kubernetes",
+      "difficulty": "core",
+      "front": "Compare Role/RoleBinding vs ClusterRole/ClusterRoleBinding in RBAC.",
+      "back": "• `Role` + `RoleBinding`: grants permissions strictly within a single namespace (e.g., read Pods in `dev`).\n• `ClusterRole`: defines cluster-scoped permissions (nodes, namespaces, PVs) OR reusable permission templates.\n• `ClusterRoleBinding`: grants a `ClusterRole` across ALL namespaces (e.g., cluster-admin). You can also bind a `ClusterRole` to one namespace using a `RoleBinding`.",
+      "tags": ["rbac", "security"]
+    },
+    {
+      "id": "fc-k8s-29",
+      "sectionId": 9,
+      "domain": "kubernetes",
+      "difficulty": "intermediate",
+      "front": "What is a NetworkPolicy, and what prerequisite does it require?",
+      "back": "A NetworkPolicy is a namespaced L3/L4 firewall restricting ingress and egress traffic between Pods, namespaces, and CIDR blocks. By default all Pods can talk freely; once a Policy selects a Pod, unpermitted traffic is denied. It requires a CNI plugin that enforces policies (e.g., Calico, Cilium — NOT basic Flannel).",
+      "code": "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: default-deny-ingress\nspec:\n  podSelector: {}\n  policyTypes: [\"Ingress\"]",
+      "tags": ["networkpolicy", "security", "cni"]
+    },
+    {
+      "id": "fc-k8s-30",
+      "sectionId": 9,
+      "domain": "kubernetes",
+      "difficulty": "intermediate",
+      "front": "How do Pod Security Admission (PSA) and Pod Security Standards (PSS) work?",
+      "back": "PSA is Kubernetes' built-in admission controller replacing deprecated PodSecurityPolicy. You label namespaces with `enforce`, `audit`, or `warn` modes mapped to one of three PSS profiles:\n• `privileged` (unrestricted).\n• `baseline` (blocks known privilege escalations).\n• `restricted` (hardened best practices: non-root, drop ALL caps, seccomp).",
+      "tags": ["psa", "pss", "security"]
+    },
+    {
+      "id": "fc-k8s-31",
+      "sectionId": 9,
+      "domain": "kubernetes",
+      "difficulty": "core",
+      "front": "What is a `SecurityContext` in Kubernetes?",
+      "back": "A `SecurityContext` defines privilege and access-control settings at the Pod or Container level — such as `runAsNonRoot: true`, `runAsUser`, `readOnlyRootFilesystem: true`, `allowPrivilegeEscalation: false`, dropping Linux capabilities (`drop: [ALL]`), and `seccompProfile`.",
+      "code": "securityContext:\n  runAsNonRoot: true\n  readOnlyRootFilesystem: true\n  allowPrivilegeEscalation: false\n  capabilities:\n    drop: [\"ALL\"]",
+      "tags": ["securitycontext", "security"]
+    },
+    {
+      "id": "fc-k8s-32",
+      "sectionId": 9,
+      "domain": "kubernetes",
+      "difficulty": "intermediate",
+      "front": "Compare `nodeSelector` vs Node Affinity.",
+      "back": "• `nodeSelector`: simplest hard exact match on node labels (`disktype: ssd`).\n• `Node Affinity`: supports expressive operators (`In`, `NotIn`, `Exists`, `Gt`, `Lt`) and distinguishes **hard** constraints (`requiredDuringSchedulingIgnoredDuringExecution`) from **soft** preferences (`preferredDuringSchedulingIgnoredDuringExecution`).",
+      "tags": ["scheduling", "affinity"]
+    },
+    {
+      "id": "fc-k8s-33",
+      "sectionId": 9,
+      "domain": "kubernetes",
+      "difficulty": "intermediate",
+      "front": "Compare Pod Affinity vs Pod Anti-Affinity.",
+      "back": "• Pod Affinity: schedules Pods **near** matching Pods (same node or zone) to minimize latency (e.g., web + cache).\n• Pod Anti-Affinity: spreads Pods **away** from matching Pods across nodes or availability zones for high availability and blast-radius reduction (or use Topology Spread Constraints for even distribution).",
+      "tags": ["scheduling", "anti-affinity", "ha"]
+    },
+    {
+      "id": "fc-k8s-34",
+      "sectionId": 9,
+      "domain": "kubernetes",
+      "difficulty": "core",
+      "front": "How do Taints and Tolerations work together?",
+      "back": "Taints are applied to **nodes** to repel Pods (e.g., dedicated GPU nodes). Tolerations are applied to **Pods** allowing (not forcing!) them to schedule onto tainted nodes. Effects: `NoSchedule` (block new), `PreferNoSchedule` (soft avoid), and `NoExecute` (also evict existing Pods lacking the toleration).",
+      "code": "kubectl taint nodes gpu-1 accelerator=nvidia:NoSchedule",
+      "tags": ["scheduling", "taints", "tolerations"]
+    },
+    {
+      "id": "fc-k8s-35",
+      "sectionId": 9,
+      "domain": "kubernetes",
+      "difficulty": "intermediate",
+      "front": "What is a PodDisruptionBudget (PDB)?",
+      "back": "A PDB limits how many Pods of a replicated workload may be down simultaneously during **voluntary disruptions** (node drains, cluster upgrades, autoscaler consolidation) using `minAvailable` or `maxUnavailable`. It protects availability without blocking involuntary failures like hardware crashes.",
+      "tags": ["pdb", "ha", "scheduling"]
+    },
+    {
+      "id": "fc-k8s-36",
+      "sectionId": 9,
+      "domain": "kubernetes",
+      "difficulty": "core",
+      "front": "What is the difference between `kubectl cordon` and `kubectl drain`?",
+      "back": "• `kubectl cordon <node>`: marks the node `SchedulingDisabled` so no NEW Pods land there, while existing Pods stay running.\n• `kubectl drain <node>`: cordons the node AND gracefully evicts existing Pods (respecting PDBs) so you can safely patch, upgrade, or replace the node.",
+      "code": "kubectl drain node-01 --ignore-daemonsets --delete-emptydir-data",
+      "tags": ["operations", "maintenance"]
+    },
+    {
+      "id": "fc-k8s-37",
+      "sectionId": 9,
+      "domain": "kubernetes",
+      "difficulty": "core",
+      "front": "How do you debug common Pod startup issues (`Pending`, `ImagePullBackOff`, `CrashLoopBackOff`)?",
+      "back": "• `Pending`: run `kubectl describe pod` Events — check CPU/mem shortage, taints, affinity, or unbound PVC.\n• `ImagePullBackOff`: verify image name/tag, registry reachability, and `imagePullSecrets`.\n• `CrashLoopBackOff`: check `kubectl logs <pod> --previous` for app crashes, bad config/env, or aggressive liveness probes.",
+      "tags": ["troubleshooting", "pods"]
+    },
+    {
+      "id": "fc-k8s-38",
+      "sectionId": 9,
+      "domain": "kubernetes",
+      "difficulty": "core",
+      "front": "What is the difference between Monitoring and Observability?",
+      "back": "• Monitoring: tracking predefined metrics and dashboards to detect **known unknowns** (e.g., alert when CPU > 80% or 5xx rate > 1%).\n• Observability: collecting rich correlated metrics, logs, and traces so you can ask arbitrary questions and diagnose **unknown unknowns** in complex distributed microservices.",
+      "tags": ["observability", "monitoring"]
+    },
+    {
+      "id": "fc-k8s-39",
+      "sectionId": 9,
+      "domain": "kubernetes",
+      "difficulty": "advanced",
+      "front": "How does a Service Mesh (e.g., Istio, Linkerd) work in Kubernetes?",
+      "back": "A Service Mesh injects lightweight L7 sidecar proxies (e.g., Envoy) alongside Pods — or uses sidecarless ambient mode / eBPF — managed by a control plane. Without changing app code, it provides mutual TLS (mTLS), fine-grained traffic shifting/canaries, retries/circuit breaking, and golden-signal observability.",
+      "tags": ["service-mesh", "istio", "observability"]
+    },
+    {
+      "id": "fc-k8s-40",
+      "sectionId": 9,
+      "domain": "kubernetes",
+      "difficulty": "core",
+      "front": "Compare Startup, Readiness, and Liveness Probes in Kubernetes.",
+      "back": "• `startupProbe`: delays liveness/readiness checks for slow-starting apps until initial boot completes.\n• `readinessProbe`: controls whether the Pod receives Service traffic (fails → removed from Endpoints, NOT restarted).\n• `livenessProbe`: detects deadlocked/unhealthy containers (fails → kubelet **restarts** the container).",
+      "tags": ["probes", "reliability"]
+    },
+    {
+      "id": "fc-k8s-41",
+      "sectionId": 9,
+      "domain": "kubernetes",
+      "difficulty": "core",
+      "front": "What is a DaemonSet, and what are common real-world use cases?",
+      "back": "A DaemonSet ensures exactly one copy of a Pod runs on every node (or every matching node). Common uses: log shippers (Fluent Bit, Promtail), monitoring/security agents (Datadog, Prometheus node-exporter, Falco), and CNI/storage node plugins.",
+      "tags": ["daemonset", "workloads"]
+    },
+    {
+      "id": "fc-k8s-42",
+      "sectionId": 9,
+      "domain": "kubernetes",
+      "difficulty": "intermediate",
+      "front": "What are CRI, CNI, and CSI in Kubernetes?",
+      "back": "They are pluggable standard interfaces decoupling Kubernetes core from concrete implementations:\n• CRI (Container Runtime Interface): container execution (`containerd`, `CRI-O`).\n• CNI (Container Network Interface): Pod IPs & networking/policies (`Calico`, `Cilium`, `Flannel`).\n• CSI (Container Storage Interface): dynamic persistent volumes (AWS EBS, Azure Disk, GCE PD drivers).",
+      "tags": ["cri", "cni", "csi", "architecture"]
+    },
+    {
+      "id": "fc-k8s-43",
+      "sectionId": 9,
+      "domain": "kubernetes",
+      "difficulty": "advanced",
+      "front": "How do you design a Highly Available (HA) Kubernetes control plane?",
+      "back": "Run at least 3 odd-numbered `etcd` members across separate availability zones for quorum (tolerates 1 failure with 3 nodes, 2 with 5). Run multiple `kube-apiserver` instances behind a load balancer, plus active-standby leader-elected `kube-scheduler` and `kube-controller-manager`. Managed services (EKS/AKS/GKE) automate this out of the box.",
+      "tags": ["ha", "etcd", "architecture"]
+    },
+    {
+      "id": "fc-k8s-44",
+      "sectionId": 9,
+      "domain": "kubernetes",
+      "difficulty": "advanced",
+      "front": "Compare Kubernetes Controllers vs Operators.",
+      "back": "• Controller: core control loop watching built-in resources (Deployment, ReplicaSet, Job) and reconciling actual state toward desired state.\n• Operator: a custom controller paired with Custom Resource Definitions (CRDs) encoding human operational knowledge for complex stateful apps (e.g., Postgres failover, backups, upgrades, Kafka rebalancing).",
+      "tags": ["controllers", "operators", "crd"]
+    },
+    {
+      "id": "fc-k8s-45",
+      "sectionId": 9,
+      "domain": "kubernetes",
+      "difficulty": "intermediate",
+      "front": "Compare Helm vs Kustomize.",
+      "back": "• Helm: Kubernetes package manager using Go templates, `values.yaml`, charts, and versioned releases (`helm upgrade --rollback`) — great for third-party software and parameterized apps.\n• Kustomize: template-free declarative overlays (`base/` + `overlays/prod/`) built into `kubectl apply -k` — cleaner diffs for in-house apps, no built-in release history.",
+      "tags": ["helm", "kustomize", "packaging"]
+    },
+    {
+      "id": "fc-k8s-46",
+      "sectionId": 9,
+      "domain": "kubernetes",
+      "difficulty": "intermediate",
+      "front": "How do you implement GitOps with Argo CD in Kubernetes?",
+      "back": "Store all K8s manifests/Helm/Kustomize configs in a Git repository as the single source of truth. Install Argo CD inside the cluster to continuously compare live cluster state against Git: it detects drift, visualizes health, auto-syncs PR-merged changes, and rolls back easily via `git revert`.",
+      "tags": ["gitops", "argocd", "cd"]
+    },
+    {
+      "id": "fc-cloud-01",
+      "sectionId": 10,
+      "domain": "cloud",
+      "difficulty": "core",
+      "front": "Compare Regions, Availability Zones (AZs), and Edge Locations across clouds.",
+      "back": "• Region: geographic area (e.g., `us-east-1`, `East US`, `us-central1`) chosen for latency and data residency.\n• Availability Zone (AZ): one or more physically isolated data centers inside a region with independent power/cooling and low-latency fiber for HA.\n• Edge Locations (PoPs): globally distributed caching/CDN/DNS endpoints (CloudFront, Azure Front Door, Cloud CDN) closest to end users.",
+      "tags": ["regions", "az", "cdn", "fundamentals"]
+    },
+    {
+      "id": "fc-cloud-02",
+      "sectionId": 10,
+      "domain": "cloud",
+      "difficulty": "core",
+      "front": "Compare On-Premises, Hybrid Cloud, and Multi-Cloud strategies.",
+      "back": "• On-Premises: full control and predictable hardware CapEx, high ops burden.\n• Hybrid Cloud: combines on-prem data centers (regulated/legacy data) with public cloud via VPN/Direct Connect/ExpressRoute/Interconnect.\n• Multi-Cloud: spans 2+ public clouds for resilience, best-of-breed services, or regulatory rules — trade-off is higher operational complexity.",
+      "tags": ["hybrid", "multi-cloud", "architecture"]
+    },
+    {
+      "id": "fc-cloud-03",
+      "sectionId": 10,
+      "domain": "cloud",
+      "difficulty": "core",
+      "front": "Compare IaaS, PaaS, SaaS, and Serverless — and how ops responsibility shifts.",
+      "back": "• IaaS (EC2, Azure VMs, GCE): you manage OS, patching, runtime, and app.\n• PaaS (App Service, Elastic Beanstalk, App Engine): provider manages OS/runtime; you deploy app code and config.\n• Serverless (Lambda, Azure Functions, Cloud Run): zero server management, automatic scale-to-zero, pay per invocation/duration.\n• SaaS (Microsoft 365, Salesforce): fully managed software; you manage users and data.",
+      "tags": ["iaas", "paas", "saas", "serverless"]
+    },
+    {
+      "id": "fc-cloud-04",
+      "sectionId": 10,
+      "domain": "cloud",
+      "difficulty": "core",
+      "front": "What is virtualization, and how does it power cloud computing?",
+      "back": "Virtualization uses a hypervisor to abstract physical CPU, memory, disk, and network into multiple isolated Virtual Machines running concurrently on one server. It enables multi-tenancy, rapid elastic provisioning, hardware utilization efficiency, and live migration across hosts.",
+      "tags": ["virtualization", "compute"]
+    },
+    {
+      "id": "fc-cloud-05",
+      "sectionId": 10,
+      "domain": "cloud",
+      "difficulty": "core",
+      "front": "Summarize the main compute options across AWS, Azure, and GCP.",
+      "back": "• VMs: EC2 / Azure VMs / Compute Engine.\n• Managed K8s: EKS / AKS / GKE.\n• Serverless Containers: Fargate / Container Apps (ACI) / Cloud Run.\n• FaaS: Lambda / Azure Functions / Cloud Run functions.\nChoose VMs for legacy/full OS control, containers for microservices portability, and FaaS for short event-driven bursts.",
+      "tags": ["compute", "aws", "azure", "gcp"]
+    },
+    {
+      "id": "fc-cloud-06",
+      "sectionId": 10,
+      "domain": "cloud",
+      "difficulty": "core",
+      "front": "Compare Availability, Durability, and Consistency.",
+      "back": "• Availability: % of time a system stays operational and serves requests (e.g., 99.99% uptime).\n• Durability: probability that stored data is NOT lost or corrupted over a year (e.g., S3 11 nines = 99.999999999%).\n• Consistency: guarantee that all readers see the same up-to-date data after a write (strong vs eventual consistency).",
+      "tags": ["reliability", "storage", "databases"]
+    },
+    {
+      "id": "fc-cloud-07",
+      "sectionId": 10,
+      "domain": "cloud",
+      "difficulty": "core",
+      "front": "What is the difference between RTO and RPO in disaster recovery?",
+      "back": "• RTO (Recovery Time Objective): maximum acceptable **downtime** after an outage before service must be restored (drives failover automation / standby architecture).\n• RPO (Recovery Point Objective): maximum acceptable **data loss** measured in time (drives backup or replication frequency).\nLower RTO/RPO costs more — e.g., active-active multi-region vs backup-and-restore.",
+      "tags": ["dr", "rto", "rpo"]
+    },
+    {
+      "id": "fc-cloud-08",
+      "sectionId": 10,
+      "domain": "cloud",
+      "difficulty": "core",
+      "front": "Compare OLTP vs OLAP databases with cloud examples.",
+      "back": "• OLTP (Online Transaction Processing): high-concurrency, low-latency row-based reads/writes for live apps (e.g., RDS/Aurora, Azure SQL, Cloud SQL).\n• OLAP (Online Analytical Processing): complex aggregations and joins over massive historical datasets using columnar storage (e.g., Redshift, Azure Synapse/Fabric, BigQuery).",
+      "tags": ["databases", "oltp", "olap"]
+    },
+    {
+      "id": "fc-cloud-09",
+      "sectionId": 10,
+      "domain": "cloud",
+      "difficulty": "core",
+      "front": "When do you choose NoSQL over a relational (SQL) database?",
+      "back": "Choose NoSQL (DynamoDB, Cosmos DB, Firestore, Bigtable) for flexible/semi-structured schemas, massive horizontal scale, single-digit millisecond key-value lookups, or time-series/document/graph workloads. Choose relational SQL when you need strict ACID transactions across tables, rich joins, and complex ad-hoc queries.",
+      "tags": ["nosql", "databases"]
+    },
+    {
+      "id": "fc-cloud-10",
+      "sectionId": 10,
+      "domain": "cloud",
+      "difficulty": "core",
+      "front": "Compare Block, File, and Object storage with AWS/Azure/GCP examples.",
+      "back": "• Block (low-latency raw volumes for VMs/DBs): EBS / Managed Disks / Persistent Disk.\n• File (shared POSIX NFS/SMB mounted across many hosts): EFS & FSx / Azure Files / Filestore.\n• Object (HTTP API blobs with metadata, virtually unlimited scale, cheap tiers): S3 / Blob Storage / Cloud Storage (GCS).",
+      "tags": ["storage", "block", "file", "object"]
+    },
+    {
+      "id": "fc-cloud-11",
+      "sectionId": 10,
+      "domain": "cloud",
+      "difficulty": "intermediate",
+      "front": "What is hybrid cloud storage, and give examples across the three clouds?",
+      "back": "Hybrid storage bridges on-premises apps to durable cloud storage with local caching and low-latency access for backups, tiering, or gradual migrations. Examples: AWS Storage Gateway, Azure File Sync / Azure Data Box, and GCP Cloud Storage + Storage Transfer Service / Cloud Storage FUSE (transfer/mount).",
+      "tags": ["storage", "hybrid"]
+    },
+    {
+      "id": "fc-cloud-12",
+      "sectionId": 10,
+      "domain": "cloud",
+      "difficulty": "intermediate",
+      "front": "Compare a Data Warehouse vs a Data Lake.",
+      "back": "• Data Warehouse: stores **structured, processed** data with **schema-on-write** for fast BI dashboards and SQL analytics (Redshift, Synapse, BigQuery).\n• Data Lake: stores huge volumes of **raw structured/semi-structured/unstructured** data cheaply with **schema-on-read** for ML and exploration (S3, ADLS Gen2, GCS).\nModern Lakehouse architectures blend both.",
+      "tags": ["analytics", "data-warehouse", "data-lake"]
+    },
+    {
+      "id": "fc-cloud-13",
+      "sectionId": 10,
+      "domain": "cloud",
+      "difficulty": "intermediate",
+      "front": "How do data formats relate to choosing cloud data stores?",
+      "back": "• Structured (fixed schema rows/columns): OLTP SQL DBs or OLAP columnar warehouses (Parquet/ORC).\n• Semi-structured (JSON, XML, logs): NoSQL document stores (DynamoDB, Cosmos DB, Firestore) or object storage.\n• Unstructured (images, video, PDFs, backups): object storage (S3, Blob, GCS).",
+      "tags": ["data", "storage"]
+    },
+    {
+      "id": "fc-cloud-14",
+      "sectionId": 10,
+      "domain": "cloud",
+      "difficulty": "core",
+      "front": "Explain the Cloud Shared Responsibility Model.",
+      "back": "Security **OF** the cloud (physical data centers, hardware, hypervisor, host network) belongs to AWS/Azure/GCP. Security **IN** the cloud (customer data, IAM/least privilege, OS patching on IaaS, app code, encryption settings, firewall rules) belongs to YOU — shifting more toward the provider as you move from IaaS → PaaS → SaaS.",
+      "tags": ["security", "shared-responsibility"]
+    },
+    {
+      "id": "fc-cloud-15",
+      "sectionId": 11,
+      "domain": "cloud",
+      "difficulty": "core",
+      "front": "Why use asynchronous communication instead of synchronous REST calls?",
+      "back": "Synchronous chains tightly couple microservices: if one downstream service slows or crashes, upstream callers hang and cascade failures occur. Asynchronous messaging decouples producers and consumers, absorbs traffic bursts (backpressure), enables retries/DLQs, and improves overall resilience and throughput.",
+      "tags": ["messaging", "architecture"]
+    },
+    {
+      "id": "fc-cloud-16",
+      "sectionId": 11,
+      "domain": "cloud",
+      "difficulty": "core",
+      "front": "Compare Queue-based (Pull) vs Pub/Sub (Push) messaging.",
+      "back": "• Queue (Pull — SQS, Azure Queue/Service Bus Queue, Pub/Sub pull): one message processed by **one consumer** at a time (work-queue/point-to-point); consumers pull at their own pace.\n• Pub/Sub (Push — SNS, Service Bus Topics, Pub/Sub push): **fan-out** delivers each event to **multiple subscribers** simultaneously (email, Lambda, analytics).",
+      "tags": ["messaging", "sqs", "sns", "pubsub"]
+    },
+    {
+      "id": "fc-cloud-17",
+      "sectionId": 11,
+      "domain": "cloud",
+      "difficulty": "advanced",
+      "front": "When do you need a Streaming Data platform instead of a simple queue?",
+      "back": "Simple queues delete messages after processing. Streaming platforms (AWS Kinesis/MSK Kafka, Azure Event Hubs, GCP Pub/Sub + Dataflow) retain ordered, append-only event logs for replay, high-throughput ingestion (IoT, clickstreams, logs), and multiple independent consumer groups reading in real time.",
+      "tags": ["streaming", "kafka", "kinesis"]
+    },
+    {
+      "id": "fc-cloud-18",
+      "sectionId": 11,
+      "domain": "cloud",
+      "difficulty": "intermediate",
+      "front": "What is an Event Bus, and how do clouds implement it?",
+      "back": "An Event Bus (Amazon EventBridge, Azure Event Grid, GCP Eventarc) acts as a serverless event router connecting SaaS apps, cloud service events, and microservices using content-based filtering rules — decoupling publishers from targets without managing topic plumbing.",
+      "tags": ["event-bus", "event-driven"]
+    },
+    {
+      "id": "fc-cloud-19",
+      "sectionId": 11,
+      "domain": "cloud",
+      "difficulty": "intermediate",
+      "front": "Why use Workflow Orchestration instead of chaining functions via events?",
+      "back": "Chaining many Lambdas/Functions via events becomes hard to trace, debug, retry, or compensate on partial failure. Orchestrators (AWS Step Functions, Azure Logic Apps/Durable Functions, GCP Workflows) model state machines explicitly with retries, branching, timeouts, human approvals, and saga rollbacks.",
+      "tags": ["orchestration", "step-functions"]
+    },
+    {
+      "id": "fc-cloud-20",
+      "sectionId": 11,
+      "domain": "cloud",
+      "difficulty": "core",
+      "front": "What is the purpose of Virtual Networks (VPC/VNet), Subnets, and CIDR blocks?",
+      "back": "A VPC/VNet is your logically isolated private cloud network. CIDR blocks (e.g., `10.0.0.0/16` = 65,536 IPs) define non-overlapping IP ranges so peering/hybrid links never collide. Subnets split the VPC into public tiers (with Internet Gateway route) and private tiers (databases/app servers with no direct inbound internet).",
+      "tags": ["networking", "vpc", "cidr"]
+    },
+    {
+      "id": "fc-cloud-21",
+      "sectionId": 11,
+      "domain": "cloud",
+      "difficulty": "core",
+      "front": "Explain the roles of Internet Gateway, NAT Gateway, and VPN/Direct Connect gateways.",
+      "back": "• Internet Gateway (IGW): enables bidirectional internet access for public subnets.\n• NAT Gateway (AWS/Azure NAT GW, Cloud NAT): lets **private subnet** instances make **outbound** internet calls (patches, APIs) while blocking unsolicited inbound traffic.\n• VPN / Dedicated Gateway (Direct Connect, ExpressRoute, Interconnect): connects VPCs securely to on-premises data centers.",
+      "tags": ["networking", "nat", "gateways"]
+    },
+    {
+      "id": "fc-cloud-22",
+      "sectionId": 11,
+      "domain": "cloud",
+      "difficulty": "advanced",
+      "front": "Compare Instance-Level vs Subnet-Level Firewalls in the cloud.",
+      "back": "• Instance-level (AWS Security Groups, Azure NSGs, GCP Firewall Rules): **stateful** (return traffic automatically allowed), allow rules targeting VMs/ENIs/tags.\n• Subnet-level (AWS Network ACLs): **stateless** (must explicitly allow both inbound AND outbound ephemeral return ports), supports explicit `DENY` rules evaluated in number order.\nLayering both gives defense in depth.",
+      "tags": ["networking", "security-groups", "nacl"]
+    },
+    {
+      "id": "fc-cloud-23",
+      "sectionId": 11,
+      "domain": "cloud",
+      "difficulty": "intermediate",
+      "front": "Compare Site-to-Site VPN vs Dedicated Private Connectivity for hybrid networking.",
+      "back": "• Site-to-Site VPN (IPsec over public internet): fast to deploy and inexpensive, variable latency/bandwidth.\n• Dedicated link (AWS Direct Connect, Azure ExpressRoute, GCP Cloud Interconnect): private physical connection bypassing public internet — predictable low latency, high throughput, higher cost and setup lead time.",
+      "tags": ["networking", "hybrid", "vpn"]
+    },
+    {
+      "id": "fc-cloud-24",
+      "sectionId": 11,
+      "domain": "cloud",
+      "difficulty": "core",
+      "front": "Why is managed cloud DNS critical (Route 53 / Azure DNS / Cloud DNS)?",
+      "back": "Cloud DNS maps human-readable domains to dynamic cloud IPs/load balancers with high global availability and low latency. It supports private VPC split-horizon zones, health checks, automated failover, and weighted/latency/geolocation routing for multi-region DR and blue-green/canary cuts.",
+      "tags": ["dns", "networking"]
+    },
+    {
+      "id": "fc-cloud-25",
+      "sectionId": 11,
+      "domain": "cloud",
+      "difficulty": "core",
+      "front": "Compare Total Cost of Ownership (TCO) and CapEx vs OpEx in the cloud.",
+      "back": "• CapEx: large upfront hardware purchases depreciated over years (on-prem).\n• OpEx: pay-as-you-go operational spend scaling up/down with demand (cloud).\n• TCO compares ALL costs over time — not just servers, but also cooling, power, data center rent, networking, staff ops toil, licensing, and over-provisioning waste.",
+      "tags": ["cost", "capex", "opex", "tco"]
+    },
+    {
+      "id": "fc-cloud-26",
+      "sectionId": 11,
+      "domain": "cloud",
+      "difficulty": "core",
+      "front": "What is FinOps, and what are the top cloud cost-optimization best practices?",
+      "back": "FinOps unites finance, engineering, and product teams to drive cloud cost accountability and value optimization. Top practices:\n• Tag/label every resource for chargeback/showback.\n• Right-size over-provisioned instances and auto-scale/turn off non-prod off-hours.\n• Use Reserved/Savings Plans/CUDs for steady baselines and Spot VMs for fault-tolerant jobs.\n• Set budgets, anomaly alerts, and S3/Blob/GCS lifecycle tiering.",
+      "tags": ["finops", "cost"]
+    },
+    {
+      "id": "fc-cloud-27",
+      "sectionId": 11,
+      "domain": "cloud",
+      "difficulty": "core",
+      "front": "Compare AI vs Machine Learning vs Generative AI — and name the ML lifecycle stages.",
+      "back": "• AI: broad field of systems performing human-like reasoning.\n• ML: subset training statistical models from data to predict/classify.\n• GenAI: deep foundation models/LLMs generating novel text, code, images, or audio.\nML lifecycle: problem framing → data collection/prep → feature engineering → training & tuning → evaluation → deployment → monitoring for drift/retraining.",
+      "tags": ["ai", "ml", "genai"]
+    },
+    {
+      "id": "fc-cloud-28",
+      "sectionId": 11,
+      "domain": "cloud",
+      "difficulty": "intermediate",
+      "front": "What are the major managed AI/ML & GenAI platforms on AWS, Azure, and GCP?",
+      "back": "• End-to-end ML Platforms: Amazon SageMaker AI / Azure Machine Learning / Vertex AI.\n• Foundation Models / GenAI Hubs: Amazon Bedrock / Azure OpenAI Service (AI Foundry) / Vertex AI (Gemini & Model Garden).\nPre-trained APIs handle vision, speech, and NLP without training custom models from scratch.",
+      "tags": ["ai", "ml", "aws", "azure", "gcp"]
+    },
+    {
+      "id": "fc-cloud-29",
+      "sectionId": 11,
+      "domain": "cloud",
+      "difficulty": "core",
+      "front": "What is a KMS (Key Management Service), and compare encryption at rest vs in transit?",
+      "back": "KMS (AWS KMS, Azure Key Vault, Cloud KMS) centrally creates, rotates, audits, and controls access to cryptographic keys (often using envelope encryption with HSM backing).\n• At rest: encrypts stored disks, buckets, snapshots, and DBs.\n• In transit: encrypts network traffic via TLS 1.2/1.3 (HTTPS, mTLS) preventing eavesdropping/MITM.",
+      "tags": ["security", "kms", "encryption"]
+    },
+    {
+      "id": "fc-cloud-30",
+      "sectionId": 11,
+      "domain": "cloud",
+      "difficulty": "core",
+      "front": "How do cloud platforms mitigate DDoS attacks and application-layer threats (WAF)?",
+      "back": "• DDoS attacks flood bandwidth (L3/L4) or exhaust app connections (L7). Mitigate with AWS Shield / Azure DDoS Protection / GCP Cloud Armor, CDNs, and auto-scaling.\n• A Web Application Firewall (AWS WAF, Azure WAF, Cloud Armor) sits at the edge/LB to inspect HTTP traffic and block SQLi, XSS, bots, and bad IPs.",
+      "tags": ["security", "ddos", "waf"]
+    },
+    {
+      "id": "fc-cloud-31",
+      "sectionId": 11,
+      "domain": "cloud",
+      "difficulty": "intermediate",
+      "front": "Where does OWASP fit in cloud application security?",
+      "back": "OWASP publishes open security standards — notably the **OWASP Top 10** (e.g., Broken Access Control, Injection, Cryptographic Failures, SSRF, Vulnerable Components) and API Security Top 10. Teams use it to guide secure coding, SAST/DAST scanning, WAF rules, and threat modeling.",
+      "tags": ["security", "owasp"]
+    },
+    {
+      "id": "fc-cloud-32",
+      "sectionId": 11,
+      "domain": "cloud",
+      "difficulty": "core",
+      "front": "What is Shift-Left Security, and why does it matter in DevOps?",
+      "back": "Shift-Left moves security checks earlier in the SDLC — from post-release audits into IDE/pre-commit hooks, PR reviews, and CI pipelines (secret scanning, SAST, dependency/CVE scans, IaC checks with Checkov/Trivy). Finding flaws before merge is drastically cheaper and faster than fixing breaches in production.",
+      "tags": ["security", "devsecops", "shift-left"]
+    },
+    {
+      "id": "fc-tf-01",
+      "sectionId": 12,
+      "domain": "terraform",
+      "difficulty": "core",
+      "front": "When should you use Terraform — and when should you NOT use it?",
+      "back": "• Use it: provisioning multi-cloud or SaaS infrastructure declaratively (VPCs, EKS/AKS/GKE, RDS, IAM, DNS) with reviewable plans and reusable modules.\n• Avoid it (or pair it): deep OS/app configuration inside VMs (use Ansible/Chef), deploying fast-changing Kubernetes app manifests (use Helm/Argo CD), or ephemeral one-off scripting.",
+      "tags": ["fundamentals", "iac"]
+    },
+    {
+      "id": "fc-tf-02",
+      "sectionId": 12,
+      "domain": "terraform",
+      "difficulty": "core",
+      "front": "Compare Terraform vs Ansible.",
+      "back": "• Terraform: **infrastructure provisioning** tool (creates VPCs, VMs, DBs, LBs), **declarative**, maintains an explicit **state file**, excels at immutable infra.\n• Ansible: **configuration management** tool (installs software, patches OS, edits configs), agentless over SSH/WinRM, **no state file**, procedural/convergent YAML playbooks.\nThey complement each other well.",
+      "tags": ["terraform", "ansible", "comparison"]
+    },
+    {
+      "id": "fc-tf-03",
+      "sectionId": 12,
+      "domain": "terraform",
+      "difficulty": "intermediate",
+      "front": "How does Terraform compare to CloudFormation, Bicep, and Pulumi?",
+      "back": "• CloudFormation / Bicep: cloud-native (AWS / Azure only), state managed by the cloud provider, zero-day support for new features.\n• Terraform: multi-cloud + SaaS provider ecosystem, HCL DSL, requires managing state & locking.\n• Pulumi: multi-cloud like Terraform, but uses general-purpose languages (TypeScript, Python, Go, C#) instead of HCL.",
+      "tags": ["terraform", "cloudformation", "pulumi"]
+    },
+    {
+      "id": "fc-tf-04",
+      "sectionId": 12,
+      "domain": "terraform",
+      "difficulty": "core",
+      "front": "Why is Terraform called a declarative tool, and what are its core workflow commands?",
+      "back": "You declare the desired **end state** in HCL — NOT step-by-step create/delete API scripts. Terraform computes the dependency graph and execution diff automatically.\nCore workflow: `terraform init` → `fmt` → `validate` → `plan -out=tfplan` → `apply tfplan` (and `destroy` when retiring).",
+      "code": "terraform init\nterraform fmt -check\nterraform validate\nterraform plan -out=tfplan\nterraform apply tfplan",
+      "tags": ["declarative", "workflow", "commands"]
+    },
+    {
+      "id": "fc-tf-05",
+      "sectionId": 12,
+      "domain": "terraform",
+      "difficulty": "advanced",
+      "front": "How does the Terraform Plugin Architecture work?",
+      "back": "Terraform Core handles HCL parsing, dependency graph execution, and state management. Cloud/SaaS APIs live outside Core in separate **Provider plugins** (AWS, AzureRM, Google, Kubernetes, GitHub) downloaded during `terraform init` and invoked over gRPC — enabling rapid independent releases.",
+      "tags": ["architecture", "providers", "plugins"]
+    },
+    {
+      "id": "fc-tf-06",
+      "sectionId": 12,
+      "domain": "terraform",
+      "difficulty": "intermediate",
+      "front": "How should Terraform providers authenticate to AWS, Azure, and GCP securely?",
+      "back": "Avoid hardcoded static access keys in `.tf` files. Prefer short-lived, identity-based auth:\n• CI/CD: **OIDC federation** assuming IAM Role (AWS), Entra Federated Credential (Azure), or Workload Identity Federation (GCP).\n• Local/runner: SSO (`aws sso login`), `az login`, `gcloud auth application-default login`, or instance IAM/Managed Identity.",
+      "tags": ["providers", "security", "auth"]
+    },
+    {
+      "id": "fc-tf-07",
+      "sectionId": 12,
+      "domain": "terraform",
+      "difficulty": "core",
+      "front": "Why did HashiCorp create HCL, and what are its core block types?",
+      "back": "HCL (HashiCorp Configuration Language) balances human readability with machine-friendly structure, supporting comments, variables, expressions, and functions (easier to read/write than raw JSON or deeply nested YAML). Core blocks: `terraform`, `provider`, `resource`, `data`, `variable`, `locals`, `output`, and `module`.",
+      "tags": ["hcl", "syntax"]
+    },
+    {
+      "id": "fc-tf-08",
+      "sectionId": 12,
+      "domain": "terraform",
+      "difficulty": "core",
+      "front": "What is the difference between `variable` and `locals` in Terraform?",
+      "back": "• `variable` (input variables): external parameters passed INTO a config/module via `.tfvars`, CLI `-var`, or env vars (`TF_VAR_*`).\n• `locals`: internal computed values/constants derived inside a module (e.g., naming prefixes, merged common tags) to avoid repeating expressions — callers cannot override them directly.",
+      "code": "variable \"env\" { type = string }\nlocals {\n  prefix = \"orders-${var.env}\"\n}",
+      "tags": ["hcl", "variables", "locals"]
+    },
+    {
+      "id": "fc-tf-09",
+      "sectionId": 12,
+      "domain": "terraform",
+      "difficulty": "core",
+      "front": "Compare `resource` vs `data` source blocks in Terraform.",
+      "back": "• `resource`: creates, updates, tracks, and destroys infrastructure owned by THIS Terraform configuration.\n• `data` source: performs a **read-only lookup** of existing resources managed elsewhere (e.g., latest AMI, existing VPC subnet, KMS key, Secrets Manager secret) without taking ownership or destroying it.",
+      "code": "data \"aws_ami\" \"ubuntu\" {\n  most_recent = true\n  owners      = [\"099720109477\"]\n}",
+      "tags": ["hcl", "data-source", "resources"]
+    },
+    {
+      "id": "fc-tf-10",
+      "sectionId": 12,
+      "domain": "terraform",
+      "difficulty": "intermediate",
+      "front": "What are Terraform Provisioners, and why are they a last resort?",
+      "back": "Provisioners (`local-exec`, `remote-exec`, `file`) run scripts on a created resource or local runner. HashiCorp marks them a **last resort** because they aren't declarative, break idempotency, require SSH/network access, and fail silently when partially executed. Prefer cloud-init/`user_data`, Packer golden images, or Ansible instead.",
+      "tags": ["provisioners", "best-practices"]
+    },
+    {
+      "id": "fc-tf-11",
+      "sectionId": 12,
+      "domain": "terraform",
+      "difficulty": "core",
+      "front": "Why does Terraform need a State file (`terraform.tfstate`)?",
+      "back": "The state file maps HCL resource addresses to real-world cloud resource IDs, stores metadata and implicit dependencies, caches attributes for faster planning, and enables Terraform to detect drift and know what to update or destroy. Treat it as sensitive — it can contain plaintext secrets!",
+      "tags": ["state", "fundamentals"]
+    },
+    {
+      "id": "fc-tf-12",
+      "sectionId": 12,
+      "domain": "terraform",
+      "difficulty": "intermediate",
+      "front": "Explain Desired, Known, and Actual state in Terraform.",
+      "back": "• **Desired state**: what your `.tf` HCL code declares.\n• **Known state**: what Terraform last recorded in `terraform.tfstate`.\n• **Actual state**: what really exists right now in the cloud.\nDuring `terraform plan`, Terraform refreshes Known against Actual (detecting drift), then generates actions to move Actual toward Desired.",
+      "tags": ["state", "drift"]
+    },
+    {
+      "id": "fc-tf-13",
+      "sectionId": 12,
+      "domain": "terraform",
+      "difficulty": "core",
+      "front": "Why use a Remote Backend with State Locking?",
+      "back": "Local state files cannot be safely shared across teams or CI runners and risk loss/leakage in Git. Remote backends (S3 + native lockfile/DynamoDB, Azure Blob Storage lease lock, GCS object lock, HCP Terraform) centralize encrypted, versioned state while **locking** prevents two concurrent `apply` runs from corrupting it.",
+      "tags": ["state", "remote-backend", "locking"]
+    },
+    {
+      "id": "fc-tf-14",
+      "sectionId": 12,
+      "domain": "terraform",
+      "difficulty": "intermediate",
+      "front": "How do you recover from common state scenarios (manual console edit, refactor, stuck lock)?",
+      "back": "• Manual cloud edit (drift): `plan` shows diff; revert in cloud or align HCL (`plan -refresh-only` to sync).\n• Renaming/moving into a module without recreating: `terraform state mv <old> <new>` (or declarative `moved {}` block).\n• Stop managing without deleting: `terraform state rm <addr>`.\n• Stuck lock: verify zero active CI jobs, then `terraform force-unlock <LOCK_ID>`.",
+      "tags": ["state", "troubleshooting"]
+    },
+    {
+      "id": "fc-tf-15",
+      "sectionId": 12,
+      "domain": "terraform",
+      "difficulty": "intermediate",
+      "front": "How do you migrate Terraform state from a local backend to a remote backend?",
+      "back": "1. Create and secure the remote storage (encryption, versioning, locking).\n2. Add the `backend` block to your `terraform {}` configuration.\n3. Run `terraform init -migrate-state` and confirm copying the existing state.\n4. Verify with `terraform plan` (expect 'No changes') and delete the leftover local `terraform.tfstate`.",
+      "code": "terraform init -migrate-state",
+      "tags": ["state", "migration"]
+    },
+    {
+      "id": "fc-tf-16",
+      "sectionId": 12,
+      "domain": "terraform",
+      "difficulty": "advanced",
+      "front": "What is the `terraform_remote_state` data source used for?",
+      "back": "It lets one Terraform root stack read **outputs** exported by another stack's state file (e.g., an `app` stack reading `vpc_id` and `private_subnet_ids` from a `network` stack). Trade-off: it grants read access to the entire referenced state file (including sensitive values), so restrict permissions or consider SSM Parameter Store / Key Vault lookups.",
+      "code": "data \"terraform_remote_state\" \"net\" {\n  backend = \"s3\"\n  config  = { bucket = \"tf-state\", key = \"net/terraform.tfstate\", region = \"us-east-1\" }\n}",
+      "tags": ["state", "remote-state", "modules"]
+    },
+    {
+      "id": "fc-tf-17",
+      "sectionId": 12,
+      "domain": "terraform",
+      "difficulty": "core",
+      "front": "What file types and recommended project structure are used in Terraform?",
+      "back": "• `.tf`: main HCL config (`providers.tf`, `versions.tf`, `backend.tf`, `main.tf`, `variables.tf`, `outputs.tf`).\n• `.tfvars`: environment input values (never commit secret values).\n• `.terraform.lock.hcl`: pinned provider hashes (commit to Git!).\n• Separate blast-radius roots (`envs/dev`, `envs/prod` or `network/`, `data/`, `app/`) calling shared versioned `modules/`.",
+      "tags": ["structure", "best-practices"]
+    },
+    {
+      "id": "fc-tf-18",
+      "sectionId": 12,
+      "domain": "terraform",
+      "difficulty": "core",
+      "front": "What are Terraform Modules, and why are they valuable?",
+      "back": "A module is a reusable, versioned folder of `.tf` files encapsulating a logical component (e.g., hardened VPC, EKS cluster, RDS instance) with typed inputs and outputs. Modules enforce organizational guardrails, eliminate copy-paste drift across environments, and speed up provisioning.",
+      "tags": ["modules", "reusability"]
+    },
+    {
+      "id": "fc-tf-19",
+      "sectionId": 12,
+      "domain": "terraform",
+      "difficulty": "intermediate",
+      "front": "What are Terraform Workspaces, and when should you NOT use them?",
+      "back": "Workspaces maintain multiple isolated state files (`dev`, `qa`, `feature-x`) from the same root configuration, referenced via `${terraform.workspace}`. Good for identical ephemeral dev/test stacks. Avoid using CLI workspaces to separate prod vs non-prod when accounts, IAM roles, backends, or architectures diverge — use separate root directories/repos instead.",
+      "code": "terraform workspace new staging\nterraform workspace select prod",
+      "tags": ["workspaces", "state"]
+    },
+    {
+      "id": "fc-tf-20",
+      "sectionId": 12,
+      "domain": "terraform",
+      "difficulty": "intermediate",
+      "front": "When would an organization adopt HCP Terraform / Terraform Enterprise?",
+      "back": "When scaling across many teams that need centralized remote plan/apply execution, RBAC, SSO/SAML, private module registries, automated drift detection, audit logging, and **Policy as Code** (Sentinel/OPA) guardrails — with Terraform Enterprise specifically for self-hosted/air-gapped compliance.",
+      "tags": ["enterprise", "governance"]
+    },
+    {
+      "id": "fc-tf-21",
+      "sectionId": 12,
+      "domain": "terraform",
+      "difficulty": "intermediate",
+      "front": "List five essential Terraform best practices for production teams.",
+      "back": "• Remote backend with encryption, versioning, and locking; split state by blast radius.\n• Pin CLI/provider versions and commit `.terraform.lock.hcl`.\n• Mark secrets `sensitive = true`, fetch from KMS/Secrets Manager/Key Vault — never hardcode.\n• Run `fmt`, `validate`, `tflint`, and `checkov`/`trivy config` in PR CI.\n• Save and apply exact plans (`plan -out=tfplan` → `apply tfplan`) after peer review.",
+      "tags": ["best-practices", "security"]
+    },
+    {
+      "id": "fc-tf-22",
+      "sectionId": 12,
+      "domain": "terraform",
+      "difficulty": "core",
+      "front": "What are Immutable Servers, and how do they relate to Terraform?",
+      "back": "Instead of SSHing into running servers to patch packages (mutable servers that accumulate drift and snowflakes), you build a fresh golden VM/container image (e.g., with Packer/Docker) for every change, deploy new instances via Terraform/ASG, verify health, and destroy the old ones — enabling fast, predictable rollbacks.",
+      "tags": ["immutable", "architecture"]
+    },
+    {
+      "id": "fc-git-01",
+      "sectionId": 13,
+      "domain": "git",
+      "difficulty": "core",
+      "front": "How does Git's Distributed Version Control (DVCS) beat older CVCS tools (like SVN)?",
+      "back": "In CVCS, history lives on one central server — offline commits fail and a server outage blocks everyone. In Git (DVCS), every clone carries the **full repository and history** locally, enabling fast offline commits, local branching/experimentation, built-in redundancy, and flexible peer-review workflows.",
+      "tags": ["dvcs", "fundamentals"]
+    },
+    {
+      "id": "fc-git-02",
+      "sectionId": 13,
+      "domain": "git",
+      "difficulty": "core",
+      "front": "Why is Git's snapshot model considered a game changer compared to file-delta systems?",
+      "back": "Legacy VCS tools stored a base file plus sequential line-by-line diffs (deltas). Git treats each commit as a lightweight **snapshot** of the entire project tree — unchanged files simply point to their previous content-addressed object, making branching, checkout, and history inspection near-instant.",
+      "tags": ["internals", "snapshots"]
+    },
+    {
+      "id": "fc-git-03",
+      "sectionId": 13,
+      "domain": "git",
+      "difficulty": "advanced",
+      "front": "What are the four core object types stored inside `.git/objects`?",
+      "back": "• `blob`: raw file contents (no filename).\n• `tree`: directory listing mapping names/permissions to blobs and subtrees.\n• `commit`: points to a root tree, parent commit SHA(s), author, timestamp, and message.\n• `tag` (annotated): immutable pointer with tagger, message, and signature metadata.\nAll objects are content-addressed by SHA hash.",
+      "code": "git cat-file -t HEAD\ngit cat-file -p HEAD",
+      "tags": ["internals", "objects"]
+    },
+    {
+      "id": "fc-git-04",
+      "sectionId": 13,
+      "domain": "git",
+      "difficulty": "core",
+      "front": "Trace the four stages a file moves through in Git from edit to GitHub.",
+      "back": "1. **Working Tree**: untracked or modified local files.\n2. **Staging Area (Index)**: selected changes ready for the next snapshot (`git add`).\n3. **Local Repository**: permanently recorded snapshot (`git commit`).\n4. **Remote Repository**: shared server history updated with `git push`.",
+      "code": "git add app.py\ngit commit -m \"feat: add health check\"\ngit push origin main",
+      "tags": ["lifecycle", "workflow"]
+    },
+    {
+      "id": "fc-git-05",
+      "sectionId": 13,
+      "domain": "git",
+      "difficulty": "advanced",
+      "front": "What happens internally when you run `git commit`?",
+      "back": "1. Git builds `tree` objects from the current staging index (blobs were already written during `git add`).\n2. It creates a `commit` object linking the root tree, parent commit SHA, author/committer, timestamp, and message.\n3. It advances the current branch ref (e.g., `refs/heads/main`) to point to the new commit SHA.",
+      "tags": ["internals", "commit"]
+    },
+    {
+      "id": "fc-git-06",
+      "sectionId": 13,
+      "domain": "git",
+      "difficulty": "core",
+      "front": "Why do we use branching in Git, and what are common branch types?",
+      "back": "A Git branch is just a tiny movable pointer to a commit — enabling isolated parallel work without breaking `main`. Common types: `feature/*` (new capabilities), `bugfix/*` (non-urgent fixes), `hotfix/*` (urgent prod patches), `release/*` (release stabilization), and protected `main`/`develop`.",
+      "tags": ["branching", "workflow"]
+    },
+    {
+      "id": "fc-git-07",
+      "sectionId": 13,
+      "domain": "git",
+      "difficulty": "core",
+      "front": "Compare Fast-Forward Merge, Merge Commit, and Merge Conflict.",
+      "back": "• **Fast-forward**: when the target branch hasn't diverged, Git simply slides the branch pointer forward — clean linear history, no extra commit.\n• **Merge commit**: when both branches diverged (or `--no-ff`), Git creates a new commit with two parents preserving branch context.\n• **Merge conflict**: both branches edited the same lines — Git pauses and inserts conflict markers (`<<<<<<<`) for manual resolution.",
+      "tags": ["merging", "conflicts"]
+    },
+    {
+      "id": "fc-git-08",
+      "sectionId": 13,
+      "domain": "git",
+      "difficulty": "core",
+      "front": "Compare Gitflow vs GitHub Flow vs Trunk-Based Development.",
+      "back": "• **Gitflow**: `main`, `develop`, `feature/*`, `release/*`, `hotfix/*` — fits scheduled versioned releases, heavy merge overhead.\n• **GitHub Flow**: `main` + short-lived feature branches via PR — simple and ideal for continuous delivery SaaS apps.\n• **Trunk-Based Dev (TBD)**: tiny daily merges straight to `main` behind feature flags — fastest CI/CD velocity, requires strong automated tests.",
+      "tags": ["branching", "gitflow", "trunk-based"]
+    },
+    {
+      "id": "fc-git-09",
+      "sectionId": 13,
+      "domain": "git",
+      "difficulty": "core",
+      "front": "What is the difference between Forking and Cloning?",
+      "back": "• **Forking**: creates an independent **server-side copy** of someone else's repo under your GitHub account (used when you lack write access to open-source/upstream repos to submit Pull Requests).\n• **Cloning**: downloads a remote repository onto your **local machine** so you can work and commit locally.",
+      "tags": ["github", "fork", "clone"]
+    },
+    {
+      "id": "fc-git-10",
+      "sectionId": 13,
+      "domain": "git",
+      "difficulty": "intermediate",
+      "front": "What is a Detached HEAD state, and how do you safely recover commits made there?",
+      "back": "Normally `HEAD` points to a branch name. Checking out a raw commit SHA or tag detaches `HEAD` so it points directly to that commit — new commits aren't owned by any branch and can be garbage-collected later. Recover by creating a branch at the current commit: `git switch -c saved-work` (or find the SHA via `git reflog`).",
+      "code": "git switch -c saved-work",
+      "tags": ["head", "recovery"]
+    },
+    {
+      "id": "fc-git-11",
+      "sectionId": 13,
+      "domain": "git",
+      "difficulty": "core",
+      "front": "When would you use `git cherry-pick`?",
+      "back": "`git cherry-pick <sha>` copies the changes of one specific commit and applies them as a **new commit** (new SHA) onto your current branch — ideal for backporting an urgent production hotfix from `main` to a `release/*` branch without merging unrelated work.",
+      "code": "git switch release/2.1\ngit cherry-pick a1b2c3d",
+      "tags": ["cherry-pick", "hotfix"]
+    },
+    {
+      "id": "fc-git-12",
+      "sectionId": 13,
+      "domain": "git",
+      "difficulty": "core",
+      "front": "How do you mark release milestones in Git (lightweight vs annotated tags)?",
+      "back": "Tags permanently label specific commits (e.g., `v2.1.0`). **Lightweight** tags are just a branch-like pointer; **annotated** tags (`-a`) store full metadata (tagger, date, message, optional GPG signature) and are preferred for releases. Tags must be pushed explicitly.",
+      "code": "git tag -a v2.1.0 -m \"Release 2.1.0\"\ngit push origin v2.1.0",
+      "tags": ["tags", "releases"]
+    },
+    {
+      "id": "fc-git-13",
+      "sectionId": 13,
+      "domain": "git",
+      "difficulty": "core",
+      "front": "How does `git stash` let you pause unfinished work cleanly?",
+      "back": "`git stash` temporarily saves uncommitted tracked (and with `-u`, untracked) changes onto a stack and reverts the working tree to `HEAD`, letting you switch branches for an urgent fix. Use `git stash pop` to reapply and remove the top entry (or `apply` to keep it in the stash list).",
+      "code": "git stash push -u -m \"wip: auth refactor\"\ngit stash pop",
+      "tags": ["stash", "workflow"]
+    },
+    {
+      "id": "fc-git-14",
+      "sectionId": 13,
+      "domain": "git",
+      "difficulty": "core",
+      "front": "What belongs in `.gitignore`, and what if a secret was already tracked?",
+      "back": "`.gitignore` keeps generated, local, and sensitive files (`node_modules/`, `.env`, `*.tfstate`, `.terraform/`, build artifacts) out of Git. Note: `.gitignore` only stops **untracked** files — if a file is already committed, run `git rm --cached <file>`, scrub history/rotate the secret immediately!",
+      "tags": ["gitignore", "security"]
+    },
+    {
+      "id": "fc-git-15",
+      "sectionId": 13,
+      "domain": "git",
+      "difficulty": "intermediate",
+      "front": "How do you quickly pinpoint which commit introduced a regression bug?",
+      "back": "Use `git bisect`, which performs an O(log n) **binary search** between a known bad commit and an earlier known good commit. Git checks out the midpoint commit each step until it isolates the exact culprit — automate it with `git bisect run <test-command>`.",
+      "code": "git bisect start\ngit bisect bad HEAD\ngit bisect good v1.8.0\ngit bisect run npm test\ngit bisect reset",
+      "tags": ["bisect", "debugging"]
+    },
+    {
+      "id": "fc-git-16",
+      "sectionId": 13,
+      "domain": "git",
+      "difficulty": "intermediate",
+      "front": "How do Git aliases and Git hooks improve developer workflow and quality?",
+      "back": "• **Aliases**: create shortcuts for repetitive commands (e.g., `git config --global alias.st \"status -sb\"`).\n• **Hooks** (`.git/hooks/`, e.g., `pre-commit`, `commit-msg`): executable scripts enforcing linting, secret scanning, or Conventional Commit formats locally before code ever leaves the laptop (note: local hooks can be skipped with `--no-verify`, so enforce checks again in CI!).",
+      "code": "git config --global alias.lg \"log --oneline --graph --decorate -n 20\"",
+      "tags": ["hooks", "aliases", "automation"]
+    }
+  ]
+}

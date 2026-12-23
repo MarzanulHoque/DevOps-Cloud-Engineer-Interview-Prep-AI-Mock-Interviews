@@ -1,0 +1,403 @@
+{
+  "s07-l02": {
+    "summary": "The Kubernetes landscape spans why teams adopt orchestration for microservices, where clusters run—from local laptops to managed clouds like EKS, AKS, and GKE—and how the predictable release cycle drives upgrade planning.",
+    "answer": "• **Why it exists**: Microservices introduce distributed-system problems—scaling, service discovery, rollouts, config, security, and observability—that manual VM or container management cannot reliably solve at scale.\n• **Deployment flexibility**: The same declarative YAML manifests work across local tools (`kind`, `minikube`, Docker Desktop), self-managed or enterprise platforms (kubeadm, OpenShift), and managed cloud services (**Amazon EKS**, **Azure AKS**, **Google GKE**).\n• **Hybrid & multi-cloud**: Organizations stretch Kubernetes across data centers and clouds using **EKS Anywhere**, **Azure Arc-enabled Kubernetes**, and **GKE Enterprise** for unified policy and GitOps delivery.\n• **Operational cadence**: Kubernetes ships three minor releases per year with roughly 14 months of community support per minor, so platform teams build repeatable upgrade pipelines rather than treating upgrades as rare events.",
+    "keyTakeaways": [
+      "Kubernetes standardizes the runtime API across local, on-prem, and EKS/AKS/GKE clusters.",
+      "It solves operational challenges of microservices through declarative desired-state reconciliation.",
+      "Three minor releases per year make continuous cluster lifecycle management a core DevOps skill."
+    ]
+  },
+  "s07-l03": {
+    "summary": "Microservices trade monolith simplicity for distributed-system complexity: you have to coordinate scaling, discovery, traffic routing, resilience, releases, config, security, and observability across dozens or hundreds of independent services.",
+    "answer": "• **Dynamic scaling & scheduling**: Different services experience different traffic spikes, so placing workloads onto right-sized compute and scaling independently becomes error-prone without automation.\n• **Service discovery & load balancing**: Instances come and go with changing IPs, requiring dynamic registration, health-aware routing, and traffic distribution across replicas.\n• **Resiliency & self-healing**: Network blips and process crashes are routine; services need automatic restarts, readiness checks, timeouts, retries, and circuit breakers to prevent cascading failures.\n• **Release & config management**: Rolling out many independent versions with zero downtime—and injecting environment-specific config and secrets securely—demands standardized deployment workflows.\n• **Security & observability**: A larger network surface requires workload identity, encrypted traffic, least-privilege access, plus correlated logs, metrics, and distributed traces to debug cross-service requests.",
+    "keyTakeaways": [
+      "Every cross-service call adds network latency, failure modes, and discovery requirements.",
+      "Config, secrets, and zero-downtime rollouts must be decoupled from container images.",
+      "Distributed tracing, centralized logging, and metrics are mandatory, not optional."
+    ]
+  },
+  "s07-l04": {
+    "summary": "Kubernetes gives DevOps teams a single declarative API to package, deploy, scale, discover, and heal microservices consistently across laptop, staging, and production clouds.",
+    "answer": "• **Declarative Infrastructure as Code**: Teams declare desired state in version-controlled YAML (`Deployment`, `Service`, `ConfigMap`, `Ingress`/`HTTPRoute`), enabling peer review, CI/CD automation, GitOps, and drift correction.\n• **Built-in orchestration primitives**: Service discovery (CoreDNS), load balancing, rolling updates, rollbacks, health probes, and secret/config injection come out of the box rather than being hand-rolled per team.\n• **Portability & reduced vendor lock-in**: Standard Kubernetes APIs let workloads move between **EKS**, **AKS**, **GKE**, and on-prem clusters while swapping only cloud-specific integrations (storage classes, load balancers, IAM).\n• **Higher velocity with guardrails**: Platform engineers expose namespaces, RBAC, quotas, and NetworkPolicies so product teams ship independently without stepping on each other or over-provisioning compute.",
+    "keyTakeaways": [
+      "Kubernetes turns operational intent into versioned, reconcilable YAML manifests.",
+      "It provides uniform primitives for discovery, healing, scaling, and progressive rollouts.",
+      "Teams gain portability across EKS, AKS, and GKE while keeping cloud integrations modular."
+    ]
+  },
+  "s07-l05": {
+    "summary": "Kubernetes provides automated container orchestration including self-healing, horizontal and node scaling, service discovery, zero-downtime rollouts, storage orchestration, configuration and secrets management, multi-tenant namespaces, and batch workloads.",
+    "answer": "• **Self-healing & bin-packing**: Restarts failed containers, replaces pods on dead nodes, respects liveness/readiness/startup probes, and schedules pods onto nodes with sufficient CPU and memory `requests`.\n• **Service discovery & load balancing**: Assigns each `Service` a stable virtual IP and DNS record while distributing traffic across healthy pods—and pairs with **Ingress** or **Gateway API** for external routing.\n• **Automatic rollouts & rollbacks**: `Deployment` controllers perform rolling updates (`maxSurge`, `maxUnavailable`), verify readiness, and roll back cleanly when a release regresses.\n• **Scaling & batch execution**: Scales pods (**HPA**/**VPA**) and nodes (**Cluster Autoscaler**/**Karpenter**), and supports run-to-completion `Job` and scheduled `CronJob` workloads.\n• **Storage, config & isolation**: Automates persistent volumes via **CSI**, decouples config with `ConfigMap`/`Secret` (often backed by cloud secret managers), and isolates teams via `Namespace`, **RBAC**, `ResourceQuota`, and `NetworkPolicy`.",
+    "keyTakeaways": [
+      "Core features span workload lifecycle, networking, storage (CSI), config/secrets, and isolation.",
+      "Self-healing relies on continuous reconciliation loops matching actual state to desired state.",
+      "Both stateless services (`Deployment`) and batch tasks (`Job`/`CronJob`) share the same platform."
+    ]
+  },
+  "s07-l06": {
+    "summary": "You can run Kubernetes locally with lightweight tools like `kind` or `minikube`, self-manage production clusters with `kubeadm` or enterprise distributions like OpenShift, or offload the control plane to managed cloud offerings such as EKS, AKS, and GKE.",
+    "answer": "• **Local development & CI**: `kind` (Kubernetes in Docker), `minikube`, `k3d`, and Docker Desktop spin up single- or multi-node clusters fast for local testing and ephemeral CI pipelines.\n• **Self-managed & lightweight edge**: `kubeadm` gives full control over bare-metal or VM clusters; lightweight distros like `k3s` and `Talos Linux` target edge nodes or immutable homelab/on-prem footprints—with the tradeoff that you own `etcd` backups, certs, and upgrades.\n• **Enterprise distributions**: Platforms like **Red Hat OpenShift** and **Rancher** bundle opinionated security, CI/CD, registry, observability, and multi-cluster management.\n• **Cloud-managed Kubernetes**: **Amazon EKS**, **Azure AKS**, and **Google GKE** manage the control plane (API server, `etcd`, scheduler, controller manager) and integrate natively with cloud IAM, VPC networking, storage, and autoscaling.",
+    "keyTakeaways": [
+      "Pick `kind` or `k3d` for fast local/CI testing and cloud-managed services for most production teams.",
+      "Self-managed clusters maximize control but shift HA `etcd`, PKI, and patching overhead to you.",
+      "Enterprise distributions add opinionated governance and tooling on top of upstream Kubernetes."
+    ]
+  },
+  "s07-l07": {
+    "summary": "Cloud-managed Kubernetes centers on Amazon EKS, Azure AKS, and Google GKE—where the provider operates the control plane—plus serverless pod options like EKS Fargate and GKE Autopilot, and hybrid/multi-cloud platforms like EKS Anywhere, Azure Arc, and GKE Enterprise.",
+    "answer": "• **Amazon EKS (AWS)**: Deep integration with IAM (Pod Identity / IRSA), VPC CNI, ALB/NLB via AWS Load Balancer Controller, **Karpenter** or Managed Node Groups, **EKS Auto Mode**, and serverless **EKS Fargate** (no worker nodes to manage).\n• **Azure AKS (Azure)**: Free standard control plane tier (paid SLA/LTS tiers available), tight Entra ID Workload Identity, Azure CNI, AKS Node Autoprovisioning (Karpenter-based), Virtual Nodes (ACI), and **Azure Arc** for hybrid clusters.\n• **Google GKE (GCP)**: Strongest day-one Kubernetes automation with **Standard** (node control) and **Autopilot** (fully managed, pod-priced nodes), Workload Identity Federation, Dataplane V2 (eBPF/Cilium), and release channels.\n• **Hybrid & multi-cloud**: **EKS Anywhere**, **Azure Arc-enabled Kubernetes**, and **GKE Enterprise** extend consistent GitOps, policy, and fleet visibility to on-prem data centers and other clouds.",
+    "keyTakeaways": [
+      "EKS, AKS, and GKE all manage the control plane, freeing teams to focus on workloads and node strategy.",
+      "Serverless/autopilot modes (EKS Fargate, GKE Autopilot) trade node-level customization for lower ops toil.",
+      "Hybrid tools (EKS Anywhere, Azure Arc, GKE Enterprise) unify governance across clouds and on-prem."
+    ]
+  },
+  "s07-l08": {
+    "summary": "Kubernetes follows semantic versioning (`MAJOR.MINOR.PATCH`) with three minor releases per year; each minor receives security and bug-fix patch releases for roughly 14 months, while APIs mature from Alpha to Beta to GA.",
+    "answer": "• **Versioning & cadence**: `v1.32.x` means major `1`, minor `32`, patch `x`. The community ships **three minor releases per year** (roughly every four months) and supports the latest three minors—giving roughly 14 months of upstream patch support per minor.\n• **API maturity stages**: New features start as **Alpha** (`v1alpha1`, disabled by default, may break or vanish), move to **Beta** (`v1beta1`, usually enabled by default, well-tested with deprecation rules), and graduate to **GA/Stable** (`v1`, permanently supported under the deprecation policy).\n• **Cloud provider lifecycle**: **EKS**, **AKS**, and **GKE** track upstream minors closely and also offer paid **Extended Support** / **LTS** tiers for teams that need extra runway—though staying within one or two minors of latest avoids painful multi-hop upgrades.\n• **Upgrade discipline**: Respect version skew (upgrade control plane before kubelets), check removed APIs (e.g., with `kubent` or `pluto`), test in staging, and update one minor version at a time.",
+    "code": "# Check cluster version and API deprecations before upgrading\nkubectl version\nkubectl api-resources --verbs=list --namespaced -o name",
+    "keyTakeaways": [
+      "Kubernetes releases 3 minor versions per year, with ~14 months of upstream patch support.",
+      "Features progress Alpha -> Beta -> GA; avoid relying on Alpha APIs in production.",
+      "Always upgrade control plane first, one minor at a time, after auditing deprecated APIs."
+    ]
+  },
+  "s07-l09": {
+    "summary": "Kubernetes fundamentals rest on three pillars: physical architecture (control plane and worker nodes), logical workload objects (`Deployment`, `ReplicaSet`, `Pod`, `Service`), and asynchronous control loops that reconcile creation, scaling, and rolling updates.",
+    "answer": "• **Physical architecture**: The **control plane** (`kube-apiserver`, `etcd`, `kube-scheduler`, `kube-controller-manager`, `cloud-controller-manager`) owns cluster state and decisions, while **worker nodes** (`kubelet`, `kube-proxy`, container runtime like `containerd`) actually run containers.\n• **Logical deployment hierarchy**: You rarely manage bare Pods; a `Deployment` manages versioned `ReplicaSet`s, which maintain the desired count of `Pod`s, while a `Service` fronts those Pods with a stable IP and DNS name.\n• **Event-driven control loops**: Creating, scaling, or updating a `Deployment` never executes synchronously from `kubectl`. Instead, the API server validates and writes to `etcd`, and independent controllers watch for changes and converge the cluster toward the desired state.",
+    "keyTakeaways": [
+      "Control plane makes decisions and stores state; worker nodes execute containers.",
+      "Deployments orchestrate ReplicaSets and Pods; Services decouple networking from Pod churn.",
+      "All lifecycle changes happen asynchronously via watch-based reconciliation loops."
+    ]
+  },
+  "s07-l10": {
+    "summary": "A Kubernetes cluster splits into a control plane that stores state and schedules work (`kube-apiserver`, `etcd`, `kube-scheduler`, `kube-controller-manager`, `cloud-controller-manager`) and worker nodes that run containers (`kubelet`, `kube-proxy`, and a CRI runtime like `containerd`).",
+    "answer": "• **Control plane components** (managed by AWS/Azure/GCP in EKS/AKS/GKE):\n  • `kube-apiserver`: Single REST/gRPC front door handling authN/authZ, admission webhooks, validation, and all reads/writes to `etcd`.\n  • `etcd`: Distributed, strongly consistent key-value store (Raft) holding cluster desired and observed state.\n  • `kube-scheduler`: Watches unscheduled (`Pending`) Pods and binds them to optimal nodes using filtering (requests, taints/tolerations, affinity) and scoring.\n  • `kube-controller-manager`: Runs core reconciliation loops (Deployment, ReplicaSet, Node, Job, Namespace, EndpointSlice controllers).\n  • `cloud-controller-manager`: Bridges Kubernetes objects to cloud APIs (LoadBalancers, routes, node lifecycle) in EKS, AKS, and GKE.\n• **Worker node (data plane) components**:\n  • `kubelet`: Node agent that watches assigned Pods, ensures containers are healthy via the runtime, executes probes, and reports node/Pod status.\n  • **Container Runtime (CRI)**: `containerd` or `CRI-O` pulls images and manages container lifecycles (note: `dockershim` was removed in Kubernetes 1.24).\n  • `kube-proxy` (or eBPF replacement like Cilium): Maintains node networking rules (`iptables`/`IPVS`) so `Service` virtual IPs route to healthy Pod IPs.",
+    "keyTakeaways": [
+      "Only `kube-apiserver` talks directly to `etcd`; every other component watches and updates through the API server.",
+      "`kube-scheduler` picks a node, while `kubelet` + `containerd`/`CRI-O` actually launch containers.",
+      "In EKS, AKS, and GKE, the cloud provider operates the control plane while you operate (or auto-manage) worker nodes."
+    ]
+  },
+  "s07-l11": {
+    "summary": "A `Pod` is the smallest deployable unit running one or more tightly coupled containers; a `ReplicaSet` keeps a specified number of identical Pods running; and a `Deployment` manages `ReplicaSet` revisions to deliver rolling updates and rollbacks.",
+    "answer": "• **Pod**: Wraps one main container (plus optional sidecars or init containers) that share a network namespace (same IP and `localhost`) and optional storage volumes. Pods are ephemeral and never self-reschedule if deleted or if a node dies.\n• **ReplicaSet**: Watches a label selector and ensures *N* matching Pods are always running—creating replacements when a Pod fails and terminating extras when scaled down.\n• **Deployment**: Sits one level above `ReplicaSet` to provide declarative updates. When you change the Pod template (e.g., image `v1` -> `v2`), the `Deployment` creates a **new** `ReplicaSet` for `v2`, scales it up gradually while scaling the `v1` `ReplicaSet` down (respecting `maxSurge` and `maxUnavailable`), and retains old `ReplicaSet`s (controlled by `revisionHistoryLimit`) for instant rollbacks.\n• **Practical rule**: In day-to-day operations, always create `Deployment`s—never bare Pods or standalone `ReplicaSet`s—for stateless services.",
+    "keyTakeaways": [
+      "`Deployment` -> manages versioned `ReplicaSet`s -> manages identical `Pod`s.",
+      "Deployments enable zero-downtime rolling updates and fast rollbacks via retained ReplicaSets.",
+      "Use `StatefulSet` for stateful/ordered workloads and `DaemonSet` for per-node agents instead of `Deployment`."
+    ]
+  },
+  "s07-l12": {
+    "summary": "Logically, a microservice rollout connects a single `Service` to Pods matched by labels while a `Deployment` transitions between a `v1` `ReplicaSet` and a `v2` `ReplicaSet`—routing traffic seamlessly across healthy Pods during the shift.",
+    "answer": "• **Workload tree**: Suppose `orders-api` runs 4 replicas of `v1` and rolls out to 4 replicas of `v2`. One `Deployment` (`orders-api`) owns two `ReplicaSet`s: `orders-api-<hash-v1>` and `orders-api-<hash-v2>`, each managing its own set of Pods tagged with `app: orders-api` plus a unique `pod-template-hash` label.\n• **Traffic plane (`Service`)**: A `Service` with selector `app: orders-api` (without hardcoding a template hash) automatically discovers **all ready** Pods from both `v1` and `v2` via `EndpointSlice` objects.\n• **Canary/blue-green variation**: If you run *separate* `Deployment`s for `v1` and `v2` (both labeled `app: orders-api`, distinguished by `version: v1` / `version: v2`), a shared `Service` splits traffic proportionally by replica count (e.g., 4 + 4 = 50/50), while Ingress or Gateway API `HTTPRoute` weights give exact percentage splits.",
+    "keyTakeaways": [
+      "A single `Service` decouples callers from whichever `ReplicaSet` revision currently owns the Pods.",
+      "Kubernetes uses `pod-template-hash` internally to isolate `v1` and `v2` `ReplicaSet` ownership.",
+      "Exact traffic splits (e.g., 90/10 canary) require Gateway API / Ingress weights or a service mesh rather than pure replica ratios."
+    ]
+  },
+  "s07-l13": {
+    "summary": "Creating a `Deployment` triggers a chain of watch-based reconciliations: `kubectl` posts the manifest to `kube-apiserver`, which persists it in `etcd`; the Deployment controller creates a `ReplicaSet`, the ReplicaSet controller creates Pods, `kube-scheduler` binds each Pod to a node, and `kubelet` starts the containers.",
+    "answer": "• **1. API submission & persistence**: `kubectl apply -f deploy.yaml` sends an HTTPS request to `kube-apiserver`, which runs authentication, RBAC authorization, mutating/validating admission controllers, schema validation, and writes the `Deployment` object to `etcd`.\n• **2. Deployment controller**: Watches new `Deployment` objects and creates a `ReplicaSet` matching the Pod template, embedding a `pod-template-hash` label.\n• **3. ReplicaSet controller**: Watches the new `ReplicaSet`, sees 0 running Pods vs desired *N*, and calls `kube-apiserver` to create *N* unscheduled `Pod` objects (`spec.nodeName` empty, status `Pending`).\n• **4. Scheduler**: `kube-scheduler` filters nodes (resources, taints, selectors, node health), scores candidates, and binds each Pod to its chosen node in `etcd` via the API server.\n• **5. Kubelet & runtime**: Each node's `kubelet` sees Pods assigned to it, instructs `containerd`/`CRI-O` to pull images and start containers (plus CNI networking and CSI mounts), runs probes, and reports `Ready` status back to `kube-apiserver`.",
+    "keyTakeaways": [
+      "No component calls another component directly—everything coordinates through `kube-apiserver` watches.",
+      "`Pending` usually points to scheduling or image-pull stages, so `kubectl describe pod` reveals the exact bottleneck.",
+      "Readiness probes determine when the Pod is added to `EndpointSlice`s to receive Service traffic."
+    ]
+  },
+  "s07-l14": {
+    "summary": "When you scale a `Deployment` (e.g., to 16 replicas), `kube-apiserver` updates `spec.replicas` in `etcd`, the Deployment controller patches the active `ReplicaSet`, the ReplicaSet controller creates the missing Pods, `kube-scheduler` places them (triggering Cluster Autoscaler or Karpenter if nodes are full), and `kubelet` starts them.",
+    "answer": "• **1. Desired state update**: `kubectl scale deployment orders-api --replicas=16` patches `spec.replicas` via `kube-apiserver`, which authorizes the request and persists the change to `etcd`.\n• **2. Controller cascade**: The Deployment controller observes `spec.replicas: 16` and updates the active `ReplicaSet`'s desired count. The ReplicaSet controller compares desired (16) against actual Pods and creates the delta (e.g., 12 new `Pending` Pods).\n• **3. Scheduling & node autoscaling**: `kube-scheduler` binds the new Pods to nodes with available CPU/memory `requests`. If some Pods remain unschedulable, **Cluster Autoscaler** or **Karpenter** (on EKS/AKS/GKE) detects `Pending` Pods and provisions extra nodes.\n• **4. Startup & traffic admission**: `kubelet` pulls images and starts containers. Once each Pod passes its `readinessProbe`, the EndpointSlice controller adds its IP so `kube-proxy` starts sending it traffic.\n• **Note on GitOps**: Imperative `kubectl scale` is fine in emergencies, but GitOps tools (Argo CD / Flux) will revert it unless you update the manifest in Git—and if an **HPA** manages the Deployment, remove hardcoded `replicas` from manifests.",
+    "code": "# Imperative emergency scale-up and rollout status check\nkubectl scale deployment orders-api --replicas=16\nkubectl rollout status deployment orders-api",
+    "keyTakeaways": [
+      "Scaling only changes `spec.replicas`; the same watch-and-reconcile loop creates or terminates Pods.",
+      "If new Pods stay `Pending`, node autoscaling (Cluster Autoscaler/Karpenter) steps in to add capacity.",
+      "On scale-down, `terminationGracePeriodSeconds` and `preStop` hooks allow graceful connection draining."
+    ]
+  },
+  "s07-l15": {
+    "summary": "Updating a `Deployment` image triggers a rolling update: `kube-apiserver` saves the new Pod template to `etcd`, the Deployment controller creates a new `ReplicaSet`, gradually scales it up while scaling the old `ReplicaSet` down based on `maxSurge` and `maxUnavailable`, and swaps Service endpoints only after new Pods pass readiness probes.",
+    "answer": "• **1. Template update**: `kubectl set image` (or applying an updated YAML) updates `.spec.template.spec.containers[*].image`. `kube-apiserver` validates and commits the change to `etcd`.\n• **2. New ReplicaSet creation**: Because the Pod template changed, the Deployment controller computes a new `pod-template-hash` and creates a **new** `ReplicaSet` for `v2` (leaving `v1`'s `ReplicaSet` intact).\n• **3. Controlled surge & drain**: Following `strategy.rollingUpdate` (`maxSurge` and `maxUnavailable`, defaulting to `25%` each), the controller scales `v2` up while scaling `v1` down.\n• **4. Readiness gating**: A `v2` Pod is only counted available—and old `v1` Pods are only terminated—once `v2` passes its `readinessProbe` (and optional `minReadySeconds`). If `v2` crashes or hangs, the rollout pauses before wiping out healthy `v1` Pods.\n• **5. Rollback safety**: Old `ReplicaSet`s stay at 0 replicas (up to `revisionHistoryLimit`, default 10), making `kubectl rollout undo` fast and deterministic.",
+    "code": "kubectl set image deployment/orders-api orders-api=ghcr.io/acme/orders-api:2.0.0\nkubectl rollout status deployment/orders-api\n# If v2 misbehaves:\nkubectl rollout undo deployment/orders-api",
+    "keyTakeaways": [
+      "Always configure `readinessProbe` so Kubernetes never terminates healthy `v1` Pods before `v2` is ready.",
+      "`maxSurge` and `maxUnavailable` control rollout speed versus peak capacity and availability.",
+      "Check `kubectl rollout history` and `kubectl rollout undo` for fast recovery from bad image tags."
+    ]
+  },
+  "s07-l16": {
+    "summary": "Kubernetes Services and networking solve the ephemerality of Pod IPs by giving clients stable virtual IPs and CoreDNS names via `Service` objects, while `Ingress` (and increasingly Gateway API) consolidates external HTTP/S routing behind a single load balancer.",
+    "answer": "• **Why Services exist**: Pods restart, scale, and move across nodes constantly, changing their IPs every time. A `Service` abstracts a dynamic set of Pods behind one stable `ClusterIP` and DNS name.\n• **Service types**: `ClusterIP` (internal-only), `NodePort` (static node port 30000–32767), `LoadBalancer` (provisions an AWS NLB/ALB, Azure LB, or GCP LB), and `ExternalName` (DNS CNAME alias to an external host).\n• **Service discovery mechanics**: `CoreDNS` resolves FQDNs like `orders.prod.svc.cluster.local` to the `ClusterIP`, and `kube-proxy` (or eBPF) programs rules from `EndpointSlice`s to balance traffic to healthy Pods.\n• **Ingress & Ingress Controllers**: Layer-7 `Ingress` rules route multiple hosts and paths through one shared load balancer—requiring a controller (e.g., maintained F5 `nginxinc/kubernetes-ingress`, Envoy Gateway, Traefik, or AWS Load Balancer Controller) to enforce them.",
+    "keyTakeaways": [
+      "Never hardcode Pod IPs; always target a `Service` name or FQDN.",
+      "Service types cover internal (`ClusterIP`), node-level (`NodePort`), L4 cloud (`LoadBalancer`), and DNS alias (`ExternalName`).",
+      "An `Ingress` reduces cloud LB sprawl by multiplexing HTTP/S services behind one controller."
+    ]
+  },
+  "s07-l17": {
+    "summary": "We need a Kubernetes `Service` because Pods are ephemeral and their IP addresses change every time they restart or scale; a `Service` provides a single stable virtual IP, a persistent DNS name, and built-in load balancing across all ready backend Pods.",
+    "answer": "• **Pod IPs are disposable**: When a Pod crashes, deploys a new version, or moves during a node drain, its replacement gets a brand-new IP. Clients calling Pod IPs directly would break immediately.\n• **Stable endpoint & DNS**: A `Service` allocates a stable `ClusterIP` that persists for the life of the Service (even if all backend Pods temporarily go to zero) and registers a matching CoreDNS entry.\n• **Label-driven load balancing**: Using `spec.selector`, the control plane continuously updates `EndpointSlice` objects containing only Pods that match the selector **and** pass readiness probes. `kube-proxy` (or eBPF) distributes requests across those healthy backends.\n• **Clean port mapping**: Callers hit a consistent Service `port` (e.g., `80`), while the Service maps traffic to whatever container `targetPort` (e.g., `8080`) the Pods expose.",
+    "keyTakeaways": [
+      "Services decouple client identity from Pod churn, scaling, and rolling updates.",
+      "Only Pods passing their `readinessProbe` are added to Service `EndpointSlice`s.",
+      "Separating `port` from `targetPort` lets teams change container ports without breaking callers."
+    ]
+  },
+  "s07-l18": {
+    "summary": "The four Kubernetes `Service` types are `ClusterIP` (default, internal-only virtual IP), `NodePort` (exposes a high port on every node), `LoadBalancer` (provisions a cloud load balancer in EKS/AKS/GKE), and `ExternalName` (maps a Service name to an external DNS hostname).",
+    "answer": "• **`ClusterIP` (default)**: Exposes the Service on an internal-only virtual IP reachable solely inside the cluster—ideal for backend microservices, caches, and internal APIs.\n• **`NodePort`**: Builds on `ClusterIP` and opens the same static port (default range `30000–32767`) on every worker node's IP. Useful for dev/on-prem setups or as a building block beneath a `LoadBalancer`.\n• **`LoadBalancer`**: Builds on `NodePort`/`ClusterIP` and asks the cloud controller manager to provision an external load balancer—such as an AWS NLB (or ALB with controller), Azure Standard Load Balancer, or Google Cloud TCP/UDP Load Balancer—giving a public or internal cloud endpoint.\n• **`ExternalName`**: Allocates no `ClusterIP` and does not proxy traffic; instead, CoreDNS returns a `CNAME` record pointing to an external FQDN (like an RDS/Cloud SQL endpoint), keeping service discovery uniform across migrations.\n• **Bonus — Headless (`clusterIP: None`)**: Returns individual Pod IPs directly in DNS for peer-aware workloads like `StatefulSet` databases.",
+    "keyTakeaways": [
+      "`ClusterIP` is internal-only; `NodePort` adds node-level ports; `LoadBalancer` adds a cloud LB.",
+      "On EKS/AKS/GKE, one `LoadBalancer` Service per microservice gets expensive—prefer Ingress or Gateway API for HTTP/S.",
+      "`ExternalName` returns a DNS `CNAME` without proxying traffic through `kube-proxy`."
+    ]
+  },
+  "s07-l19": {
+    "summary": "In real clusters, you choose Service types by caller location and cost: `ClusterIP` for east-west microservice calls, `NodePort` rarely in production (mostly behind external LBs/bare-metal), `LoadBalancer` for non-HTTP TCP/UDP or Ingress/Gateway entrypoints, and `ExternalName` for external managed databases or APIs.",
+    "answer": "• **Why never use Pod IPs directly**: Hardcoding Pod IPs breaks on restarts, prevents horizontal scaling across replicas, and bypasses readiness gating during rollouts.\n• **Internal microservice-to-microservice (`ClusterIP`)**: `checkout` calls `http://payments:8080` (same namespace) or `http://payments.billing.svc.cluster.local:8080` (cross-namespace). Traffic never leaves the cluster VPC.\n• **Cloud LB provisioning (`LoadBalancer`)**: The cloud controller manager watches `type: LoadBalancer` Services and configures cloud resources—e.g., AWS NLB (in `ip` or `instance` target mode), Azure Load Balancer, or GCP External/Internal Passthrough LB—plus annotations for internal/private LBs.\n• **On-prem / bare metal (`NodePort` + MetalLB)**: Without a cloud LB API, teams expose `NodePort` behind an HAProxy/F5 appliance or deploy **MetalLB** to implement `type: LoadBalancer`.\n• **External dependencies (`ExternalName`)**: Pointing `orders-db` to `orders.xxxx.rds.amazonaws.com` (or Azure SQL / Cloud SQL) lets app configs keep a Kubernetes service name while swapping endpoints cleanly.",
+    "keyTakeaways": [
+      "Default to `ClusterIP` for internal services and restrict external exposure to Ingress/Gateway or targeted `LoadBalancer` Services.",
+      "Use cloud annotations (`internal` LB flags) when an L4 `LoadBalancer` should stay private inside the VPC/VNet.",
+      "`ExternalName` smooths migrations between in-cluster databases and managed cloud databases."
+    ]
+  },
+  "s07-l20": {
+    "summary": "A Fully Qualified Domain Name (FQDN) unambiguously identifies a Service across the entire cluster—using the format `<service>.<namespace>.svc.cluster.local`—so workloads in different namespaces can resolve each other reliably without IP addresses or name collisions.",
+    "answer": "• **Standard Kubernetes FQDN anatomy**: For `currency-exchange` in the `default` namespace, the FQDN is `currency-exchange.default.svc.cluster.local`:\n  • `currency-exchange`: Service name\n  • `default`: Namespace\n  • `svc`: Resource type (Services; Pods use `pod`)\n  • `cluster.local`: Configurable cluster DNS domain suffix\n• **Short names vs FQDN**: Inside the same namespace, Pods resolve `currency-exchange` because `/etc/resolv.conf` includes search domains (`<ns>.svc.cluster.local svc.cluster.local cluster.local`). Across namespaces, you need at least `<service>.<namespace>` (or the full FQDN to avoid extra search-path lookups).\n• **Performance & DNS hygiene**: Using the full FQDN (sometimes with a trailing dot in latency-sensitive apps) prevents CoreDNS from firing multiple failed search-domain queries (`ndots:5` gotcha) for external domains like `api.stripe.com.`.",
+    "keyTakeaways": [
+      "Always remember the pattern: `<service>.<namespace>.svc.cluster.local`.",
+      "Short names only resolve cleanly within the same namespace; cross-namespace calls need `<service>.<namespace>` or the full FQDN.",
+      "Understanding `ndots:5` in `/etc/resolv.conf` helps troubleshoot unexpected CoreDNS latency."
+    ]
+  },
+  "s07-l21": {
+    "summary": "A `Service` enables automatic service discovery by registering a stable DNS record in CoreDNS mapped to its `ClusterIP`, while continuously tracking healthy backend Pod IPs via label selectors so callers never need hardcoded addresses or an external registry.",
+    "answer": "• **Zero manual registration**: When you create a `Service`, Kubernetes automatically allocates a `ClusterIP` and publishes an `A`/`AAAA` DNS record (and `SRV` records for named ports) in **CoreDNS**—no Consul or Eureka required for in-cluster lookup.\n• **Continuous health tracking**: The EndpointSlice controller matches the Service's `spec.selector` against Pods, keeping only **ready** Pod IPs in `EndpointSlice` objects as Pods scale, restart, or roll out.\n• **Transparent load balancing**: When a caller opens a connection to the `ClusterIP`, `kube-proxy` (or an eBPF dataplane like Cilium) intercepts the packet on the caller's node and DNATs it to a healthy backend Pod IP.\n• **Multi-cluster note**: Built-in discovery is scoped to a single cluster; multi-cluster discovery uses tools like Cilium ClusterMesh, Istio, Submariner, or ExternalDNS + cloud DNS.",
+    "keyTakeaways": [
+      "Services eliminate hardcoded IPs and external discovery agents inside a single Kubernetes cluster.",
+      "CoreDNS handles name-to-`ClusterIP` resolution; `EndpointSlice` + `kube-proxy` handle `ClusterIP`-to-Pod routing.",
+      "Readiness probes act as the gatekeeper deciding which Pods stay discoverable."
+    ]
+  },
+  "s07-l22": {
+    "summary": "When `currency-conversion` calls `http://currency-exchange:8000`, CoreDNS resolves the name to the `currency-exchange` `ClusterIP`, and `kube-proxy`'s `iptables`/IPVS (or eBPF) rules—fed by `EndpointSlice` objects—route the packet directly to one of the two healthy Pod IPs.",
+    "answer": "• **1. Setup**: You deploy `currency-exchange` with 2 replicas (say `10.244.1.12` and `10.244.2.19`) and a `ClusterIP` Service (`10.96.45.20`) selecting `app: currency-exchange` on port `8000`.\n• **2. Endpoint registration**: Both Pods pass their `readinessProbe`, so the control plane populates an `EndpointSlice` (modern replacement for legacy single `Endpoints` objects) listing `10.244.1.12:8000` and `10.244.2.19:8000`.\n• **3. DNS resolution**: `currency-conversion` queries CoreDNS (`kube-dns` Service) for `currency-exchange` (expanded via search path to `currency-exchange.default.svc.cluster.local`) and gets `10.96.45.20`.\n• **4. Packet forwarding**: On the caller's node, `kube-proxy` has programmed `iptables`/`IPVS` rules matching `10.96.45.20:8000`. The kernel picks one of the two Pod IPs (e.g., `10.244.2.19:8000`) via DNAT, forwards the packet over the CNI network, and tracks connection state for the return path.",
+    "code": "# Verify Service, backing EndpointSlices, and DNS resolution\nkubectl get svc,endpointslices -l app=currency-exchange\nkubectl run dns-test --rm -it --image=busybox:1.36 -- nslookup currency-exchange.default.svc.cluster.local",
+    "keyTakeaways": [
+      "CoreDNS returns the `ClusterIP`—it does not proxy application traffic.",
+      "`EndpointSlice`s replace legacy `Endpoints` as the scalable source of truth for healthy Pod IPs.",
+      "`kube-proxy` (or eBPF dataplane) performs the actual L4 load balancing on the caller's node."
+    ]
+  },
+  "s07-l23": {
+    "summary": "We need an `Ingress` because exposing dozens of HTTP/S microservices with separate `LoadBalancer` Services provisions an expensive cloud load balancer and IP for each service; `Ingress` multiplexes host-based and path-based routing plus TLS termination behind a single external endpoint.",
+    "answer": "• **Cost & IP consolidation**: On **EKS** (NLB/ALB), **AKS** (Azure Load Balancer), and **GKE** (Cloud Load Balancer), every `type: LoadBalancer` Service creates a separate billable LB resource and public IP. One `Ingress` endpoint can front dozens of internal `ClusterIP` Services.\n• **Layer-7 routing**: Unlike L4 Services, `Ingress` inspects HTTP `Host` headers (`api.example.com`, `admin.example.com`) and URL paths (`/orders`, `/payments`) to direct requests to the right backend Service.\n• **Centralized TLS & edge concerns**: Terminate TLS/HTTPS once at the Ingress (often automated with `cert-manager` + Let's Encrypt), manage redirects, and apply CORS, rate limits, or auth headers uniformly via controller policies.\n• **Modern context**: `Ingress` is still widely used and supported, though it is largely frozen in upstream Kubernetes; for new greenfield platforms or multi-team routing, **Gateway API** is the recommended successor.",
+    "keyTakeaways": [
+      "Ingress avoids one-cloud-LB-per-service sprawl by consolidating HTTP/S traffic behind one entrypoint.",
+      "It adds L7 host-based routing, path-based routing, and centralized TLS termination.",
+      "For new multi-team architectures, evaluate **Gateway API** alongside Ingress."
+    ]
+  },
+  "s07-l24": {
+    "summary": "An `Ingress` resource is only a passive YAML rule stored in `etcd`; you need an Ingress Controller (a running proxy + control-loop deployment) to watch those rules, translate them into NGINX/HAProxy/Envoy/cloud-LB config, and actually route incoming traffic.",
+    "answer": "• **Manifest vs runtime**: Creating `kind: Ingress` without a controller does nothing—the object sits in `etcd` with no external IP/address assigned.\n• **How a controller works**: It runs as Pods (or a cloud integration) watching `Ingress`, `Service`, `EndpointSlice`, and TLS `Secret` objects, then dynamically reloads its proxy config whenever a route or Pod changes.\n• **Important NGINX distinction**: The community `kubernetes/ingress-nginx` controller was **archived in March 2026**—do not deploy it for new clusters. For NGINX-based setups, use the actively maintained **F5 `nginxinc/kubernetes-ingress`** controller (or migrate to **F5 NGINX Gateway Fabric** for Gateway API).\n• **Other common controllers**: **AWS Load Balancer Controller** (provisions ALB directly on EKS), **Traefik**, **HAProxy Ingress**, **Envoy Gateway** / **Contour**, **AKS Application Routing / AGIC**, and **GKE Ingress Controller** (manages Google Cloud HTTP(S) LBs).",
+    "code": "# Inspect installed IngressClasses and Ingress addresses\nkubectl get ingressclass\nkubectl get ingress -A",
+    "keyTakeaways": [
+      "An `Ingress` YAML is declarative intent; the Ingress Controller is the software enforcing it.",
+      "Distinguish maintained F5 `nginxinc/kubernetes-ingress` from archived community `kubernetes/ingress-nginx` (archived March 2026).",
+      "On EKS/AKS/GKE, cloud-native controllers (e.g., AWS LB Controller, GKE Ingress) map Ingress directly to managed L7 LBs."
+    ]
+  },
+  "s07-l25": {
+    "summary": "A `LoadBalancer` Service operates at Layer 4 and provisions one dedicated cloud load balancer and IP per Service, whereas an `Ingress` operates at Layer 7 and routes multiple microservices by hostname and path through a single shared load balancer with TLS termination.",
+    "answer": "• **OSI layer & protocols**: `LoadBalancer` is **L4 (TCP/UDP)**—ideal for non-HTTP workloads like databases, MQTT, gRPC-over-TCP passthrough, or custom binary protocols. `Ingress` is **L7 (HTTP/HTTPS)**—it understands hosts, URL paths, and TLS termination.\n• **Cost & footprint**: 20 microservices as `LoadBalancer` Services = 20 cloud LBs and 20 public IPs (higher cost, more DNS/firewall rules). 20 microservices behind `Ingress` = **1** cloud LB backing the Ingress Controller (or **1** shared ALB on EKS / HTTP(S) LB on GKE).\n• **TLS & policy**: `LoadBalancer` usually pushes TLS down to Pods unless you configure cloud-specific LB annotations; `Ingress` centralizes TLS certs (e.g., `cert-manager`) and edge rules in one place.\n• **How they combine**: In practice, most clusters deploy **one** `type: LoadBalancer` Service in front of the Ingress Controller (or Gateway) and keep all application Services as `ClusterIP`.",
+    "keyTakeaways": [
+      "Use `LoadBalancer` for non-HTTP TCP/UDP services or as the single entry Service for an Ingress/Gateway controller.",
+      "Use `Ingress` (or Gateway API) to multiplex many HTTP/S Services behind one external IP.",
+      "Consolidating behind L7 routing cuts cloud LB costs and centralizes TLS management."
+    ]
+  },
+  "s07-l26": {
+    "summary": "These fundamentals tie together how Kubernetes organizes, configures, exposes, and scales real workloads: labels and selectors wire objects together, declarative YAML drives GitOps, namespaces isolate teams, Gateway API modernizes routing, and HPA/VPA/Cluster Autoscaler (or Karpenter) automate capacity.",
+    "answer": "• **Wiring & manifests**: **Labels** tag resources with arbitrary key/value metadata; **selectors** let `Deployment`s and `Service`s dynamically find matching Pods inside cleanly structured YAML manifests.\n• **Declarative operations**: Treating YAML in Git as the source of truth (`kubectl apply` / GitOps) gives idempotent deployments, drift detection, and predictable rollbacks.\n• **Isolation**: **Namespaces** provide logical boundaries for environments, teams, RBAC, `ResourceQuota`s, and `NetworkPolicy` scoping.\n• **Modern traffic & scaling**: **Gateway API** supersedes Ingress with role-oriented, multi-protocol, cross-namespace routing, while **HPA**, **VPA**, and **Cluster Autoscaler / Karpenter** automate Pod count, Pod sizing, and node count.",
+    "keyTakeaways": [
+      "Labels + selectors are the glue connecting Deployments, ReplicaSets, Services, and NetworkPolicies.",
+      "Declarative manifests + namespaces form the foundation for multi-team GitOps platforms.",
+      "Gateway API handles L4/L7 routing while HPA/VPA/Cluster Autoscaler or Karpenter handle elasticity."
+    ]
+  },
+  "s07-l27": {
+    "summary": "Labels are key/value metadata pairs attached to Kubernetes objects so controllers, Services, and operators can logically group, select, target, and filter resources—for example by app, version, environment, or owning team.",
+    "answer": "• **Dynamic wiring**: Unlike hardcoded lists, `Deployment`s, `ReplicaSet`s, `Service`s, `PodDisruptionBudget`s, and `NetworkPolicy` rules all use label selectors to dynamically discover which Pods they govern.\n• **Release & traffic strategies**: Labels like `app: checkout`, `version: v2`, or `track: canary` distinguish revisions for blue/green cutovers, troubleshooting, and targeted rollouts.\n• **Operations & governance**: Adding standardized labels (`app.kubernetes.io/name`, `team: payments`, `env: prod`, `cost-center: fin`) enables fast `kubectl` filtering, monitoring dashboards, chargeback/FinOps reporting (e.g., Kubecost/OpenCost), and admission policies.\n• **Labels vs Annotations**: Use **labels** for identifying/selecting objects (short, valid characters, indexed for queries). Use **annotations** for non-identifying metadata (build SHAs, controller config hints, Prometheus scrape notes, IAM role ARNs).",
+    "code": "# Filter Pods across the cluster by multiple labels\nkubectl get pods -A -l app=currency-exchange,env=prod --show-labels",
+    "keyTakeaways": [
+      "Labels are indexed key/value pairs used for selection and grouping; annotations store non-selector metadata.",
+      "Adopt standard `app.kubernetes.io/*` and `team`/`cost-center` labels early for FinOps and observability.",
+      "Changing a Pod's labels can immediately detach it from its `Service` or `ReplicaSet`—treat selector labels carefully."
+    ]
+  },
+  "s07-l28": {
+    "summary": "A `Deployment` YAML has four top-level blocks—`apiVersion`, `kind`, `metadata`, and `spec`—where `spec` defines `replicas`, the `selector` matching Pod labels, update `strategy`, and the `template` describing each Pod's containers, images, ports, resources, env vars, and health probes.",
+    "answer": "• **`apiVersion` & `kind`**: `apps/v1` and `Deployment` tell `kube-apiserver` which schema version to validate against.\n• **`metadata`**: Holds the object `name`, `namespace`, and organizing `labels`/`annotations`.\n• **`spec.replicas` & `spec.selector`**: Sets desired Pod count and `matchLabels`—which **must** match `spec.template.metadata.labels` (and `spec.selector` is immutable after creation).\n• **`spec.template`**: Contains the Pod spec: `containers` with pinned image tags/digests, `ports`, `env`/`envFrom` (`ConfigMap`/`Secret`), CPU/memory `resources.requests` and `limits`, plus `readinessProbe` (traffic gating) and `livenessProbe` (restart on deadlock).",
+    "code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: currency-exchange\n  namespace: prod\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: currency-exchange\n  template:\n    metadata:\n      labels:\n        app: currency-exchange\n        version: v1\n    spec:\n      containers:\n        - name: app\n          image: ghcr.io/acme/currency-exchange:1.4.2\n          ports:\n            - containerPort: 8000\n          resources:\n            requests: { cpu: \"100m\", memory: \"256Mi\" }\n            limits: { memory: \"512Mi\" }\n          readinessProbe:\n            httpGet: { path: /health/ready, port: 8000 }\n          livenessProbe:\n            httpGet: { path: /health/live, port: 8000 }",
+    "keyTakeaways": [
+      "`spec.selector.matchLabels` must be a subset of `spec.template.metadata.labels`.",
+      "Always pin immutable image tags (never `:latest`) and define `requests` plus readiness/liveness probes.",
+      "`spec.selector` is immutable after creation—changing it requires recreating the Deployment."
+    ]
+  },
+  "s07-l29": {
+    "summary": "A `Service` YAML declares `apiVersion: v1` and `kind: Service`, uses `spec.selector` to pick backend Pods matching labels like `app: currency-exchange` and `version: v1`, maps incoming `port: 8000` to container `targetPort: 8000`, and sets `spec.type: LoadBalancer` to expose it via a cloud LB.",
+    "answer": "• **Core fields**: `apiVersion: v1`, `kind: Service`, and `metadata` (`name`, `namespace`, optional cloud annotations for EKS NLB internal mode, AKS LB SKU, or GKE NEG/internal LB).\n• **`spec.type: LoadBalancer`**: Requests a cloud load balancer in EKS/AKS/GKE; omit (or set `ClusterIP`) when fronting the Service via Ingress or Gateway API.\n• **`spec.selector`**: Matches **all** specified key/value pairs using logical AND—here only Pods carrying both `app: currency-exchange` AND `version: v1` receive traffic.\n• **`spec.ports`**: `port: 8000` is what clients call; `targetPort: 8000` is the port listening inside the container (can also reference a named container port). Always verify `targetPort` matches the app's bind port or requests will fail with connection refused.",
+    "code": "apiVersion: v1\nkind: Service\nmetadata:\n  name: currency-exchange\nspec:\n  type: LoadBalancer\n  selector:\n    app: currency-exchange\n    version: v1\n  ports:\n    - name: http\n      protocol: TCP\n      port: 8000\n      targetPort: 8000",
+    "keyTakeaways": [
+      "Multiple keys in `spec.selector` use AND logic—every listed label must exist on the Pod.",
+      "`port` is the Service port clients dial; `targetPort` is the container port receiving the traffic.",
+      "If `kubectl get endpointslices -l kubernetes.io/service-name=currency-exchange` is empty, check selector typos and readiness probes."
+    ]
+  },
+  "s07-l30": {
+    "summary": "Selectors are queries that match Pods (or nodes) by their labels so `Deployment`s know which Pods to manage and `Service`s know where to route traffic—using simple equality via `matchLabels` or set-based logic (`In`, `NotIn`, `Exists`, `DoesNotExist`) via `matchExpressions`.",
+    "answer": "• **Equality-based (`matchLabels` / `Service.spec.selector`)**: Checks exact key=value pairs ANDed together. Example: `app: demo` + `version: v1` selects only `v1` Pods, while dropping `version` routes across both `v1` and `v2`.\n• **Set-based (`matchExpressions`)**: Supported on `Deployment`, `ReplicaSet`, `Job`, `NetworkPolicy`, and node/Pod affinity rules (note: `Service.spec.selector` only supports equality-based `matchLabels`). Example: `version In [v1, v2]` or `env NotIn [dev]`.\n• **Traffic routing precision**: During blue/green cutovers, updating a Service's selector from `version: v1` to `version: v2` shifts traffic instantly without recreating Pods.\n• **Overlap hazard**: Never give two separate `Deployment`s overlapping selectors—both controllers will fight over the same Pods and cause erratic scaling.",
+    "code": "selector:\n  matchLabels:\n    app: demo\n  matchExpressions:\n    - key: version\n      operator: In\n      values: [v1, v2]",
+    "keyTakeaways": [
+      "`Service.spec.selector` supports equality matching only; `Deployment`/`NetworkPolicy`/affinity also support `matchExpressions`.",
+      "Changing a Service selector enables instant blue/green cutovers between `v1` and `v2` Pods.",
+      "Ensure two Deployments never share overlapping selectors in the same namespace."
+    ]
+  },
+  "s07-l31": {
+    "summary": "In the declarative approach, you describe *what* the cluster should look like in YAML or JSON manifests—not *how* to get there step by step—and Kubernetes controllers continuously reconcile the actual cluster state to match when you run `kubectl apply`.",
+    "answer": "• **Desired state vs imperative steps**: Instead of running `kubectl create`, `kubectl scale`, and `kubectl set image` manually in sequence, you edit the manifest (`replicas: 5`, `image: app:v2`) and run `kubectl apply -f`.\n• **How `kubectl apply` works**: Classic client-side apply calculates a three-way strategic merge patch comparing your local file, the live cluster object, and the `last-applied-configuration` annotation. Modern **Server-Side Apply** (`--server-side`) moves field-ownership tracking (`managedFields`) to `kube-apiserver` for safer conflict detection across controllers and GitOps tools.\n• **Continuous reconciliation**: Controllers don't stop after `apply` succeeds—if a node dies or someone deletes a Pod, the control loop automatically restores the declared state.\n• **Single source of truth**: Manifests stored in Git feed CI/CD or GitOps controllers (**Argo CD**, **Flux**), eliminating manual drift.",
+    "code": "# Declarative apply (and modern Server-Side Apply variant)\nkubectl apply -f ./manifests/\nkubectl apply --server-side -f ./manifests/",
+    "keyTakeaways": [
+      "Declarative defines the target end state; imperative defines one-off commands.",
+      "Kubernetes controllers constantly reconcile actual state back to desired state.",
+      "Prefer Server-Side Apply (`--server-side`) in multi-controller or GitOps pipelines to avoid field-ownership conflicts."
+    ]
+  },
+  "s07-l32": {
+    "summary": "The declarative approach matters because it makes deployments idempotent, auditable in Git, easily rolled back, and consistent across environments—turning fragile manual scripts into reproducible, self-correcting infrastructure.",
+    "answer": "• **Idempotency**: Running `kubectl apply` once or ten times with the same manifest produces the exact same cluster state with no duplicate-resource errors.\n• **GitOps & auditability**: Pull requests capture *who* changed *what*, *when*, and *why*—enabling code review, policy checks (OPA Gatekeeper / Kyverno), and compliance trails before anything touches EKS, AKS, or GKE.\n• **Fast, clean rollbacks**: Reverting a Git commit restores the prior known-good YAML across Deployments, Services, and ConfigMaps together—not just a single container image tag.\n• **Predictable environments**: Using **Kustomize** overlays or **Helm** charts, the same declarative base drives `dev`, `staging`, and `prod` with minimal drift.",
+    "keyTakeaways": [
+      "Idempotent `kubectl apply` eliminates fragile ordering bugs found in imperative scripts.",
+      "Version-controlled YAML unlocks PR reviews, automated policy checks, and Git-revert rollbacks.",
+      "Pair declarative bases with Helm or Kustomize to keep dev, staging, and prod aligned."
+    ]
+  },
+  "s07-l33": {
+    "summary": "Namespaces are virtual clusters inside a physical Kubernetes cluster that logically partition resources for teams, applications, or environments—enabling scoped RBAC, `ResourceQuota`s, `LimitRange`s, and `NetworkPolicy` isolation.",
+    "answer": "• **Default behavior**: Every resource belongs to a namespace (unless cluster-scoped, like `Node`, `PersistentVolume`, or `ClusterRole`). If you omit `metadata.namespace`, `kubectl` targets `default` (or your active context's namespace).\n• **Built-in namespaces**: `default` (initial workspace), `kube-system` (control-plane add-ons like CoreDNS and `kube-proxy`), `kube-public` (cluster-wide readable info), and `kube-node-lease` (lightweight node heartbeats).\n• **Why teams use them**:\n  • **Naming isolation**: `orders-api` can exist independently in `dev`, `staging`, and `prod`.\n  • **Access control**: Grant team RBAC `RoleBinding`s scoped strictly to their namespace.\n  • **Resource governance**: Cap CPU/memory/Pod counts with `ResourceQuota` and set defaults via `LimitRange`.\n  • **Network segmentation**: Apply default-deny `NetworkPolicy` rules between tenant namespaces.\n• **Important caveat**: Namespaces are **soft** multi-tenancy—they share worker nodes, kernel, and control plane, so hostile workloads need stronger boundaries (dedicated clusters, node pools, or gVisor/Kata).",
+    "keyTakeaways": [
+      "Most workload objects are namespaced; `Node`, `Namespace`, `PersistentVolume`, and `StorageClass` are cluster-scoped.",
+      "Namespaces scope names, RBAC, `ResourceQuota`, `LimitRange`, and `NetworkPolicy`—not hardware isolation.",
+      "Never deploy application workloads into `kube-system`."
+    ]
+  },
+  "s07-l34": {
+    "summary": "Namespaces shape everyday workflows: resources without a namespace land in `default`, cross-namespace calls require `<service>.<namespace>` or the full FQDN `<service>.<namespace>.svc.cluster.local`, and `kubectl` needs `-n <namespace>` (or a context switch) to inspect non-default workloads.",
+    "answer": "• **Default namespace creation**: New clusters start with `default`, `kube-system`, `kube-public`, and `kube-node-lease`. Custom namespaces must exist before applying namespaced manifests (`kubectl create ns payments` or declarative `kind: Namespace`).\n• **Cross-namespace service discovery**: Note the real DNS format is `service-name.namespace.svc.cluster.local` (using `svc`, not `sec`). Inside `checkout`, calling `payments` fails unless it qualifies `payments.billing` or `payments.billing.svc.cluster.local`.\n• **Everyday `kubectl` usage**: Pass `-n <ns>` for targeted commands, `-A` (`--all-namespaces`) to list cluster-wide, or pin a namespace in your kubeconfig context (`kubectl config set-context --current --namespace=billing`) to avoid mistakes. Deleting a namespace deletes **every** resource inside it!\n• **Cross-namespace guardrails**: By default, Pods *can* talk across namespaces—add `NetworkPolicy` rules to enforce isolation, and remember `Secret`s/`ConfigMap`s cannot be mounted across namespaces directly.",
+    "code": "kubectl create namespace billing\nkubectl config set-context --current --namespace=billing\nkubectl get pods -n billing\nkubectl get svc -A",
+    "keyTakeaways": [
+      "Correct Kubernetes Service FQDN is `<service>.<namespace>.svc.cluster.local` (`svc`, not `sec`).",
+      "Namespaces do NOT block cross-namespace network traffic by default—enforce `NetworkPolicy` if required.",
+      "Deleting a namespace cascades and wipes every resource inside it; be deliberate in production."
+    ]
+  },
+  "s07-l35": {
+    "summary": "Gateway API exists to replace the aging `Ingress` API with an expressive, standardized, multi-protocol (`HTTP`, `HTTPS`, `gRPC`, `TCP`, `TLS`, `UDP`) routing specification built around clear role separation between platform operators and application developers.",
+    "answer": "• **Solving Ingress limitations**: `Ingress` only covers basic HTTP/S routing, forcing teams into fragile, vendor-specific annotations (for canary weights, header rewriting, retries, timeouts, and mTLS) that broke portability across controllers.\n• **Role-oriented resource model**:\n  • `GatewayClass` (**Infrastructure Provider**): Defines the controller implementation (e.g., F5 NGINX Gateway Fabric, Envoy Gateway, AWS/Azure/GKE Gateway).\n  • `Gateway` (**Cluster Operator**): Provisions the shared listener, ports, and TLS certs inside an `infra` namespace.\n  • `HTTPRoute` / `GRPCRoute` (**Application Developer**): Owns app-level routing, header/query matching, traffic splitting, and filters inside the team's own namespace.\n• **Multi-protocol & extensibility**: Supports standard-channel `HTTPRoute`/`GRPCRoute` (plus experimental-channel `TCPRoute`, `TLSRoute`, `UDPRoute`), native weighted traffic splitting, cross-namespace `ReferenceGrant` security, and standardized status conditions.",
+    "keyTakeaways": [
+      "Gateway API eliminates vendor-specific Ingress annotation sprawl with typed, portable route specs.",
+      "It separates ownership across `GatewayClass` (infra), `Gateway` (platform), and `HTTPRoute` (app teams).",
+      "Standard channel covers `GatewayClass`, `Gateway`, `HTTPRoute`, `GRPCRoute`; L4 routes (`TCP`/`UDP`/`TLS`) live in the experimental channel."
+    ]
+  },
+  "s07-l36": {
+    "summary": "In multi-tenant Gateway API routing, the platform team deploys one shared `Gateway` in an `infra` namespace with explicit `allowedRoutes` rules, while each app team manages its own `HTTPRoute` in its team namespace that attaches to that shared `Gateway`—powered by a controller like F5 NGINX Gateway Fabric or Envoy Gateway.",
+    "answer": "• **Shared listener (`infra` namespace)**: Platform engineers own the `Gateway` (e.g., `shared-gw`), TLS certificates, and cloud load balancer—setting `allowedRoutes.namespaces.from: Selector` (matching e.g., `gateway-access: \"true\"`) so only approved namespaces can attach.\n• **Independent team routes**: Team A creates `HTTPRoute` for `orders.example.com` in namespace `team-orders`, and Team B creates `HTTPRoute` for `billing.example.com` in namespace `team-billing`, each specifying `parentRefs` pointing to `shared-gw` in `infra`.\n• **Cross-namespace safety**: Neither team can touch the shared LB, TLS keys, or the other team's routes. If a route references a backend `Service` in yet another namespace, a `ReferenceGrant` must explicitly permit it.\n• **Controller portability**: The exact same pattern works with **F5 NGINX Gateway Fabric**, **Envoy Gateway**, **Cilium Gateway API**, **GKE Gateway Controller**, **AWS Gateway API Controller (VPC Lattice)**, or **AKS Application Gateway for Containers**.",
+    "code": "apiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\nmetadata:\n  name: shared-gw\n  namespace: infra\nspec:\n  gatewayClassName: nginx\n  listeners:\n    - name: https\n      protocol: HTTPS\n      port: 443\n      allowedRoutes:\n        namespaces:\n          from: Selector\n          selector:\n            matchLabels: { gateway-access: \"true\" }\n---\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: orders-route\n  namespace: team-orders\nspec:\n  parentRefs:\n    - name: shared-gw\n      namespace: infra\n  hostnames: [\"orders.example.com\"]\n  rules:\n    - backendRefs:\n        - name: orders-svc\n          port: 8080",
+    "keyTakeaways": [
+      "One shared `Gateway` in `infra` cuts cloud LB cost while letting teams self-serve `HTTPRoute`s.",
+      "`allowedRoutes` controls which namespaces can attach; `ReferenceGrant` controls cross-namespace backend references.",
+      "RBAC isolates TLS certs and listener ports from application teams."
+    ]
+  },
+  "s07-l37": {
+    "summary": "Gateway API differs from Ingress in four main ways: it supports multi-protocol routing beyond HTTP/S, replaces flat single-object ownership with role-separated resources (`GatewayClass`/`Gateway`/`*Route`), builds in native multi-namespace routing and traffic splitting without custom annotations, and reports rich standardized status conditions.",
+    "answer": "• **Protocol coverage**: `Ingress` handles HTTP/HTTPS only; Gateway API covers HTTP/HTTPS/gRPC natively (standard channel) plus TCP, TLS passthrough, and UDP (experimental channel).\n• **Role separation**: With `Ingress`, one object mixes LB config, TLS, and app paths—creating ownership conflicts. Gateway API splits infrastructure (`GatewayClass`/`Gateway`) from app routing (`HTTPRoute`/`GRPCRoute`).\n• **Feature portability**: Canary weights (`weight: 90` / `weight: 10`), header matching, request mirroring, redirects, and timeouts are first-class typed fields instead of controller-specific annotations (like archived `nginx.ingress.kubernetes.io/*` annotations).\n• **Multi-tenancy & observability**: Built-in `allowedRoutes` and `ReferenceGrant` govern cross-namespace sharing securely, and detailed `status.conditions` tell operators cleanly whether a route was `Accepted` and `ResolvedRefs` succeeded.",
+    "keyTakeaways": [
+      "Ingress is frozen and annotation-heavy; Gateway API is the actively evolved Kubernetes standard.",
+      "Native traffic splitting, header matching, and `ReferenceGrant` eliminate controller lock-in.",
+      "Rich `status.conditions` make diagnosing broken routes far faster than debugging Ingress."
+    ]
+  },
+  "s07-l38": {
+    "summary": "Kubernetes provides three complementary scaling layers: **HPA** scales the *number of Pod replicas* out/in, **VPA** adjusts *per-Pod CPU and memory requests* up/down, and **Cluster Autoscaler** (or **Karpenter**) scales the *number of worker nodes*—keeping apps responsive while avoiding wasted cloud spend.",
+    "answer": "• **Pod-level horizontal (`HPA`)**: Adds or removes Pod replicas based on CPU, memory, or custom/external metrics (e.g., queue depth via **KEDA** / Prometheus Adapter). Best default for stateless microservices.\n• **Pod-level vertical (`VPA`)**: Analyzes historical resource usage and adjusts container CPU/memory `requests` (and proportionally `limits`) to right-size Pods—useful for single-instance or hard-to-shard workloads, or in `Off` mode to generate sizing recommendations.\n• **Node-level (`Cluster Autoscaler` / `Karpenter`)**: Watches for `Pending` unschedulable Pods and provisions cloud compute (EC2/ASG, Azure VMSS, GCP MIG, or direct nodes via Karpenter), then consolidates underutilized nodes safely.\n• **How they work together**: Traffic spikes -> **HPA** adds Pod replicas -> Pods turn `Pending` if nodes fill up -> **Cluster Autoscaler / Karpenter** adds nodes automatically. Never run HPA and VPA against the *same* metric (CPU/memory) simultaneously.",
+    "keyTakeaways": [
+      "HPA = more/fewer Pods; VPA = bigger/smaller Pods; Cluster Autoscaler/Karpenter = more/fewer nodes.",
+      "Combine HPA + node autoscaling for elastic stateless services on EKS, AKS, and GKE.",
+      "Pair VPA (`Off` recommendation mode) with HPA if you want right-sizing insights without conflicting autoscalers."
+    ]
+  },
+  "s07-l39": {
+    "summary": "Horizontal Pod Autoscaler (`HPA`) automatically adjusts a `Deployment` or `StatefulSet`'s replica count between `minReplicas` and `maxReplicas` to keep observed metrics—such as average CPU/memory utilization or custom queue depth—near your target percentage.",
+    "answer": "• **Prerequisites**: Built-in CPU/memory scaling requires `metrics-server` running in the cluster **and** every container in the target Pod must define `resources.requests` (utilization is calculated as `currentUsage / request`).\n• **Scaling math**: `desiredReplicas = ceil[currentReplicas * (currentMetricValue / desiredMetricValue)]`, smoothed by `behavior` stabilization windows (default scale-down window is 5 minutes to prevent flapping).\n• **Custom & external metrics**: With `autoscaling/v2`, HPA can also scale on HTTP RPS, Kafka lag, or SQS/Service Bus/Pub/Sub queue depth via Prometheus Adapter or **KEDA**.\n• **Deployment best practice**: When an HPA owns a `Deployment`, omit hardcoded `spec.replicas` from your Git manifest so CI/CD or GitOps doesn't fight the autoscaler.",
+    "code": "apiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: orders-hpa\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: orders-api\n  minReplicas: 2\n  maxReplicas: 10\n  metrics:\n    - type: Resource\n      resource:\n        name: cpu\n        target: { type: Utilization, averageUtilization: 50 }\n    - type: Resource\n      resource:\n        name: memory\n        target: { type: Utilization, averageUtilization: 50 }",
+    "keyTakeaways": [
+      "HPA needs `metrics-server` AND `resources.requests` defined on the target containers.",
+      "Utilization targets are ratios against `requests`, never `limits`.",
+      "Note: avoid scaling purely on memory for JVMs/caches that rarely release allocated heap; tune `behavior` to prevent flapping."
+    ]
+  },
+  "s07-l40": {
+    "summary": "Vertical Pod Autoscaler (`VPA`) right-sizes individual Pods by automatically adjusting their CPU and memory `requests` (and proportionally `limits`) based on historical and live usage—without changing the number of replicas.",
+    "answer": "• **Three components**: Installed separately (not built into core Kubernetes), VPA consists of the **Recommender** (watches usage via `metrics-server` and historical data), the **Updater** (evicts Pods needing resizing when allowed), and the **Admission Controller** (injects recommended `requests` when Pods are created).\n• **Update modes**:\n  • `Off`: Only writes recommendations to `status`—safest starting point to right-size manifests via GitOps.\n  • `Initial`: Applies recommendations only at Pod creation time (no eviction).\n  • `Recreate` / `Auto`: Evicts and recreates Pods when requests drift significantly (classic VPA requires Pod eviction; newer Kubernetes clusters with **in-place Pod vertical scaling** enable resizing without restarts where supported).\n• **Caution**: Respect `PodDisruptionBudget`s and never set `minAllowed`/`maxAllowed` wider than your largest node size, or Pods will turn `Pending`.",
+    "code": "apiVersion: autoscaling.k8s.io/v1\nkind: VerticalPodAutoscaler\nmetadata:\n  name: legacy-worker-vpa\nspec:\n  targetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: legacy-worker\n  updatePolicy:\n    updateMode: \"Off\"   # Start safely with recommendations only\n  resourcePolicy:\n    containerPolicies:\n      - containerName: \"*\"\n        minAllowed: { cpu: \"100m\", memory: \"128Mi\" }\n        maxAllowed: { cpu: \"2\", memory: \"4Gi\" }",
+    "keyTakeaways": [
+      "VPA is an add-on with Recommender, Updater, and Admission Controller components.",
+      "Start in `updateMode: Off` to inspect recommendations before letting VPA evict production Pods.",
+      "Set `minAllowed`/`maxAllowed` so VPA never recommends more resources than a worker node can fit."
+    ]
+  },
+  "s07-l41": {
+    "summary": "HPA scales **out** by adding or removing identical Pod replicas to handle changing live traffic, while VPA scales **up** by adjusting each individual Pod's CPU and memory `requests` based on historical usage—so you should never point both at the same metric simultaneously.",
+    "answer": "• **Scaling dimension**: **HPA** changes replica count (ideal for stateless web APIs and high availability). **VPA** changes per-Pod resource allocation (ideal for stateful/singleton jobs, batch processors, or right-sizing over-provisioned workloads).\n• **Signals & speed**: HPA reacts rapidly (seconds to a minute) to live CPU, memory, or custom metrics (RPS, queue depth). VPA analyzes longer-term historical usage percentiles to eliminate wasted slack or prevent OOMKills.\n• **Disruption profile**: HPA scales without restarting existing Pods (zero disruption). Classic VPA `Auto`/`Recreate` evicts and recreates Pods to apply new requests (unless using `Off`, `Initial`, or newer in-place Pod resizing).\n• **Conflict rule**: Running HPA and VPA on **CPU/memory together** causes a feedback loop (VPA raises requests -> HPA sees lower % utilization -> HPA scales down replicas). You *can* combine them safely if VPA runs in `Off` mode, OR if HPA scales on **custom metrics** (e.g., RPS/queue lag) while VPA tunes CPU/memory.",
+    "keyTakeaways": [
+      "HPA = horizontal replica elasticity for live load; VPA = vertical resource right-sizing from historical usage.",
+      "Never let HPA and VPA both react to CPU/memory on the same Deployment.",
+      "Safe pairing: VPA (`Off` mode) for rightsizing insights + HPA for live autoscaling, or HPA on RPS + VPA on CPU/mem."
+    ]
+  },
+  "s07-l42": {
+    "summary": "Cluster Autoscaler automatically adjusts the number of worker nodes in your cluster by scaling node groups **up** whenever Pods are `Pending` due to insufficient capacity, and scaling **down** underutilized nodes by safely draining their workloads onto other nodes.",
+    "answer": "• **Does NOT use Metrics Server**: Unlike HPA/VPA, Cluster Autoscaler scales purely on **scheduling demand**—specifically unschedulable `Pending` Pods (CPU/memory/GPU/affinity constraints) rather than raw CPU utilization percentages.\n• **Scale-up path**: Simulates whether adding a node from an existing cloud node group (**AWS ASG / EKS Managed Node Group**, **Azure AKS VMSS**, **GCP GKE MIG**) would let the `Pending` Pod schedule; if so, it calls the cloud API to add nodes.\n• **Scale-down path**: Periodically checks nodes below a utilization threshold (default ~50% of *requested* capacity) for a sustained window (default 10 min). If all Pods can move elsewhere—and `PodDisruptionBudget`s, `local storage`, and `safe-to-evict` annotations permit—it cordons, drains, and deletes the node.\n• **Best practice**: Keep node groups homogeneous per AZ, define accurate `requests` on all Pods, and configure `PodDisruptionBudget`s so drains stay safe.",
+    "keyTakeaways": [
+      "Cluster Autoscaler reacts to `Pending` unschedulable Pods, not raw CPU% metrics.",
+      "It integrates with cloud node groups (AWS ASG, Azure VMSS, GCP MIG) to add/remove VMs.",
+      "Pods with no PDB safety, local host storage, or `safe-to-evict: \"false\"` can block scale-down."
+    ]
+  },
+  "s07-l43": {
+    "summary": "HPA adjusts **Pod replica count** (built-in, needs `metrics-server`), VPA adjusts **per-Pod CPU/memory requests** (add-on, needs `metrics-server`), and Cluster Autoscaler adjusts **worker node count** (add-on/cloud-integrated, reacts to `Pending` Pods)—covering three distinct layers of capacity.",
+    "answer": "• **HPA (Horizontal)**: Scope = *number of Pods* | Trigger = live CPU, memory, or custom/external metrics | Dependency = `metrics-server` (built-in controller) | Disruption = none on scale-out.\n• **VPA (Vertical)**: Scope = *CPU/memory requests per Pod* | Trigger = historical utilization percentiles | Dependency = `metrics-server` + VPA controller | Disruption = Pod restart on `Auto`/`Recreate` (none in `Off`/`Initial` or with in-place resize).\n• **Cluster Autoscaler (Node-level)**: Scope = *number of worker nodes* | Trigger = unschedulable `Pending` Pods & underutilized nodes | Dependency = cloud IAM + node groups (AWS ASG, Azure VMSS, GCP MIG) — **no** `metrics-server` needed | Disruption = controlled cordon/drain obeying PDBs.\n• **Layering in production**: HPA handles sudden traffic bursts; Cluster Autoscaler (or Karpenter) supplies nodes when HPA fills the cluster; VPA (`Off` mode) continuously keeps `requests` honest so both HPA math and scheduler bin-packing stay accurate.",
+    "keyTakeaways": [
+      "HPA = Pod count; VPA = Pod size; Cluster Autoscaler = Node count.",
+      "HPA and VPA depend on `metrics-server`; Cluster Autoscaler depends on scheduler `Pending` state and cloud node groups.",
+      "Together they balance availability (fast scale-out) and FinOps efficiency (right-sized Pods and consolidated nodes)."
+    ]
+  },
+  "s07-l44": {
+    "summary": "The main alternatives to Cluster Autoscaler are **Karpenter**—which provisions right-sized nodes directly from cloud APIs in seconds with strong Spot support and consolidation—and fully managed node-less platforms like **GKE Autopilot**, **AWS EKS Fargate**, and **EKS Auto Mode**.",
+    "answer": "• **Karpenter (AWS EKS & AKS Node Autoprovisioning)**: Bypasses pre-configured node groups (ASGs/VMSS) entirely. Using `NodePool` and `EC2NodeClass` CRDs, it inspects exact `Pending` Pod constraints (CPU, memory, GPU, arch, AZ, Spot/On-Demand) and launches right-sized instances directly in seconds, plus aggressively consolidates fragmented nodes to cut spend.\n• **GKE Autopilot & GKE Node Auto-Provisioning**: Autopilot eliminates node management completely—Google provisions, patches, secures, and scales nodes automatically and bills strictly per Pod `requests`.\n• **AWS EKS Fargate & EKS Auto Mode**: Fargate runs each Pod in an isolated serverless microVM (zero node ops, slower cold starts, no DaemonSets). **EKS Auto Mode** builds Karpenter-style managed compute, storage, and networking directly into EKS.\n• **Azure AKS alternatives**: **AKS Node Autoprovisioning (NAP)** brings managed Karpenter to AKS, while **Virtual Nodes** (Azure Container Instances) burst stateless Pods serverless-style.\n• **When to stick with Cluster Autoscaler**: Strict pre-approved fixed instance fleets, air-gapped/on-prem VM providers, or legacy clusters where node groups are already tightly standardized.",
+    "keyTakeaways": [
+      "Karpenter outperforms Cluster Autoscaler on boot speed, bin-packing, Spot diversification, and node consolidation.",
+      "GKE Autopilot, EKS Fargate, and EKS Auto Mode trade low-level node control for dramatically lower operational toil.",
+      "AKS offers Karpenter-based Node Autoprovisioning (NAP) alongside classic VMSS Cluster Autoscaler."
+    ]
+  }
+}

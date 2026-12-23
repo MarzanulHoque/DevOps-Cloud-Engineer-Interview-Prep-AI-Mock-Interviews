@@ -1,0 +1,182 @@
+[
+  {
+    "id": "s01-l01",
+    "voice": "en-US-AriaNeural",
+    "rate": "+6%",
+    "hook": "Welcome! Think of cloud and DevOps interviews less like a trivia quiz and more like explaining how modern apps actually stay alive.",
+    "analogy": "Imagine preparing to be an airport air-traffic controller: you don't need to memorize every bolt on the plane, you just need to know how runways, radar, schedules, and safety checks work together.",
+    "example": "In a single interview round you might explain how Git triggers CI/CD, Docker packs the app, Kubernetes scales it, Terraform builds AWS/Azure/GCP infrastructure, and observability catches a slow checkout endpoint.",
+    "takeaway": "Master the core concepts across DevOps, Docker, Kubernetes, Multi-Cloud, Terraform, and Git — then practice saying them clearly with real examples.",
+    "script": "Welcome! Here is the best secret to cracking cloud and DevOps interviews: stop memorizing textbook definitions like a robot, and start explaining concepts like a calm engineer telling a story. Think of yourself like an airport air-traffic controller. You don't need to memorize every screw inside the jet engine — you need to understand how runways, radar, takeoff schedules, and safety checks all fit together. That's exactly how this roadmap works! We'll walk through DevOps fundamentals, Docker containers, Kubernetes orchestration, managed services across AWS, Azure, and Google Cloud, Infrastructure as Code with Terraform, and everyday Git workflows. Picture a real interview question: How does code reach users safely? You'll breeze through it — Git pushes trigger CI and CD, Docker packs the app, Kubernetes scales and heals it, Terraform builds the cloud behind it, and observability watches every request. Take it one short reel at a time, speak answers out loud, and you'll walk into your interview sounding sharp and confident!"
+  },
+  {
+    "id": "s03-l08",
+    "voice": "en-US-AriaNeural",
+    "rate": "+6%",
+    "hook": "Building great Docker images is the difference between a 1-gigabyte sluggish monster and a 50-megabyte speed demon!",
+    "analogy": "Think of packing a carry-on suitcase for a weekend trip: pack only what you actually wear, keep heavy stuff organized so you don't unpack everything every time, and label it clearly.",
+    "example": "A clean Node or Go image built with Alpine or Distroless, a proper `.dockerignore`, cached dependency layers, and a multi-stage build pushes in seconds, cuts cloud storage bills, and shrinks your attack surface.",
+    "takeaway": "Small, immutable, cached, and clearly tagged images build faster, deploy faster, and stay safer.",
+    "script": "Building great Docker images is honestly a superpower! It's the difference between a clunky one-gigabyte monster that takes five minutes to deploy, and a sleek fifty-megabyte rocket that launches in a blink. Think of packing a carry-on suitcase for a weekend trip. You wouldn't stuff your entire closet, two microwaves, and a toolbox in there, right? You pack only what you actually need, put the stuff that never changes at the bottom so you don't have to repack every morning, and put a clear tag on the handle. In this mini-series on building Docker images, we'll cover every single interview favorite: Dockerfiles, choosing tiny base images, ENTRYPOINT versus CMD, ADD versus COPY, smart tagging, layer caching, multi-stage builds, .dockerignore, alternatives like Buildpacks and Jib, and the OCI open standard. Master these habits, and every image you ship to AWS ECR, Azure Container Registry, or Google Artifact Registry will be tiny, fast, and rock-solid!"
+  },
+  {
+    "id": "s03-l09",
+    "voice": "en-US-AriaNeural",
+    "rate": "+6%",
+    "hook": "What is a Dockerfile really? It's just a plain-text recipe card that builds the exact same app image every single time!",
+    "analogy": "Imagine writing down a sandwich order card for a chef: start with sourdough bread (FROM), clear the cutting board (WORKDIR), add ingredients (COPY), toast it (RUN), and serve (CMD).",
+    "example": "A Node API Dockerfile uses `FROM node:22-alpine`, sets `WORKDIR /app`, copies `package*.json`, runs `npm ci`, copies source code, exposes `3000`, and builds via `docker build -t my-api:1.0 .`.",
+    "takeaway": "A Dockerfile declares step-by-step instructions (`FROM`, `WORKDIR`, `COPY`, `RUN`, `EXPOSE`, `CMD`); `docker build` turns it into a read-only image.",
+    "script": "If an interviewer asks, 'What is a Dockerfile and how do you build an image?', keep it super simple! A Dockerfile is just a plain-text recipe card with step-by-step instructions for cooking up your app's container image. Picture a sandwich order card: first, pick the bread — that's FROM, your starting base image like Node 22 on Alpine Linux. Next, clear your workspace — that's WORKDIR /app. Put the ingredients on the counter — that's COPY. Cook or install what you need — that's RUN, like running npm ci to install packages. Label which door the customer knocks on — that's EXPOSE 3000. And write how to serve it when the container wakes up — that's CMD or ENTRYPOINT. Then run docker build dash t my-api colon 1.0 dot! Docker reads your recipe top to bottom, caches each step as a layer, and hands you a brand-new, ready-to-run image. Simple as making a sandwich!"
+  },
+  {
+    "id": "s03-l10",
+    "voice": "en-US-AriaNeural",
+    "rate": "+6%",
+    "hook": "Choosing the wrong base image is like towing a yacht just to buy groceries!",
+    "analogy": "Ubuntu is a full furnished RV with every tool onboard; Alpine is a lightweight backpack with just the essentials; Scratch is an empty plot of land with literally zero files.",
+    "example": "A tiny static Go binary runs happily on `FROM scratch` (5 MB total) or Distroless, a Python or Node service often uses `slim` or `alpine` (50-150 MB), while heavy native C libraries sometimes prefer Debian `slim` or `ubuntu` for smoother compatibility.",
+    "takeaway": "Start from the smallest official base image your app cleanly supports — smaller means faster pulls and far fewer CVEs.",
+    "script": "Choosing the wrong Docker base image is like driving a giant moving truck just to pick up a coffee! Every Dockerfile starts with a FROM line, and that choice decides your image's size, speed, and security. Picture three travel setups. First, full Ubuntu: that's like a huge furnished RV packed with a kitchen, a toolbox, and spare blankets — super easy to debug, around a hundred megabytes or more, *but* lots of extra packages that can have security bugs. Second, Alpine Linux: that's like a sleek ultralight backpack — only around five megabytes, super fast to pull, tiny attack surface! Just watch out because it uses musl instead of glibc, which occasionally trips up certain Python or C libraries. Third, Scratch or Google Distroless: basically an empty box with *no* shell and *no* package manager — just your compiled app, like a tiny Go binary! Great for production security. Easy rule: use official minimal images in production so your deployments fly and hackers have way less to exploit!"
+  },
+  {
+    "id": "s03-l12",
+    "voice": "en-US-AriaNeural",
+    "rate": "+6%",
+    "hook": "ADD vs COPY in a Dockerfile — 99% of the time, pick COPY! Here's the exact 20-second reason.",
+    "analogy": "COPY is a reliable courier who drops your box straight on the desk without touching it; ADD is an overeager assistant who also unzips bags and fetches random URLs off the street.",
+    "example": "Use `COPY app.js /app/` for local files. Only reach for `ADD` when you explicitly want automatic local `.tar.gz` extraction — and for remote downloads, prefer `RUN curl` with a checksum verification instead of `ADD <url>`.",
+    "takeaway": "Default to `COPY` because it is explicit and predictable; use `ADD` only for intentional local tar auto-extraction.",
+    "script": "ADD versus COPY in a Dockerfile — super classic interview question, super easy answer! Both copy files from your computer into the container image, so why do both exist? Picture two delivery helpers. COPY is a super predictable courier: you hand them a box, and they place that exact box right where you told them — no surprises, no magic tricks. ADD is an overeager assistant who does TWO extra secret things: first, if you hand them a local tar archive, they automatically unpack it inside the image. Second, they can download files straight from a remote URL! Sounds cool, right? Except downloading with ADD skips checksum checks and leaves behind extra layers — so best practice is to use RUN curl with a checksum check instead. That's why official Docker best practices say: ALWAYS default to COPY because it's clean, clear, and explicit. Only reach for ADD when you truly want to auto-extract a local tar archive!"
+  },
+  {
+    "id": "s03-l13",
+    "voice": "en-US-AriaNeural",
+    "rate": "+6%",
+    "hook": "Please stop deploying `:latest` to production — here's why image tagging saves your sleep!",
+    "analogy": "Using `:latest` is like labeling every folder on your computer 'final_stuff' — good luck figuring out which version worked yesterday when everything crashes!",
+    "example": "Tag images with semantic versions or Git commit SHAs like `payments-api:v2.4.1` or `payments-api:sha-9f3c2a1` during `docker build -t`, then promote that exact immutable tag from dev to staging to prod.",
+    "takeaway": "Immutable version or Git SHA tags make deployments traceable and rollbacks instant; `:latest` is risky and ambiguous in production.",
+    "script": "Please stop deploying colon latest to production! Seriously — if you mention why in an interview, hiring managers will nod right away. Picture saving your resume as 'resume_latest.pdf' fifty times over three years. When a recruiter asks which exact copy you sent last Tuesday, you have NO idea! That's the exact problem with the Docker latest tag — it's just a moving sticky note that keeps getting slapped onto newer builds, not a locked version. Instead, tag every build with something unique and permanent — like a semantic version such as payments-api colon 2.4.1, or even better, the Git commit SHA! Run docker build dash t to tag while building, or docker tag later to add a second label pointing to the exact same image. That way, staging and production run the *exact* same artifact, audits know which code is live, and if a release misbehaves at midnight, rolling back to version 2.4.0 takes two seconds flat!"
+  },
+  {
+    "id": "s03-l14",
+    "voice": "en-US-AriaNeural",
+    "rate": "+6%",
+    "hook": "Why does your Docker build take 4 minutes every time you change a single typo in one file?",
+    "analogy": "Think of a layer cake where changing the bottom sponge forces you to throw away the icing and sprinkles on top and bake everything all over again!",
+    "example": "Copy `package.json` and run `npm ci` *before* copying `src/`. When you edit a line of JavaScript, Docker reuses the cached `node_modules` layer and rebuilds in 2 seconds instead of 4 minutes!",
+    "takeaway": "Order Dockerfile instructions from least-frequently changed (OS, dependencies) to most-frequently changed (app source code) to maximize cache hits.",
+    "script": "Ever changed one tiny typo in a JavaScript file and watched Docker painfully reinstall five hundred packages for four whole minutes? Let's fix that forever! Every instruction in a Dockerfile creates a stacked layer, kind of like a wedding cake. Docker caches each layer — *but* the moment one layer changes, every single layer stacked on top of it has to be rebuilt from scratch! So if you put COPY dot dot near the top of your Dockerfile, changing even a README file busts the cache and forces npm install or pip install to run all over again. The genius fix? Put things that rarely change at the bottom, and things that change every hour at the very top! First copy just package.json and package-lock.json. Second, run npm ci — boom, cached! Third, copy the rest of your source code! Now when you tweak a button color or fix a typo, Docker skips straight past the cached dependencies and finishes your build in two seconds flat. Your CI pipeline will thank you!"
+  },
+  {
+    "id": "s03-l15",
+    "voice": "en-US-AriaNeural",
+    "rate": "+6%",
+    "hook": "Multi-stage builds are basically magic: drop your Docker image from 1 GB down to 80 MB in five lines!",
+    "analogy": "When a carpenter finishes building a dining table, they don't deliver the sawdust, table saw, and lumber truck to your living room — they only deliver the finished table!",
+    "example": "Stage 1 (`builder`) uses `node:22` to compile TypeScript and run `npm prune --omit=dev`. Stage 2 (`runtime`) uses `node:22-alpine`, copies only `dist/` and production `node_modules`, leaving compilers, dev dependencies, and build secrets behind.",
+    "takeaway": "Build in a heavy stage, run in a minimal stage — smaller images, faster scaling, fewer CVEs, and zero leftover build tools.",
+    "script": "Multi-stage Docker builds feel like pure magic! Imagine cutting a chunky one-gigabyte image down to eighty megabytes — just by adding a second FROM line. Think of a carpenter building your dining table. They need a huge workshop packed with saws, clamps, glue, and sawdust to *make* the table. Do they load all those saws and sawdust piles into your dining room when it's done? Of course not! They bring you just the polished table! A multi-stage Dockerfile does the exact same thing. In Stage One — the builder stage — you use the big heavy SDK image to compile your code, run tests, and prune out dev dependencies with npm prune omit dev. Then in Stage Two — the runtime stage — you start fresh from a super tiny Alpine or Distroless image, and COPY only the finished compiled app from the builder stage! Result: way smaller images, lightning-fast Kubernetes pod startups, lower registry bills, and no compilers left sitting inside production for hackers to abuse!"
+  },
+  {
+    "id": "s03-l16",
+    "voice": "en-US-AriaNeural",
+    "rate": "+6%",
+    "hook": "Wait — can you edit a Docker image after it's built? Trick question!",
+    "analogy": "Think of a baked cake or a printed photograph: you can't un-bake it or edit the paper itself, you can only take a new shot or bake an updated copy.",
+    "example": "While you *can* technically tweak a running container and run `docker commit` to snapshot a new image, in production you should always update the Dockerfile in Git and rebuild so every change stays reproducible.",
+    "takeaway": "Docker images are immutable. `docker commit` works for quick debugging, but always rebuild from the Dockerfile in CI for real workloads.",
+    "script": "Trick interview question alert: 'Can you modify an existing Docker image?' The crisp answer is NO — container images are **immutable**, meaning once they're built, their layers are locked in read-only stone! Think of a printed Polaroid photo. You can't grab a mouse and click undo on the ink already on the paper — you can only draw on a copy or take a fresh photo. Now, technically, you *can* run a container from the image, shell inside, tweak a file, and run **docker commit** to freeze those edits into a brand-new image. Fine for a quick emergency experiment or debugging! *Never* do that as your normal workflow, though — because nobody remembers what you typed inside that container six weeks later. The right habit is to treat your Dockerfile as the source of truth: edit the Dockerfile in Git, rebuild a brand-new tagged image in CI, and replace the old container. That keeps everything traceable, repeatable, and bug-free!"
+  },
+  {
+    "id": "s03-l17",
+    "voice": "en-US-AriaNeural",
+    "rate": "+6%",
+    "hook": "Skipping `.dockerignore` is like accidentally packing your dirty laundry and diary into a shared work box!",
+    "analogy": "Think of it like `.gitignore`, except it guards what gets shipped to the Docker builder before `COPY . .` even runs.",
+    "example": "Excluding `node_modules`, `.git`, `.env`, `target/`, and local logs stops giant folders from slowing down every build and prevents secrets like `.env` from leaking into your image layers forever.",
+    "takeaway": "`.dockerignore` speeds up build context uploads, avoids cache busting, and prevents leaking `.env` secrets or `.git` history into images.",
+    "script": "Skipping a dot dockerignore file is like accidentally packing your dirty laundry — and your secret diary — inside a box you're mailing to a client! You already know dot gitignore keeps junk out of Git. Dot dockerignore plays the exact same bouncer role for Docker builds! Every time you run docker build, the Docker CLI first packs up your whole project folder — called the build context — and sends it to the build engine. Without dot dockerignore, it happily uploads your huge local node_modules folder, build artifacts, log files, your entire dot git history, and worst of all — your dot env file full of passwords and API keys! Even if you delete that secret in a later Dockerfile line, it STILL lives forever inside the image history! Add a simple five-line dot dockerignore excluding node_modules, dot git, dot env, logs, and target directories — your builds get blazing fast, your cache stays clean, and your secrets stay safely on your laptop!"
+  },
+  {
+    "id": "s03-l18",
+    "voice": "en-US-AriaNeural",
+    "rate": "+6%",
+    "hook": "You don't actually HAVE to write a Dockerfile anymore — meet Buildpacks and Jib!",
+    "analogy": "Writing a Dockerfile is like assembling a bicycle from parts; Buildpacks and Jib are like an automated factory line that detects your frame size and snaps the bike together for you with safety checks built in.",
+    "example": "A Java Spring Boot team uses **Jib** (Maven/Gradle plugin) to build layered OCI images without a Docker daemon, while a platform team uses **Cloud Native Buildpacks** to standardize Python, Node, and Go images across 50 repos automatically.",
+    "takeaway": "Cloud Native Buildpacks, Google Jib, ko, and rootless BuildKit/Buildah let teams create secure, consistent images without maintaining dozens of hand-written Dockerfiles.",
+    "script": "Plot twist: you don't actually *have* to hand-write a Dockerfile for every single microservice! Think about a company with fifty apps across Java, Python, and Node. Asking every team to maintain perfect Dockerfiles means fifty chances to forget non-root users, patches, or caching tricks. Writing a Dockerfile is like assembling a bike from loose parts. Tools like **Cloud Native Buildpacks** and **Jib** are an automated bike factory! Buildpacks inspect your repo, automatically spot 'Oh, this is a Node 22 app!' or 'Hey, this is Python!', apply best-practice caching, set secure defaults, and output a clean OCI image — zero Dockerfile required! And if you write Java, **Jib** plugs straight into Maven or Gradle and builds super-smart layered images without even needing a Docker daemon running! Interview bonus: mention **ko** for Go apps, and remember **BuildKit** rootless or **Buildah** are great modern daemonless builders — especially since Google's Kaniko was archived in 2025. Great way to stand out as a practical platform engineer!"
+  },
+  {
+    "id": "s03-l19",
+    "voice": "en-US-AriaNeural",
+    "rate": "+6%",
+    "hook": "Why can you build an image with Docker, store it in AWS ECR, and run it in Kubernetes without Docker installed?",
+    "analogy": "It's the USB-C plug of containers! One open rulebook means chargers, phones, and laptops from totally different companies all snap together seamlessly.",
+    "example": "Because Docker, Podman, Buildah, containerd, CRI-O, AWS ECR, Azure ACR, and Google Artifact Registry all speak the **OCI** Image, Runtime, and Distribution specs, you're never locked into one vendor.",
+    "takeaway": "OCI defines three open specs — Image, Runtime, and Distribution — ensuring containers work cleanly across tools and clouds with zero lock-in.",
+    "script": "Ever wondered how an image you built with Docker on your laptop can be stored in AWS ECR, Azure Container Registry, or Google Artifact Registry, and run inside Kubernetes without Docker even being installed on the cluster? One three-letter answer: **O-C-I** — the Open Container Initiative! Think of OCI as the USB-C standard of the container world. Before USB-C, every phone needed its own annoying proprietary charger. One shared standard let every laptop, cable, and charger click together no matter who made it! OCI defines three open blueprints. One: the **Image Spec** — what an image looks like inside. Two: the **Runtime Spec** — how a tool like runc launches and isolates a container. Three: the **Distribution Spec** — how tools push and pull images over HTTP to any registry. That's why Podman, Buildah, Docker, containerd, and Kubernetes all play nicely together with zero vendor lock-in. Remember those three words: Image, Runtime, Distribution!"
+  },
+  {
+    "id": "s03-l20",
+    "voice": "en-US-AriaNeural",
+    "rate": "+6%",
+    "hook": "Once your container image is built, how do you actually drive it day to day?",
+    "analogy": "Think of a TV remote control for your apps: power on, pause, watch what's playing, cap the volume so it doesn't wake the neighbors, and clean out old recordings.",
+    "example": "Core day-to-day commands include `docker run -d -p 8080:80`, `docker ps`, `docker logs`, `docker exec`, resource caps with `--memory` and `--cpus`, `docker stats`, and `docker system prune` to free disk space.",
+    "takeaway": "Master four buckets: running/connecting, controlling lifecycle, capping resources, and monitoring/cleaning up the host.",
+    "script": "Building an image is half the story — managing running containers day to day is where real DevOps skills shine! Picture a simple TV remote control for your software. First, powering things on and connecting: launching containers in the background, mapping ports, and hopping inside when you need to peek around. Second, controlling the lifecycle — gracefully stopping, restarting, pausing, or removing containers when you're done. Third, capping the volume so one noisy app doesn't wake the whole neighborhood — setting strict CPU and memory limits so a runaway process never crashes the server! And fourth, checking the system health and sweeping up old junk — watching live stats, reading events, checking disk usage, and pruning unused images before the disk hits one hundred percent. Nail those four buckets in your head — run, lifecycle, limits, and observability — and container management interview questions become total layups!"
+  },
+  {
+    "id": "s03-l21",
+    "voice": "en-US-AriaNeural",
+    "rate": "+6%",
+    "hook": "Let's do a super quick 30-second recap of the entire Docker image workflow from laptop to cloud!",
+    "analogy": "It's a music producer workflow: record the track (build), name the album (tag), log into Spotify (login), upload it (push), and stream it anywhere (pull & run).",
+    "example": "Run `docker login`, `docker build -t repo/app:1.0 .`, `docker push repo/app:1.0`, and on any server run `docker run -d -p 8080:8080 repo/app:1.0` — reusing cached layers at every step.",
+    "takeaway": "Memorize the five verbs: build, tag, login/push, pull, and run — powered by CLI talking to the Docker daemon.",
+    "script": "Quick thirty-second memory check! Walk through the full container image workflow like a music producer releasing a song. One: **build** — record the track from your Dockerfile recipe with docker build. Two: **tag** — give it a clear album version name like my-app colon 1.0 instead of vague colon latest. Three: **login** — prove who you are to Docker Hub, AWS ECR, Azure ACR, or Google Artifact Registry so nobody uploads junk into your private repo. Four: **push** — upload only the *new* layers to the registry, saving huge bandwidth thanks to caching! Five: **pull and run** — on any server or cloud machine, docker run grabs any missing layers and boots the live container instantly. Behind the scenes, remember your CLI is just sending clean API calls to the Docker daemon. Build, tag, login, push, run — lock that loop in!"
+  },
+  {
+    "id": "s03-l22",
+    "voice": "en-US-AriaNeural",
+    "rate": "+6%",
+    "hook": "If you only memorize 8 Docker commands before your interview, make it these 8!",
+    "analogy": "Think of a mechanic's everyday wrench roll: you might own 200 tools, but 8 handles solve 90% of real jobs.",
+    "example": "Use `docker run -d -p 8080:80 --name web nginx` for detached servers, `docker run --rm -it alpine sh` for throwaway shells, `docker exec -it web sh` to peek inside, `docker ps -a` to inspect exited containers, and `docker system prune` to reclaim disk.",
+    "takeaway": "Know the difference between `-d` (background), `-it` (interactive terminal), `-p host:container` (port map), `--rm` (auto-cleanup), and `exec` vs `run`.",
+    "script": "Out of a hundred Docker commands, these everyday essentials handle ninety percent of real DevOps work — and interviewers test them nonstop! Think of them like a mechanic's favorite socket wrenches. **docker pull** and **docker login** grab images from public or private registries. **docker run** launches a container — remember `-d` runs it silently in the background, `-it` opens an interactive terminal, `--rm` deletes it automatically when it stops, and `-p 8080:80` maps port 8080 on your host into port 80 inside the container! **docker ps dash a** shows *all* containers, including crashed ones! **docker logs** reads what the app printed, and **docker exec dash it** lets you step inside an *already running* container without launching a second one. Finally, **docker stop**, **docker rm**, and **docker system prune** clean up unused junk before your disk fills up. Pro tip: knowing `run` starts a new container while `exec` enters an existing one is instant interview points!"
+  },
+  {
+    "id": "s03-l23",
+    "voice": "en-US-AriaNeural",
+    "rate": "+6%",
+    "hook": "One memory-hungry container can crash EVERY app on the same server unless you set these two flags!",
+    "analogy": "Think of a shared pizza night with roommates: without slice limits, one super-hungry person eats the entire pie and everyone else starves.",
+    "example": "Run `docker run --memory=\"512m\" --cpus=\"1.5\" my-api` to cap RAM at 512 MB and CPU at 1.5 cores, then watch live usage with `docker stats` — if it hits the RAM ceiling, Linux OOM-kills it with exit code `137`.",
+    "takeaway": "Always cap `--memory` and `--cpus` on shared hosts and monitor live consumption with `docker stats` (watch for exit code `137` / `OOMKilled`).",
+    "script": "Picture sharing one giant pizza with four hungry roommates. Without rules, one roommate eats the entire pie and everyone else goes hungry! Containers on a shared server behave the exact same way by default — one buggy container with a memory leak can gobble up ALL the host RAM and crash innocent neighbors right next to it! Enter two lifesaving flags: **--memory** and **--cpus**. Pass `--memory=512m` and `--cpus=1.5` to `docker run`, and Linux cgroups enforce strict guardrails! Need to see who's hogging resources right now? Just run **docker stats** — it streams live CPU, memory, network, and disk I/O for every container like Task Manager. Bonus interview catch: what happens if a container exceeds `--cpus`? It gently gets throttled (slowed down). What happens if it exceeds `--memory`? Boom — Linux's Out-Of-Memory killer terminates it with exit code **137**! Know that difference, and you'll crush the follow-up question!"
+  },
+  {
+    "id": "s03-l24",
+    "voice": "en-US-AriaNeural",
+    "rate": "+6%",
+    "hook": "From born to gone — here's the entire Docker container lifecycle in 30 seconds!",
+    "analogy": "Think of a music player app: download the song (`pull`), add it to your queue (`create`), press play (`start`), hit pause (`pause`), press stop gracefully (`stop`), yank the power cord (`kill`), or delete it (`rm`).",
+    "example": "`docker run` combines `pull` + `create` + `start`. `docker stop` sends `SIGTERM` for graceful shutdown (10s grace period) before `SIGKILL`; `docker kill` sends `SIGKILL` immediately.",
+    "takeaway": "Know the big pair: `stop` is polite (`SIGTERM` then `SIGKILL`), `kill` is instant (`SIGKILL`), and `pause` freezes processes in memory with zero data loss.",
+    "script": "Think of the Docker container lifecycle like pressing buttons on a music player! Step one: **created** — `docker create` sets up the container box and filesystem, ready to go, *not* running yet. Step two: **running** — `docker start` turns it on! (And remember, `docker run` is just a shortcut that runs pull, create, and start all in one go.) Step three: **paused** — `docker pause` literally freezes the app's processes in memory using Linux cgroups, and `unpause` wakes them right back up from the exact microsecond they left off! Step four: **stopped** — here's the classic interview comparison! **`docker stop`** is polite: it sends `SIGTERM`, giving your app ten seconds to finish open requests and save cleanly before forcing `SIGKILL`. **`docker kill`** is pulling the power cord straight out of the wall — instant `SIGKILL`! Finally, **removed** — `docker rm` deletes the stopped container and its temporary writable layer. Remember: polite `stop` versus instant `kill` — classic interview gold!"
+  },
+  {
+    "id": "s03-l25",
+    "voice": "en-US-AriaNeural",
+    "rate": "+6%",
+    "hook": "Docker acting weird at 2 a.m.? These 5 system commands turn you into a detective instantly!",
+    "analogy": "Think of them as a building's control room: the blueprint spec (`info`), the storage room audit (`system df`), the live security log (`events`), the electric meters (`stats`), and the MRI scanner (`inspect`).",
+    "example": "Start with `docker info` for daemon health, `docker system df` to catch bloated images/volumes eating disk, `docker events` for live crashes/restarts, `docker stats` for CPU/RAM spikes, and `docker inspect <name>` for exact JSON config and exit codes.",
+    "takeaway": "Five diagnostic commands: `info` (host), `system df` (disk), `events` (timeline), `stats` (live usage), `inspect` (deep JSON state).",
+    "script": "When Docker starts acting weird on a production server, don't guess — open the building's control room with these five system commands! First: **docker info** — the high-level health check showing OS, storage driver, running containers, and total CPUs and memory. Second: **docker system df** — like peeking in the basement storage room to see whether old images, stopped containers, build cache, or unused volumes are secretly eating your entire disk! Third: **docker events** — your live security camera feed showing containers starting, dying, getting killed, or restarting in real time! Fourth: **docker stats** — the live electric meters tracking CPU, memory, and network usage per container. And fifth: **docker inspect** — the MRI scanner giving you deep JSON details like exact IP address, mounted volumes, environment variables, and whether the container was OOM-killed! Pair those with `docker system prune` once you've confirmed what's safe to delete — note there's NO `--previous` flag on `docker logs` — and you'll troubleshoot like a pro!"
+  }
+]

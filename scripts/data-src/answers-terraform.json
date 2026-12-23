@@ -1,0 +1,350 @@
+{
+  "s12-l02": {
+    "summary": "Terraform is a declarative, cloud-agnostic Infrastructure as Code (IaC) tool that lets you provision, update, and destroy cloud and SaaS resources through version-controlled configuration files. It pairs a lightweight core engine with provider plugins to manage everything from VPCs and Kubernetes clusters to DNS and IAM across platforms.",
+    "answer": "• **What Terraform solves**: Replaces manual console click-ops and fragile provisioning scripts with repeatable, reviewable **HCL** configurations stored in Git.\n• **Core pillars**: Uses **providers** (plugins that translate HCL into cloud API calls), **state** (mapping config to real-world resource IDs), and an **execution graph** (building dependencies and applying changes in parallel where safe).\n• **Ecosystem role**: Excels at **provisioning lifecycle infrastructure** (networks, compute, managed databases, IAM), whereas tools like **Ansible** focus on inside-the-box configuration management.\n• **Secure authentication**: Providers authenticate via short-lived identities—such as **OIDC / Workload Identity Federation** or IAM roles—rather than hardcoded static keys.",
+    "keyTakeaways": [
+      "Declarative, multi-cloud IaC driven by HCL and version control",
+      "Modular plugin architecture connects Terraform core to any API-driven platform",
+      "Best paired with immutable images or config management tools for OS-level setup"
+    ]
+  },
+  "s12-l03": {
+    "summary": "Terraform is HashiCorp's open-source-derived (BSL 1.1; forked as **OpenTofu** under the Linux Foundation) Infrastructure as Code tool for defining and provisioning infrastructure across cloud, on-premises, and SaaS APIs. Teams use it to spin up consistent `dev`, `qa`, `staging`, and `prod` environments automatically through CI/CD pipelines.",
+    "answer": "• **Consistent environments**: The same parameterized codebase produces identical VPCs, clusters, and IAM policies across `dev`, `qa`, `staging`, and `prod`, eliminating \"works in staging\" drift.\n• **Automated lifecycle via CI/CD**: Pull requests run `terraform plan` so reviewers inspect exact diffs before merge, and pipelines run `terraform apply` after approval.\n• **Dependency resolution**: Terraform constructs a directed acyclic graph (DAG) to create dependent resources in order (for example, VPC before subnet) and independent ones in parallel.\n• **Multi-cloud and SaaS reach**: Thousands of providers let one workflow manage AWS, Azure, GCP, Kubernetes, Datadog, Cloudflare, and GitHub together.\n• **Licensing context**: HashiCorp moved Terraform to BSL 1.1; **OpenTofu** provides a drop-in, Apache 2.0-licensed alternative managed by the Linux Foundation.",
+    "code": "resource \"aws_vpc\" \"app\" {\n  cidr_block = \"10.0.0.0/16\"\n  tags       = { Environment = var.env }\n}\n\nresource \"aws_subnet\" \"public\" {\n  vpc_id     = aws_vpc.app.id # implicit dependency\n  cidr_block = \"10.0.1.0/24\"\n}",
+    "keyTakeaways": [
+      "Eliminates manual drift by keeping dev, qa, staging, and prod in Git-tracked HCL",
+      "Builds a dependency graph automatically for safe, ordered, parallel changes",
+      "BSL 1.1 license prompted OpenTofu, a compatible open-source fork"
+    ]
+  },
+  "s12-l04": {
+    "summary": "Use Terraform for repeatable, version-controlled provisioning of cloud and multi-cloud infrastructure—especially immutable setups managed by teams in CI/CD. Avoid using it for fine-grained OS/application configuration management, ephemeral app deployments, or tiny one-off sandboxes where its state overhead adds more friction than value.",
+    "answer": "• **Great fit for Terraform**:\n  • Multi-environment cloud infrastructure (`dev` → `prod`) requiring peer review, audit trails, and repeatability.\n  • **Multi-cloud or hybrid** stacks spanning AWS, Azure, GCP, Kubernetes, and SaaS providers in one workflow.\n  • **Immutable infrastructure**, where replacing instances beats patching them in place.\n• **When NOT to use Terraform**:\n  • **Fine-grained OS/app configuration**: Installing packages, templating config files, or restarting daemons belongs in **Ansible**, **Chef**, or golden images (**Packer**).\n  • **Frequent application rollouts**: Rolling out container images or Helm releases is better handled by **Argo CD**, **Flux**, or CI/CD deploy stages.\n  • **Tiny throwaway demos or rapid UI exploration**: Clicking in a sandbox to learn a new AWS service is faster before codifying the final design.\n  • **Strict single-cloud zero-state preference**: Native tools like CloudFormation or Bicep avoid managing a separate state backend.",
+    "keyTakeaways": [
+      "Choose Terraform for repeatable, multi-environment, multi-cloud API provisioning",
+      "Keep OS patching and app releases in Ansible, Packer, or GitOps tools",
+      "Don't force Terraform onto tiny throwaway experiments or zero-day UI discovery"
+    ]
+  },
+  "s12-l05": {
+    "summary": "Cloud-native IaC tools like AWS CloudFormation, Azure Bicep/ARM, and **GCP Infrastructure Manager** lock you to one cloud but eliminate separate state management (or wrap Terraform natively). Cloud-neutral tools like **Terraform** and **Pulumi** work across providers—Terraform with declarative HCL, and Pulumi with general-purpose languages like TypeScript, Python, or Go.",
+    "answer": "• **AWS CloudFormation / CDK**: Deepest day-zero AWS integration, native rollback, and service-managed state—no S3 backend to bootstrap. CDK lets you write TypeScript/Python that synthesizes into CloudFormation, but both are AWS-only.\n• **Azure ARM Templates / Bicep**: ARM JSON is verbose; **Bicep** compiles cleanly to ARM with concise syntax and zero state file, though it is Azure-only.\n• **GCP Infrastructure Manager**: Google Cloud's current IaC service (replacing deprecated **Deployment Manager**) that executes Terraform configurations natively as a managed service with GCP-integrated governance and state.\n• **Pulumi (cloud-neutral)**: Uses real programming languages (TypeScript, Python, Go, C#), bringing IDE refactoring, loops, and unit tests, at the cost of higher runtime complexity and steeper guardrails for ops teams.\n• **Terraform (cloud-neutral)**: One declarative DSL (**HCL**), massive provider registry, predictable diffs, and broad hiring familiarity—trade-off is managing remote state and upgrades.",
+    "keyTakeaways": [
+      "Cloud-native tools (CloudFormation, Bicep, GCP Infrastructure Manager) simplify single-cloud state",
+      "GCP Infrastructure Manager replaces deprecated Deployment Manager using Terraform under the hood",
+      "Choose Terraform for cross-cloud HCL simplicity; Pulumi when teams want general-purpose languages"
+    ]
+  },
+  "s12-l06": {
+    "summary": "Terraform is a **declarative infrastructure provisioning** tool that tracks resource state to build, modify, and destroy cloud resources. Ansible is a **procedural/hybrid configuration management** tool using agentless SSH/WinRM YAML playbooks to configure software inside existing servers—so most teams use them together rather than choosing one.",
+    "answer": "• **Primary purpose**: Terraform provisions the *foundation* (VPCs, subnets, VMs, RDS, EKS); Ansible configures the *internals* (packages, users, sysctl, services, patch cycles).\n• **Execution model**: Terraform is **declarative** (you describe the desired end state and it calculates diffs); Ansible playbooks run **tasks sequentially** (though individual modules are mostly idempotent).\n• **State tracking**: Terraform maintains an explicit **state file** (`terraform.tfstate`) to detect drift and manage deletions; Ansible is **stateless** and checks target hosts directly at runtime.\n• **Language & transport**: Terraform uses **HCL** over cloud/SaaS REST APIs; Ansible uses **YAML** over SSH (Linux) or WinRM (Windows) with no agent required.\n• **Mutable vs. immutable**: Terraform shines for **immutable** cloud replacements; Ansible excels on **mutable**, long-lived on-premises servers and day-2 operational runbooks.",
+    "keyTakeaways": [
+      "Terraform provisions infrastructure via APIs; Ansible configures OS/software via SSH/WinRM",
+      "Terraform tracks explicit state; Ansible is stateless and runs ordered YAML tasks",
+      "Common pattern: Terraform builds the server/image pipeline, Ansible (or Packer+Ansible) configures it"
+    ]
+  },
+  "s12-l07": {
+    "summary": "You create resources in Terraform by declaring a `terraform` block (version + required providers), a `provider` block, and one or more `resource` blocks in `.tf` files, then running the `init` → `plan` → `apply` workflow. Terraform handles dependency order, previews every API action before making it, and tears everything down cleanly with `destroy`.",
+    "answer": "• **1. Configure versions & provider**: Pin Terraform CLI and provider versions in `required_providers` to avoid surprise breaking changes.\n• **2. Declare resources**: Write `resource \"<type>\" \"<local_name>\"` blocks—for example an `aws_s3_bucket`, versioning config, and an IAM user/role—referencing attributes like `aws_s3_bucket.logs.id` so Terraform infers dependencies.\n• **3. Initialize**: `terraform init` downloads the pinned provider plugin and sets up the backend.\n• **4. Preview changes**: `terraform plan` compares desired HCL against state and live cloud APIs, showing `+` create, `~` update, and `-` destroy.\n• **5. Apply & clean up**: `terraform apply` executes the plan via AWS APIs and writes IDs to state; `terraform destroy` removes every managed resource in reverse dependency order.",
+    "code": "terraform {\n  required_version = \">= 1.11\"\n  required_providers {\n    aws = { source = \"hashicorp/aws\", version = \"~> 5.80\" }\n  }\n}\n\nprovider \"aws\" {\n  region = \"us-east-1\"\n}\n\nresource \"aws_s3_bucket\" \"logs\" {\n  bucket = \"my-org-app-logs-dev\"\n}\n\nresource \"aws_s3_bucket_versioning\" \"logs\" {\n  bucket = aws_s3_bucket.logs.id\n  versioning_configuration { status = \"Enabled\" }\n}\n\nresource \"aws_iam_user\" \"ci_reader\" {\n  name = \"app-logs-reader\"\n}",
+    "keyTakeaways": [
+      "Always pin required_version and provider versions for reproducible builds",
+      "Modern AWS provider splits bucket sub-configs (like versioning) into separate resources",
+      "Core loop: init → plan → apply (and destroy only for ephemeral environments)"
+    ]
+  },
+  "s12-l08": {
+    "summary": "Terraform is called declarative because you specify **what** final infrastructure state you want rather than **how** to step-by-step create, modify, or delete it. During every run, Terraform compares your desired HCL against state and live infrastructure, computes the minimal diff, and figures out the API calls itself.",
+    "answer": "• **Declarative vs. imperative**:\n  • *Imperative* (bash/boto3): \"Create 3 instances; if 2 already exist, add 1; wait for VPC; attach SG.\"\n  • *Declarative* (Terraform): \"I want `count = 3` instances in this subnet.\" Re-running the same command makes **zero changes** once reality matches config (**idempotency**).\n• **How Terraform reconciles**:\n  • Parses your `.tf` files (**desired state**).\n  • Reads `terraform.tfstate` (**known state**) and refreshes live cloud APIs (**actual state**).\n  • Computes a delta and builds an execution graph for only the required creates, updates, replacements, or deletes.\n• **Why interviewers care**: Declarative definitions eliminate \"drift from skipped steps,\" allow dry-run `plan` reviews, and automatically handle resource **deletions** when a block is removed from code.",
+    "keyTakeaways": [
+      "Describe the target end state, not ordered procedural API commands",
+      "Re-applying unchanged config is a no-op (idempotent reconciliation)",
+      "Removing a resource block automatically plans its destruction"
+    ]
+  },
+  "s12-l09": {
+    "summary": "The core daily Terraform workflow revolves around six commands: `fmt`, `validate`, `init`, `plan`, `apply`, and `destroy`. Together they enforce consistent style, catch syntax/schema errors, install plugins, preview exact diffs, and safely execute or tear down infrastructure.",
+    "answer": "• **`terraform fmt -recursive`**: Auto-formats `.tf` files to canonical HCL style (`-check` in CI fails unformatted PRs).\n• **`terraform validate`**: Checks syntax, argument types, and internal references offline without touching cloud APIs (requires `init` first).\n• **`terraform init`**: Initializes the working directory—configures the backend, installs modules, and downloads pinned provider plugins.\n• **`terraform plan`**: Reads state, refreshes live resources, and prints the exact execution plan (`+`, `~`, `-/+`, `-`). Use `-out=tfplan` in CI to lock the reviewed artifact.\n• **`terraform apply`**: Executes the changes and updates state. Passing a saved plan (`terraform apply tfplan`) skips re-prompting and guarantees you apply *exactly* what was reviewed.\n• **`terraform destroy`**: Deletes all resources tracked in the current state—prefer removing blocks in Git for shared envs rather than running blanket destroys.",
+    "code": "terraform fmt -check -recursive\nterraform init\nterraform validate\nterraform plan -out=tfplan\nterraform apply tfplan\n# Ephemeral sandbox teardown only:\nterraform destroy",
+    "keyTakeaways": [
+      "In CI: run fmt -check, init, validate, plan -out=tfplan, then apply tfplan",
+      "validate checks config locally; plan actually queries state and cloud APIs",
+      "Useful extras: terraform state list, output, import, and show"
+    ]
+  },
+  "s12-l10": {
+    "summary": "Terraform separates a small, stable **Core** binary from independently versioned **provider plugins** that communicate over local **gRPC**. This keeps Terraform lightweight, isolates provider release cycles from CLI upgrades, and lets anyone extend Terraform to manage any API.",
+    "answer": "• **Terraform Core**: Written in Go; parses HCL, resolves variables/expressions, manages state, constructs the **dependency graph (DAG)**, and prints execution plans. It contains zero AWS/Azure/GCP API code.\n• **Provider Plugins**: Separate binaries downloaded by `terraform init` into `.terraform/providers/`. Each plugin implements CRUD schemas (`Create`, `Read`, `Update`, `Delete`) and data sources for one platform (AWS, Azure, GCP, Kubernetes, Datadog, etc.).\n• **gRPC boundary**: Core spawns provider plugins as local subprocesses and talks to them over **RPC (go-plugin / gRPC)**, keeping crashes isolated and letting providers ship bug fixes independently.\n• **Dependency Lock File**: `.terraform.lock.hcl` records exact provider versions and cryptographic hashes so every engineer and CI runner uses identical binaries.",
+    "keyTakeaways": [
+      "Core handles HCL, state, and the dependency graph; plugins handle cloud APIs",
+      "Core and provider plugins communicate as separate subprocesses over gRPC",
+      "Commit .terraform.lock.hcl to Git to pin provider versions and checksums"
+    ]
+  },
+  "s12-l11": {
+    "summary": "Terraform providers authenticate through cloud SDK credential chains, and in production you should **always prefer short-lived, federated identities**—like **OIDC / Workload Identity Federation** or attached IAM roles—over static long-lived access keys. Credentials must never be hardcoded in `.tf` files or committed to Git.",
+    "answer": "• **Best practice — OIDC / Workload Identity Federation (CI/CD)**:\n  • **GitHub Actions / GitLab CI** exchanges a signed OIDC token for temporary credentials via AWS IAM `AssumeRoleWithWebIdentity`, GCP **Workload Identity Federation**, or Azure **Federated Identity Credentials**—zero stored secrets to rotate.\n• **Runtime IAM / Managed Identities**: When Terraform runs on EC2, ECS, EKS (IRSA/Pod Identity), GCE, or Azure VMs, attach an instance/workload role so the SDK grabs auto-rotated metadata tokens.\n• **Local development**: Use short-lived SSO sessions (`aws sso login`, `gcloud auth application-default login`, `az login`) and shared credential profiles (`~/.aws/config`).\n• **Environment variables** (`AWS_ACCESS_KEY_ID`, `ARM_CLIENT_SECRET`, etc.): Acceptable only for ephemeral injected tokens or legacy runners; never commit `.env` or `tfvars` files containing secrets.\n• **Role assumption & blast radius**: Use `assume_role` inside the provider block with least-privilege execution roles separated per account/environment.",
+    "code": "provider \"aws\" {\n  region = \"us-east-1\"\n  assume_role {\n    role_arn     = \"arn:aws:iam::123456789012:role/terraform-ci\"\n    session_name = \"gh-actions-prod\"\n  }\n}",
+    "keyTakeaways": [
+      "Prefer OIDC / Workload Identity Federation and workload IAM roles over static keys",
+      "Use SSO profiles locally (aws sso login, gcloud ADC, az login) with MFA",
+      "Never hardcode credentials or tokens in provider blocks or Git repositories"
+    ]
+  },
+  "s12-l12": {
+    "summary": "HCL (HashiCorp Configuration Language) is Terraform's declarative language built around typed blocks—`provider`, `variable`, `locals`, `data`, `resource`, and `output`—plus expressions and functions. Learning how these building blocks wire together lets you model reusable, readable cloud stacks like VPCs and EC2 instances.",
+    "answer": "• **Block syntax**: Every HCL block follows `<block_type> \"<label_1>\" \"<label_2>\" { key = value }`, making resource identities unambiguous and machine-parseable.\n• **Core building blocks**:\n  • `variable`: Parameterized inputs passed from outside.\n  • `locals`: Computed internal expressions reused across resources.\n  • `data`: Read-only lookups of existing infrastructure (VPCs, AMIs).\n  • `resource`: Managed cloud objects Terraform creates, updates, and destroys.\n  • `output`: Exported values (IPs, ARNs, subnet IDs) for humans or downstream stacks.\n• **Special escape hatches**: Provisioners (`local-exec`, `remote-exec`) exist for last-resort post-create bootstrapping, though `user_data` and golden images are preferred in production.",
+    "keyTakeaways": [
+      "HCL combines human readability with structured, JSON-convertible syntax",
+      "Six main blocks cover most configs: provider, variable, locals, data, resource, output",
+      "Use expressions, references, and built-in functions to avoid hardcoding values"
+    ]
+  },
+  "s12-l13": {
+    "summary": "HashiCorp created HCL because raw **JSON** is painfully verbose and lacks comments for humans, while **YAML** suffers from whitespace sensitivity and ambiguous typing in large configs. HCL offers a purpose-built, declarative DSL that stays readable like a config file yet compiles cleanly to structured data for static validation and JSON interoperability.",
+    "answer": "• **Problems with JSON**: No native comments, noisy braces/quotes, trailing-comma traps, and awkward multi-line strings make large infra templates hard to review in PRs.\n• **Problems with YAML**: Significant indentation causes subtle bugs at scale, implicit type coercion (like `no` becoming `false`) surprises engineers, and complex expressions are clunky.\n• **HCL advantages**:\n  • Clean block syntax with native `#` / `//` comments and heredoc strings.\n  • Rich built-in expressions (`for`, conditionals, splat `[*]`, functions) without turning into unconstrained imperative spaghetti.\n  • **1:1 JSON mapping** (`.tf.json`) so tools and generators can emit configs programmatically.\n  • **Strong static validation**: `terraform validate` catches unknown arguments, type mismatches, and invalid references *before* calling cloud APIs.",
+    "keyTakeaways": [
+      "Bridges the gap between human readability and machine-friendly structured syntax",
+      "Eliminates JSON verbosity and YAML indentation/type-coercion pitfalls",
+      "Enables static type checking and schema validation before any cloud API call"
+    ]
+  },
+  "s12-l14": {
+    "summary": "HCL organizes infrastructure using five core constructs: **providers** (API plugins), **variables** (external inputs), **locals** (internal computed values), **resources** (managed cloud objects), and **outputs** (exported attributes). Combining them lets you write one clean configuration that wires names, tags, IAM users, S3 buckets, and DynamoDB tables together without hardcoding.",
+    "answer": "• **`provider`**: Selects the target platform, region, and auth settings (e.g., AWS `us-east-1`).\n• **`variable`**: Declares inputs with optional `type`, `default`, `description`, and `validation` rules.\n• **`locals`**: Computes derived values once—like a consistent `name_prefix` or common `tags` map—and reuses them across blocks.\n• **`resource`**: Defines managed infrastructure (`aws_s3_bucket`, `aws_dynamodb_table`, `aws_iam_user`) and links resources via attribute references (implicit dependencies).\n• **`output`**: Exposes generated values such as bucket ARNs or table names to CLI output, CI/CD jobs, or remote-state consumers.",
+    "code": "variable \"env\" {\n  type = string\n}\n\nlocals {\n  prefix = \"orders-${var.env}\"\n  tags   = { Environment = var.env, ManagedBy = \"terraform\" }\n}\n\nresource \"aws_dynamodb_table\" \"orders\" {\n  name         = \"${local.prefix}-table\"\n  billing_mode = \"PAY_PER_REQUEST\"\n  hash_key     = \"order_id\"\n  attribute {\n    name = \"order_id\"\n    type = \"S\"\n  }\n  tags = local.tags\n}\n\noutput \"table_arn\" {\n  value = aws_dynamodb_table.orders.arn\n}",
+    "keyTakeaways": [
+      "Wire resources by attribute references instead of hardcoding ARNs or names",
+      "Centralize naming prefixes and mandatory tags inside locals",
+      "Export key IDs and ARNs through outputs for downstream automation"
+    ]
+  },
+  "s12-l15": {
+    "summary": "Input variables parameterize Terraform configurations so the same code can safely deploy across environments without editing `.tf` files. They add type safety, documentation, custom `validation` rules, and `sensitive` output masking—and follow a clear precedence order when overridden via env vars, `.tfvars` files, or `-var` flags.",
+    "answer": "• **Why variables matter**: Separate *what changes per environment* (CIDR, instance size, region) from *reusable infrastructure logic*.\n• **Helpful attributes**: `type` (`string`, `number`, `bool`, `list`, `map`, `object`), `default`, `description`, `sensitive = true` (redacts plan/apply output—note values still live in state!), and `validation` blocks to fail fast on bad inputs.\n• **Variable precedence (lowest → highest)**:\n  1. Environment variables (`TF_VAR_<name>`)\n  2. `terraform.tfvars` (auto-loaded)\n  3. `terraform.tfvars.json`\n  4. `*.auto.tfvars` / `*.auto.tfvars.json` (lexical order)\n  5. CLI `-var` and `-var-file` flags (last one wins)\n• **Security note**: Marking a variable `sensitive = true` hides it from terminal logs, but **does not encrypt it in state**—protect remote state accordingly.",
+    "code": "variable \"instance_type\" {\n  type        = string\n  description = \"EC2 size for app servers\"\n  default     = \"t3.micro\"\n\n  validation {\n    condition     = contains([\"t3.micro\", \"t3.small\", \"t3.medium\"], var.instance_type)\n    error_message = \"Allowed types: t3.micro, t3.small, t3.medium.\"\n  }\n}\n\n# Override via CLI:\n# terraform plan -var-file=\"prod.tfvars\" -var=\"instance_type=t3.small\"",
+    "keyTakeaways": [
+      "Use type constraints and validation blocks to catch misconfigurations before apply",
+      "Precedence: TF_VAR_* < terraform.tfvars < *.auto.tfvars < -var / -var-file",
+      "sensitive = true masks CLI logs only; the value is still stored in state"
+    ]
+  },
+  "s12-l16": {
+    "summary": "**Variables** are external input parameters passed into a configuration or module by callers, whereas **locals** are internal, read-only named expressions computed inside the module. Use variables for values that *differ per caller/environment*, and locals to DRY up repeated expressions and derived naming/tagging rules.",
+    "answer": "• **Who sets them**:\n  • `variable` can be overridden via `-var`, `.tfvars`, `TF_VAR_*`, or a parent module block.\n  • `locals` **cannot** be overridden directly from outside—they are purely internal constants or formulas.\n• **Expressions inside defaults**: A variable's `default` must be a static literal; a `local` can reference other variables, locals, data sources, resources, and functions (like `merge()`, `format()`, or ternary conditionals).\n• **Best-practice rule**: Avoid over-exposing internal conventions as variables. If `name = \"${var.app}-${var.env}-${var.region}\"` never needs an override, put it in `locals` so callers have a smaller, safer interface.",
+    "code": "variable \"app\" { type = string }\nvariable \"env\" { type = string }\n\nlocals {\n  is_prod     = var.env == \"prod\"\n  name_prefix = \"${var.app}-${var.env}\"\n  common_tags = {\n    App         = var.app\n    Environment = var.env\n    Backup      = local.is_prod ? \"daily\" : \"none\"\n  }\n}",
+    "keyTakeaways": [
+      "Variables = module API (external inputs); locals = internal derived expressions",
+      "Locals can call functions and reference resources/data; variable defaults cannot",
+      "Keep variable surfaces small and compute naming/tags/flags inside locals"
+    ]
+  },
+  "s12-l17": {
+    "summary": "A **data source** (`data` block) performs a read-only query against a cloud provider or backend to fetch attributes of infrastructure that **already exists outside** the current Terraform state. It removes brittle hardcoded IDs like AMI IDs, VPC IDs, subnet IDs, or caller account IDs.",
+    "answer": "• **Common real-world uses**:\n  • Fetch the latest hardened **AMI** (`aws_ami`) instead of hardcoding `ami-0abc123...`.\n  • Look up a platform-managed **VPC**, subnet, or security group by tags.\n  • Read the current account ID and region (`aws_caller_identity`, `aws_region`) to build least-privilege IAM policy ARNs.\n• **Read-only guarantee**: Terraform never creates, modifies, or deletes an object referenced by a `data` block.\n• **When it runs**: Evaluated during `terraform plan` (or deferred to `apply` if one of its filter arguments depends on a resource being created in the same run).",
+    "code": "data \"aws_vpc\" \"shared\" {\n  filter {\n    name   = \"tag:Name\"\n    values = [\"shared-platform-vpc\"]\n  }\n}\n\ndata \"aws_ami\" \"al2023\" {\n  most_recent = true\n  owners      = [\"amazon\"]\n  filter {\n    name   = \"name\"\n    values = [\"al2023-ami-*-x86_64\"]\n  }\n}",
+    "keyTakeaways": [
+      "Read-only lookups for existing resources not managed by the current config",
+      "Eliminates hardcoded AMI, VPC, subnet, and AWS account IDs",
+      "Safe across team boundaries—never mutates or destroys the queried object"
+    ]
+  },
+  "s12-l18": {
+    "summary": "`resource` blocks give Terraform **full ownership** of an object's lifecycle (create, update, destroy), while `data` blocks provide **read-only visibility** into something managed elsewhere. You reference them slightly differently too: `aws_vpc.main.id` for a resource versus `data.aws_vpc.main.id` for a data source.",
+    "answer": "• **Lifecycle ownership**:\n  • `resource \"aws_vpc\" \"app\"`: Terraform creates it, tracks it in state, updates it on drift, and **destroys** it if removed from HCL.\n  • `data \"aws_vpc\" \"shared\"`: Terraform only reads its attributes—deleting the `data` block never touches the VPC.\n• **Reference syntax**: Resources omit the prefix (`aws_vpc.app.id`); data sources always start with `data.` (`data.aws_vpc.shared.id`).\n• **Typical team boundary**: A networking team owns `resource \"aws_vpc\"` in a core repo, and application teams consume it via `data \"aws_vpc\"` (with tag filters) so app pipelines cannot accidentally delete the VPC.\n• **Rule of thumb**: One resource block should own each cloud object in *exactly one* state file; everyone else uses a `data` source.",
+    "keyTakeaways": [
+      "resource = read/write ownership (CRUD); data = read-only reference",
+      "Removing a resource destroys real infra; removing a data block only stops reading it",
+      "Never manage the same object as a resource in two different state files"
+    ]
+  },
+  "s12-l19": {
+    "summary": "Provisioners (`local-exec`, `remote-exec`, `file`) execute scripts locally or on a newly created server during `apply` to perform lightweight bootstrapping. HashiCorp classifies them as a **last resort** because Terraform cannot model or track what happens inside the script, breaking declarative guarantees.",
+    "answer": "• **The three provisioner types**:\n  • `local-exec`: Runs a command on the machine executing Terraform (e.g., calling a webhook or updating a local inventory file).\n  • `remote-exec`: Connects via SSH/WinRM to run commands on the created instance.\n  • `file`: Copies local files or directories onto the remote instance.\n• **Why they are discouraged**:\n  • **Not declarative / no drift tracking**: Terraform doesn't know if a script partially failed or if someone altered a package later.\n  • **Network & credential friction**: `remote-exec` requires SSH/WinRM reachability from CI runners and key management.\n  • **Creation-time only by default**: A failed provisioner marks the resource **tainted** so the next apply forces destroy/replace.\n• **Better alternatives**: Use cloud-init / **`user_data`** for simple boot tasks, **Packer** golden AMIs for immutable builds, or **Ansible** for rich configuration management.",
+    "keyTakeaways": [
+      "Types: local-exec (runner), remote-exec (SSH/WinRM on host), file (copy artifacts)",
+      "Officially a last resort—breaks drift detection and requires network/SSH access",
+      "Prefer user_data/cloud-init, Packer golden images, or Ansible in production"
+    ]
+  },
+  "s12-l20": {
+    "summary": "To create an EC2 instance cleanly in Terraform, look up the target VPC and latest AMI with `data` sources, create a least-privilege `aws_security_group`, and define an `aws_instance` referencing both. In production, install Apache via `user_data` (or a Packer AMI) rather than an SSH `remote-exec` provisioner.",
+    "answer": "• **1. Discover existing context**: Query the default (or shared) VPC with `data \"aws_vpc\"` and the latest Amazon Linux AMI with `data \"aws_ami\"` so nothing is hardcoded.\n• **2. Define network security**: Create an `aws_security_group` allowing HTTP (`80`) inbound and restricted outbound (avoid opening SSH `22` to `0.0.0.0/0`; use **AWS Systems Manager Session Manager** instead).\n• **3. Launch the instance**: Declare `aws_instance` with `ami`, `instance_type`, `vpc_security_group_ids`, and `user_data` to install and start `httpd` at boot—keeping CI runners out of SSH reach.\n• **4. Note on provisioners**: While older tutorials show `remote-exec` to install Apache, `user_data` is faster, needs no SSH key pair or port 22 open, and aligns with immutable practices.\n• **5. Expose access info**: Add an `output` block returning the instance's public IP or DNS name.",
+    "code": "data \"aws_vpc\" \"default\" {\n  default = true\n}\n\ndata \"aws_ami\" \"al2023\" {\n  most_recent = true\n  owners      = [\"amazon\"]\n  filter {\n    name   = \"name\"\n    values = [\"al2023-ami-*-x86_64\"]\n  }\n}\n\nresource \"aws_security_group\" \"web\" {\n  name   = \"web-sg\"\n  vpc_id = data.aws_vpc.default.id\n  ingress {\n    from_port   = 80\n    to_port     = 80\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n  egress {\n    from_port   = 0\n    to_port     = 0\n    protocol    = \"-1\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n}\n\nresource \"aws_instance\" \"web\" {\n  ami                    = data.aws_ami.al2023.id\n  instance_type          = \"t3.micro\"\n  vpc_security_group_ids = [aws_security_group.web.id]\n  user_data              = <<-EOF\n    #!/bin/bash\n    dnf install -y httpd && systemctl enable --now httpd\n  EOF\n  tags = { Name = \"apache-web\" }\n}",
+    "keyTakeaways": [
+      "Look up VPC and latest AMI dynamically using data sources",
+      "Prefer user_data + SSM Session Manager over SSH remote-exec provisioners",
+      "Output instance ID/IP and restrict security group ingress to only required ports"
+    ]
+  },
+  "s12-l21": {
+    "summary": "Terraform state management is how Terraform tracks the mapping between your HCL code and real-world cloud resources so teams can plan diffs, detect drift, and avoid destructive collisions. Reliable production setups use encrypted, versioned remote backends with **state locking** and never store state in Git.",
+    "answer": "• **Core state model**: Compares **desired** (HCL), **known** (`terraform.tfstate`), and **actual** (live cloud API) states on every plan.\n• **Collaboration & safety**: Remote backends (S3 with native lockfile in Terraform 1.11+, Azure Blob with blob leases, GCS with object precondition/generation-match locking, or HCP Terraform) centralize state, encrypt it, and block concurrent writes.\n• **Lifecycle operations**: Teams migrate smoothly from local to remote with `terraform init -migrate-state` and share read-only outputs safely across projects when decoupled properly.\n• **Security reality**: State files can contain **plaintext secrets** (DB passwords, keys, private certs), so treat state storage like a high-value secret store.",
+    "keyTakeaways": [
+      "State links HCL resource addresses to real cloud IDs and enables drift detection",
+      "Always use an encrypted, versioned remote backend with locking for teams",
+      "Treat state files as sensitive—strict IAM, encryption at rest/in transit, never in Git"
+    ]
+  },
+  "s12-l22": {
+    "summary": "Terraform needs a state file (`terraform.tfstate`) to map each resource block in your HCL to its real-world cloud ID, store metadata and dependencies, and detect drift between runs. Without state, Terraform could not know whether to create a new resource, update an existing one, or delete one you removed from code.",
+    "answer": "• **Config-to-reality mapping**: Cloud APIs often assign opaque IDs (like `vpc-0a1b2c3d` or `i-09f8e7d6`). State maps `aws_vpc.main` → `vpc-0a1b2c3d` so updates target the exact resource.\n• **Metadata & dependency tracking**: Stores provider attributes and creation-order relationships so deletions run in safe reverse order even after you remove a resource block.\n• **Performance at scale**: Caching known attributes reduces unnecessary API reads (and supports `-refresh=false` when inspecting huge stacks).\n• **Drift detection**: During `plan`, Terraform compares live API values against state and flags manual console edits.\n• **Single source of truth**: Shared remote state ensures two engineers or CI pipelines plan against the exact same inventory.",
+    "keyTakeaways": [
+      "Maps logical HCL addresses to real cloud resource IDs",
+      "Required to calculate safe updates, deletions, and dependency order",
+      "Powers drift detection and caches metadata across large deployments"
+    ]
+  },
+  "s12-l23": {
+    "summary": "Every Terraform run reconciles three views of your infrastructure: **desired state** (what your `.tf` files ask for), **known state** (what `terraform.tfstate` last recorded), and **actual state** (what currently exists in the cloud API). Comparing all three lets Terraform spot manual drift and plan only the necessary delta.",
+    "answer": "• **Desired state**: Your local HCL files and variable inputs (e.g., `instance_type = \"t3.small\"`, S3 versioning `Enabled`).\n• **Known state**: The last snapshot stored in `terraform.tfstate` after the previous `apply` (e.g., EC2 was `t3.micro`, S3 versioning `Enabled`).\n• **Actual state**: Live attributes queried from cloud APIs during `terraform plan` refresh (e.g., someone manually disabled S3 versioning in the console).\n• **How drift is resolved**:\n  • First, refresh compares **known vs. actual** and surfaces out-of-band drift (like the console change).\n  • Next, Terraform compares **desired vs. refreshed state** to generate the execution plan that brings actual back in line with desired.\n  • After `apply`, the updated reality becomes the new **known state**.",
+    "keyTakeaways": [
+      "Desired = HCL code; Known = terraform.tfstate; Actual = live cloud API",
+      "Drift shows up when Actual differs from Known due to manual console edits",
+      "plan reconciles Actual back toward Desired, then updates Known after apply"
+    ]
+  },
+  "s12-l24": {
+    "summary": "Terraform state can live **locally** on one laptop or in a **remote backend** such as Amazon S3, Azure Blob Storage, Google Cloud Storage, or HCP Terraform. Local state works only for solo throwaway experiments; teams should always use a remote backend that adds encryption, versioning, access control, and **state locking**.",
+    "answer": "• **Local backend** (`terraform.tfstate` on disk): Zero setup, great for quick learning, but has no team sharing, no locking, easy accidental deletion, and high secret-leak risk.\n• **Amazon S3 backend**: Industry standard on AWS—supports bucket versioning, SSE encryption, IAM controls, and **native S3 lockfile locking** (`use_lockfile = true`, experimental in Terraform 1.10 and **GA in Terraform 1.11** where `dynamodb_table` was deprecated).\n• **Azure Blob Storage (`azurerm`)**: Stores state in a private Storage Account container with versioning, RBAC/Entra ID auth, and built-in **blob lease** locking.\n• **Google Cloud Storage (`gcs`)**: Stores state in a versioned, IAM-protected GCS bucket using **object precondition / generation-match locking** (not WORM Bucket Lock).\n• **HCP Terraform / Terraform Enterprise**: Managed backend adding run history, drift detection, RBAC, policy-as-code (Sentinel/OPA), and VCS-driven runs out of the box.",
+    "keyTakeaways": [
+      "Use local state only for solo demos—never for shared or production stacks",
+      "S3 (native lockfile GA in 1.11), Azure Blob (blob leases), and GCS (precondition/generation-match locking) all prevent concurrent writes",
+      "Always enable versioning, encryption, and least-privilege IAM on any backend"
+    ]
+  },
+  "s12-l25": {
+    "summary": "A production AWS remote backend stores state in a private, versioned, encrypted S3 bucket and enables **native S3 state locking** via `use_lockfile = true` (experimental in Terraform 1.10, **GA in Terraform 1.11**—deprecating `dynamodb_table`). This removes the extra DynamoDB table while still blocking two concurrent applies from corrupting state.",
+    "answer": "• **1. Bootstrap the state bucket** (one-time, with public access blocked, **versioning enabled**, and AES-256 or KMS SSE encryption). Versioning lets you roll back if state is ever corrupted.\n• **2. Configure the backend block**: Specify `bucket`, unique `key` per stack/environment, `region`, `encrypt = true`, and `use_lockfile = true` with `required_version = \">= 1.11\"`.\n• **3. How native S3 locking works**: Terraform writes a `.tflock` file in S3 using **conditional writes (`If-None-Match`)**. If another engineer or CI job runs `apply`, it sees the lock and fails safely instead of racing.\n• **4. Legacy note**: Teams on Terraform `< 1.10` still use `dynamodb_table` (deprecated in **1.11**). For **1.10** it was experimental; **1.11+** makes `use_lockfile = true` GA and the recommended default.",
+    "code": "terraform {\n  required_version = \">= 1.11\"\n\n  backend \"s3\" {\n    bucket       = \"my-org-tfstate-prod\"\n    key          = \"networking/vpc/terraform.tfstate\"\n    region       = \"us-east-1\"\n    encrypt      = true\n    use_lockfile = true\n  }\n}",
+    "keyTakeaways": [
+      "Enable S3 versioning, Block Public Access, and AES-256/KMS encryption on the state bucket",
+      "Native S3 locking (use_lockfile = true): experimental in 1.10, GA in 1.11 (dynamodb_table deprecated)",
+      "Use a unique S3 key per stack and authenticate CI via OIDC/IAM roles"
+    ]
+  },
+  "s12-l26": {
+    "summary": "Remote backends solve four critical team problems: **preventing concurrent state corruption** via locking, **securing plaintext secrets** with encryption and IAM, **enabling recovery** via versioning/backups, and **powering CI/CD automation** from a single source of truth.",
+    "answer": "• **Why encrypt remote state?** Even with `sensitive = true`, Terraform stores DB passwords, TLS keys, and tokens in **plaintext JSON** inside state. Combine encryption in transit (TLS), encryption at rest (KMS/AES-256), and strict IAM read policies.\n• **Why is versioning non-negotiable?** S3/GCS/Azure object versioning gives point-in-time recovery if a bad apply or manual `state rm` breaks your state.\n• **How does locking behave across clouds?**\n  • **AWS S3**: Native lockfile (`use_lockfile = true`) via conditional writes—experimental in **1.10**, GA in **1.11** (replacing deprecated `dynamodb_table`).\n  • **GCS**: Object precondition / generation-match locking (not WORM Bucket Lock).\n  • **Azure Blob**: Native blob leases.\n• **Can backend blocks use variables?** No—backend configuration runs before expression evaluation. Use `-backend-config=...` files or partial configuration in CI/CD.\n• **Stale lock?** Only run `terraform force-unlock <LOCK_ID>` after confirming no pipeline is actually running.",
+    "keyTakeaways": [
+      "State contains plaintext secrets—lock down IAM and encrypt at rest/in transit",
+      "Backend blocks cannot use variables; pass env-specific keys via -backend-config",
+      "Verify no active run exists before ever using terraform force-unlock"
+    ]
+  },
+  "s12-l27": {
+    "summary": "Never commit `terraform.tfstate` to Git because it leaks plaintext secrets, breaks concurrent runs with merge conflicts, and offers no locking. Common state incidents—drift, accidental deletions, corrupt state, or manual console changes—are resolved safely using remote backups, locking, `import` blocks, and targeted `state` commands.",
+    "answer": "• **Why Git is wrong for state**:\n  • **Security leak**: Secrets inside state live forever in Git history even after deletion.\n  • **No locking**: Two engineers pushing PRs overwrite or merge-conflict JSON state, silently corrupting resource mappings.\n  • **Stale copies**: Local checkouts lag behind what CI/CD actually applied.\n• **High-frequency interview scenarios**:\n  • **Manual console deletion**: `plan` detects missing resource and proposes recreating it—run `apply` or remove from code.\n  • **Existing resource needs adoption**: Use a declarative **`import` block** (Terraform 1.5+) or `terraform import` to bring it under management without recreating.\n  • **Corrupt/overwritten state**: Restore a prior version from S3/GCS/Azure object versioning and lock out concurrent CI jobs.\n  • **Renamed/moved resource**: Use a **`moved` block** so Terraform updates state in place instead of destroying and recreating.",
+    "keyTakeaways": [
+      "Add *.tfstate* to .gitignore—state in Git leaks secrets and lacks locking",
+      "Use moved blocks for refactors and import blocks to adopt existing resources",
+      "Versioned remote backends make state recovery a quick rollback, not an outage"
+    ]
+  },
+  "s12-l28": {
+    "summary": "To migrate from local to remote state, add the `backend` block pointing to your pre-created encrypted/versioned storage, run `terraform init -migrate-state` to copy the state safely, verify a clean `terraform plan`, and delete the leftover local `terraform.tfstate` file once confirmed.",
+    "answer": "• **1. Back up first**: Copy your existing `terraform.tfstate` somewhere safe offline in case anything unexpected happens.\n• **2. Pre-create backend storage**: Ensure the target S3 bucket has versioning, encryption, and public access blocked (use `required_version = \">= 1.11\"` with `use_lockfile = true`).\n• **3. Add the `backend` block**: Configure `bucket`, `key`, `region`, `encrypt = true`, and `use_lockfile = true`.\n• **4. Migrate**: Run `terraform init -migrate-state` and approve copying the local state to S3.\n• **5. Verify & clean up**: Run `terraform plan` (expect **No changes**), confirm the object exists in S3, and remove any stale local `terraform.tfstate` / backup files (and keep them in `.gitignore`).",
+    "code": "terraform {\n  required_version = \">= 1.11\"\n  backend \"s3\" {\n    bucket       = \"my-org-tfstate-prod\"\n    key          = \"app/terraform.tfstate\"\n    region       = \"us-east-1\"\n    encrypt      = true\n    use_lockfile = true\n  }\n}\n\n# Migrate and verify:\n# terraform init -migrate-state\n# terraform plan",
+    "keyTakeaways": [
+      "Always take a backup and pre-create encrypted, versioned backend storage first",
+      "Run terraform init -migrate-state and expect 'No changes' on the follow-up plan",
+      "Never leave stale local .tfstate files on disk or unignored in Git"
+    ]
+  },
+  "s12-l29": {
+    "summary": "The `terraform_remote_state` data source lets one Terraform stack read **outputs** (like a VPC ID or subnet IDs) from another stack's remote state file in read-only mode. It enables small, decoupled state files across teams—though you should be careful about least-privilege exposure since it requires reading the producer's entire state file.",
+    "answer": "• **Why split state?** Keeping networking, databases, and apps in separate root modules limits **blast radius**, speeds up `plan`, and lets teams deploy independently.\n• **How it works**: The networking stack exports `vpc_id` and `private_subnet_ids` via `output` blocks; the app stack uses `data \"terraform_remote_state\"` pointing to the networking S3 key and reads `data.terraform_remote_state.network.outputs.vpc_id`.\n• **Security caveat**: To read *one* output, IAM must allow `s3:GetObject` on the producer's **entire** state JSON—which might contain sensitive values.\n• **Modern alternative**: For looser coupling and tighter IAM, many teams publish non-sensitive IDs to **AWS SSM Parameter Store**, **Secrets Manager**, or simply query cloud `data` sources by tags.",
+    "code": "data \"terraform_remote_state\" \"network\" {\n  backend = \"s3\"\n  config = {\n    bucket = \"my-org-tfstate-prod\"\n    key    = \"networking/vpc/terraform.tfstate\"\n    region = \"us-east-1\"\n  }\n}\n\nmodule \"app\" {\n  source     = \"./modules/app\"\n  vpc_id     = data.terraform_remote_state.network.outputs.vpc_id\n  subnet_ids = data.terraform_remote_state.network.outputs.private_subnet_ids\n}",
+    "keyTakeaways": [
+      "Shares outputs read-only across split, lower-blast-radius Terraform stacks",
+      "Caveat: requires read access to the producer's entire state file (including any secrets)",
+      "Consider SSM Parameter Store or tag-based data sources for stricter least-privilege"
+    ]
+  },
+  "s12-l30": {
+    "summary": "Production Terraform best practices center on organizing code into clear file layouts and versioned **modules**, isolating environments with separate state boundaries, automating everything via CI/CD with OIDC auth, and favoring **immutable server** patterns over in-place patching.",
+    "answer": "• **Clean organization**: Standard file conventions (`main.tf`, `variables.tf`, `outputs.tf`, `providers.tf`, `backend.tf`, `locals.tf`) plus reusable **modules** reduce copy-paste drift.\n• **Environment isolation**: Separate state per environment/component (using separate root directories or workspaces with deliberate guardrails) keeps `dev` experiments away from `prod`.\n• **Governance & scale**: Adopt **HCP Terraform / Terraform Enterprise** when you need RBAC, private registries, policy-as-code (OPA/Sentinel), and audit trails.\n• **Reliability**: Pin versions, review plans in PRs, tag every resource, and replace servers immutably rather than mutating running hosts.",
+    "keyTakeaways": [
+      "Standardize directory layouts and build versioned, reusable modules",
+      "Isolate environments with separate state and small blast-radius stacks",
+      "Combine CI/CD + OIDC auth, version pinning, and immutable server deployments"
+    ]
+  },
+  "s12-l31": {
+    "summary": "Terraform loads all `.tf` and `.tf.json` files in a directory together as a single logical module—order and filenames don't affect execution. Beyond config files, teams regularly work with `.tfvars` for input values, `.terraform.lock.hcl` for provider checksums, and `.tfstate` / `.tflock` for state and locking.",
+    "answer": "• **`.tf` & `.tf.json`**: Configuration files written in HCL or equivalent JSON. Terraform merges *every* `.tf` / `.tf.json` in the working directory before building the dependency graph (so filenames like `main.tf`, `variables.tf`, and `outputs.tf` are purely for human readability).\n• **`.tfvars` & `.tfvars.json`**: Environment-specific variable assignments (`dev.tfvars`, `prod.tfvars`). `terraform.tfvars` and `*.auto.tfvars` load automatically; others need `-var-file`.\n• **`.terraform.lock.hcl`**: Records exact provider versions and cryptographic hashes—**commit this to Git**.\n• **`.tfstate` & `.tfstate.backup`**: JSON state snapshots tracking managed resources (keep in a remote backend, **never in Git**).\n• **`.tflock` / `override.tf`**: Lockfiles used by S3 native locking (`use_lockfile = true`) and occasional local override files.",
+    "keyTakeaways": [
+      "Terraform merges every .tf and .tf.json file in a directory into one config",
+      "Commit .tf, .tfvars (non-secret), and .terraform.lock.hcl; gitignore .tfstate and .terraform/",
+      "Splitting into main/variables/outputs/providers/backend is convention, not a syntax rule"
+    ]
+  },
+  "s12-l32": {
+    "summary": "A clean Terraform project separates **reusable modules** from **per-environment root directories** (or root + per-env `.tfvars`), splitting each root into `backend.tf`, `providers.tf`, `versions.tf`, `variables.tf`, `locals.tf`, `main.tf`, and `outputs.tf`. Note one crucial gotcha: never put `dev.tf` and `prod.tf` inside the same folder because Terraform loads all `.tf` files together.",
+    "answer": "• **Standard files inside a root module**:\n  • `versions.tf`: `required_version` and `required_providers` constraints.\n  • `providers.tf`: Provider configuration, region, and `assume_role`.\n  • `backend.tf`: Remote state backend (`s3`, `azurerm`, `gcs`).\n  • `variables.tf` / `locals.tf`: External inputs and internal computed naming/tags.\n  • `main.tf` (or domain-split files like `vpc.tf`, `rds.tf`): Resources and module calls.\n  • `outputs.tf`: Exported IDs, endpoints, and ARNs.\n• **Handling environments safely**:\n  • **Best for prod isolation**: Separate directories (`envs/dev/`, `envs/stage/`, `envs/prod/`) calling shared versioned `modules/`—each gets its own state, backend key, IAM role, and module version pin.\n  • **Lightweight alternative**: One root directory with `envs/dev.tfvars` and `envs/stage.tfvars` passed via `-var-file` plus workspaces.\n• **Common pitfall**: Do *not* name files `dev.tf` and `stage.tf` in the same root directory—Terraform merges both and attempts to create duplicate or conflicting resources at once.",
+    "code": "infra/\n├── modules/\n│   ├── vpc/        # main.tf, variables.tf, outputs.tf\n│   └── ecs-app/    # main.tf, variables.tf, outputs.tf\n└── envs/\n    ├── dev/        # backend.tf, providers.tf, versions.tf, main.tf, terraform.tfvars\n    ├── stage/\n    └── prod/",
+    "keyTakeaways": [
+      "Split root files by purpose (versions, providers, backend, variables, locals, main, outputs)",
+      "Separate envs/ directories give strict state, account, and module-version isolation",
+      "Never place dev.tf and stage.tf in the same folder—Terraform loads all *.tf together"
+    ]
+  },
+  "s12-l33": {
+    "summary": "A Terraform **module** is a reusable, versioned folder of `.tf` files that packages a cohesive set of resources (like a VPC, EKS cluster, or standard microservice) behind a clean input (`variable`) and output (`output`) contract. Every Terraform working directory is already a **root module**; calling reusable **child modules** keeps infrastructure DRY and enforces org standards.",
+    "answer": "• **Why modules matter**: Standardizes security baselines (encryption, logging, tagging) so app teams pass 5 inputs instead of copy-pasting 200 lines of HCL.\n• **Module sources**:\n  • **Local path**: `./modules/vpc` for tightly coupled repo-local building blocks.\n  • **Git / remote repo**: `git::https://...?ref=v2.1.0` for cross-repo sharing with pinned release tags.\n  • **Registry**: Public Terraform Registry (`terraform-aws-modules/vpc/aws`) or private org registry.\n• **Best practices**: Pin module versions explicitly, keep modules composable (don't build one giant \"everything\" module), and **avoid putting `provider` or `backend` blocks inside child modules**—pass providers from the root module.",
+    "code": "module \"vpc\" {\n  source  = \"terraform-aws-modules/vpc/aws\"\n  version = \"5.17.0\" # pinned version\n\n  name = \"orders-${var.env}\"\n  cidr = var.vpc_cidr\n  azs  = [\"us-east-1a\", \"us-east-1b\"]\n\n  private_subnets = var.private_subnets\n  public_subnets  = var.public_subnets\n}",
+    "keyTakeaways": [
+      "Modules encapsulate reusable infra patterns behind typed variable/output contracts",
+      "Always pin module versions (registry version or Git tag) to avoid breaking surprises",
+      "Never declare backend blocks (and avoid hardcoded providers) inside child modules"
+    ]
+  },
+  "s12-l34": {
+    "summary": "Terraform CLI **workspaces** let you deploy multiple isolated state files (such as `dev`, `qa`, and `prod`, or ephemeral PR environments) from the **exact same working directory and HCL code**. Each workspace stores its own state separately, preventing one environment's `apply` from overwriting another's resources.",
+    "answer": "• **How workspaces work**: Every directory starts in the `default` workspace. New workspaces get isolated state paths automatically (e.g., `env:/dev/...` and `env:/qa/...` in S3), and `terraform.workspace` exposes the active name inside HCL for naming/tagging.\n• **Good use cases**: Ephemeral feature-branch previews, identical short-lived test environments, or small teams managing near-identical dev/qa stacks.\n• **Key limitations (interview gold!)**:\n  • All workspaces share the **same backend, credentials, and HCL version**—so a risky refactor can affect `prod` if not gated carefully.\n  • You can accidentally run `apply` in the wrong workspace if you forget to check `terraform workspace show`.\n• **When to prefer separate directories instead**: For strong `dev`/`prod` separation across different AWS accounts, IAM boundaries, or staged module upgrades, use **separate root module directories** (or HCP Terraform workspaces, which have independent variables, credentials, and RBAC).",
+    "keyTakeaways": [
+      "Workspaces isolate state per environment using one codebase and backend",
+      "Best for ephemeral/PR environments and truly identical stacks",
+      "Use separate root directories (or HCP Terraform workspaces) for strict prod isolation"
+    ]
+  },
+  "s12-l35": {
+    "summary": "To run `dev` and `qa` with two Terraform workspaces, create each workspace with `terraform workspace new`, switch with `terraform workspace select`, and pass the matching `-var-file` on every `plan` and `apply`. Each environment gets its own isolated state file while sharing the exact same `.tf` configuration.",
+    "answer": "• **1. Initialize once**: Run `terraform init` to configure the shared remote backend and providers.\n• **2. Create `dev` workspace**: `terraform workspace new dev` (automatically selects `dev`).\n• **3. Plan & apply `dev`**: Run `terraform plan -var-file=dev.tfvars -out=dev.tfplan` and `terraform apply dev.tfplan`. Terraform writes state to the `dev` workspace path.\n• **4. Create `qa` workspace**: `terraform workspace new qa` (switches active context to `qa`—confirm with `terraform workspace show`).\n• **5. Plan & apply `qa`**: Run `terraform plan -var-file=qa.tfvars -out=qa.tfplan` and `terraform apply qa.tfplan`. Inside HCL, use `${terraform.workspace}` in resource names so `dev` and `qa` buckets/instances don't collide.\n• **6. Switching later**: Always run `terraform workspace select dev` and check `show` before running any command; automate this in CI so humans don't target the wrong env.",
+    "code": "terraform init\n\n# dev environment\nterraform workspace new dev\nterraform plan -var-file=\"envs/dev.tfvars\" -out=dev.tfplan\nterraform apply dev.tfplan\n\n# qa environment\nterraform workspace new qa\nterraform workspace show   # prints: qa\nterraform plan -var-file=\"envs/qa.tfvars\" -out=qa.tfplan\nterraform apply qa.tfplan",
+    "keyTakeaways": [
+      "Workflow: init → workspace new/select → plan -var-file → apply",
+      "Include terraform.workspace in names to avoid global resource-name collisions (e.g., S3)",
+      "Always verify active workspace via terraform workspace show or automate inside CI"
+    ]
+  },
+  "s12-l36": {
+    "summary": "Use **Terraform Enterprise** (self-hosted) or **HCP Terraform** (HashiCorp's SaaS platform, formerly Terraform Cloud) when your organization outgrows bare CLI + DIY CI scripts and needs centralized RBAC, policy-as-code, private module registries, SSO/audit logs, and governed VCS-driven runs at scale.",
+    "answer": "• **Clarifying the names**: **HCP Terraform** is the managed SaaS offering; **Terraform Enterprise** is the self-hosted edition for strict compliance, data residency, or air-gapped networks.\n• **When teams adopt it**:\n  • **Scale & governance**: Dozens of teams sharing hundreds of workspaces with **SSO, granular RBAC, and team approvals**.\n  • **Policy-as-code**: Enforce guardrails (e.g., no public S3, mandatory encryption/tags, cost caps) via **Sentinel** or **OPA** *before* `apply`.\n  • **Private registry & no-code modules**: Publish approved org modules with versioning and self-service provisioning.\n  • **Drift detection & cost estimation**: Automated continuous health checks and PR cost previews.\n  • **Zero DIY state/locking ops**: Managed remote state, run history, and encrypted variable sets.\n• **Trade-off**: Adds license cost and vendor coupling—smaller teams often stick with CLI + GitHub Actions/GitLab CI + S3, or open-source TACOS like **Atlantis**, **env0**, **Spacelift**, or **Terraform/OpenTofu** runners.",
+    "keyTakeaways": [
+      "HCP Terraform = SaaS; Terraform Enterprise = self-hosted for strict compliance/air-gapped orgs",
+      "Justified for multi-team RBAC, OPA/Sentinel policies, private registries, and audit trails",
+      "Small teams often get enough from CLI + CI/CD (OIDC) + S3 or Atlantis"
+    ]
+  },
+  "s12-l37": {
+    "summary": "The highest-impact Terraform best practices are automating `fmt`/`validate`/`plan`/`apply` in CI/CD with **OIDC / Workload Identity Federation**, pinning all CLI/provider/module versions, storing state in an encrypted, versioned, locked remote backend, and keeping stacks small, modular, and consistently tagged.",
+    "answer": "• **CI/CD & zero static secrets**: Run `fmt -check`, `validate`, security scans (**Checkov** / **Trivy**), and `plan` on every PR; apply saved plans (`tfplan`) only after approval, authenticating via **OIDC / Workload Identity Federation** rather than long-lived keys.\n• **Remote state hygiene**: Use encrypted, versioned remote backends with locking (e.g., S3 `use_lockfile = true` on Terraform `>= 1.11`, GCS precondition/generation-match locking, or Azure blob leases) and isolate state per env/component.\n• **Pin everything**: Commit `.terraform.lock.hcl`, set `required_version`, pin provider `~>` constraints, and pin module release tags.\n• **Modularity & small blast radius**: Split networking, data, and app layers so one bad apply never takes down the whole platform.\n• **Tagging & lifecycle protection**: Apply consistent `default_tags` (env, owner, cost-center) and add `prevent_destroy = true` on stateful resources like production databases.",
+    "keyTakeaways": [
+      "Automate plan-on-PR / apply-on-merge with OIDC auth and static scanners (Trivy/Checkov)",
+      "Pin CLI, providers (.terraform.lock.hcl), and module versions for repeatable builds",
+      "Use small blast-radius stacks, remote locking, default_tags, and prevent_destroy on prod DBs"
+    ]
+  },
+  "s12-l38": {
+    "summary": "An **immutable server** is never patched or modified in place after launch—whenever code, OS, or config changes, you build a brand-new server (or image/container) from scratch, verify it, shift traffic over, and terminate the old one. This eliminates configuration drift, makes rollbacks instant, and matches how Terraform and containers work best.",
+    "answer": "• **Mutable vs. immutable**:\n  • *Mutable*: SSH in or run Ansible repeatedly to patch packages in place. Over months, servers become unique \"snowflakes\" that are hard to reproduce or debug.\n  • *Immutable*: Bake changes into a versioned **AMI** (**Packer**) or container image, provision fresh instances via Terraform/ASG, cut traffic over (blue/green or canary), and destroy the old fleet.\n• **Operational benefits**:\n  • **Zero drift**: Every running instance matches the exact tested artifact in Git.\n  • **Instant, reliable rollbacks**: Keep the previous image/ASG around briefly—rolling back means shifting traffic back to a known-good build.\n  • **Easier debugging & security**: Investigate failing instances in isolation without worrying about half-applied patches; short-lived nodes reduce persistence of compromises.\n• **Trade-off**: Requires externalizing all stateful data (databases, files, sessions) to managed services like RDS, S3, or Redis and building a fast image-baking pipeline.",
+    "keyTakeaways": [
+      "Replace instead of patching in place: build new → test → shift traffic → destroy old",
+      "Eliminates snowflake drift and enables fast, predictable rollbacks",
+      "Works hand-in-hand with Packer golden images, containers, Terraform, and externalized state"
+    ]
+  }
+}

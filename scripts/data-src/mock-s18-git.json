@@ -1,0 +1,230 @@
+[
+  {
+    "id": "mock-s18-rp01",
+    "curriculumItemId": "s18-rp01",
+    "sectionId": 18,
+    "domain": "git",
+    "title": "Git & GitHub Mock Interview - Part 1: Version Control Foundations",
+    "recommendedMinutes": 8,
+    "difficulty": "core",
+    "scenario": "You're helping modernize a small platform team moving Terraform configs and shell scripts off a shared network drive (`infra_final_v2_REAL.tf`) and an aging centralized SVN server into Git. Explain why distributed version control changes how teams collaborate and recover.",
+    "questions": [
+      {
+        "prompt": "What are the concrete advantages of Distributed Version Control (Git) over Centralized Version Control (SVN) in daily engineering work?",
+        "hint": "Full local history/offline commits & diffs, instant cheap branching, no single point of failure, cryptographic SHA integrity, flexible workflows."
+      },
+      {
+        "prompt": "What concrete problems do teams hit when they version-control infrastructure code or apps via shared folders or manual zips instead of Git?",
+        "hint": "No audit trail (who/why/when), silent overwrites, zero atomic rollbacks, no code review gates, drift between environments."
+      },
+      {
+        "prompt": "What kinds of files should *never* be committed directly into a normal Git repository, and where do they belong instead?",
+        "hint": "Secrets/API keys/`.tfstate`, huge binaries/build artifacts/node_modules; use secret managers, artifact registries, remote backends, or Git LFS."
+      }
+    ],
+    "followUps": [
+      "If a centralized remote server like GitHub goes down for 4 hours, what can developers still do in Git—and what is blocked?",
+      "If someone accidentally committed a 500 MB database dump or an AWS secret key and deleted it in the next commit, is the problem solved?"
+    ],
+    "rubric": [
+      "Contrasts DVCS (Git) vs CVCS (SVN) clearly (local full history, offline ops, cheap branching, no single point of failure).",
+      "Connects Git to DevOps foundations: auditability, PR review, atomic rollbacks, CI/CD triggers, single source of truth.",
+      "Names files that must stay out of Git (secrets, `.tfstate`, large binaries, generated deps) and appropriate alternatives.",
+      "Understands that Git keeps deleted commits in history until rewritten—and leaked secrets must be rotated immediately."
+    ],
+    "modelAnswer": {
+      "summary": "Distributed version control (Git) gives every engineer a complete, cryptographically verified copy of project history locally—enabling offline work, instant lightweight branching, resilient backups, and clean peer review. Combined with strict rules against committing secrets, state files, or large binaries, Git becomes the audit-ready single source of truth for both app and infrastructure code.",
+      "keyPoints": [
+        "Git (DVCS) vs SVN (CVCS): local commits/diffs/history work offline, branches are cheap pointers rather than directory copies, and any clone is a full backup if the central host fails.",
+        "Without Git, teams lose atomic commits, blame/audit trails (`who/what/why`), clean rollbacks, concurrent conflict detection, and automated CI/CD gates.",
+        "Keep out of Git: secrets/private keys (use Vault/Secrets Manager), Terraform `.tfstate` (remote backend), build outputs/`node_modules`, and large binaries (artifact registry or Git LFS).",
+        "Deleting a secret or large file in a new commit leaves it permanently in earlier history blobs; secrets must be rotated *first*, then purged via history rewrite (`git filter-repo`) if needed."
+      ],
+      "sampleResponse": "Moving off shared folders solves the obvious disasters first: you stop getting silent overwrites, mystery `final_v2_REAL.tf` copies, and zero rollback capability. Every change becomes an atomic commit tied to an author, timestamp, and reason, ready for peer review and automated CI checks.\n\nCompared to centralized systems like SVN, Git's distributed model gives every developer the full repository history locally. That means commits, diffs, log searches, and branch creation happen instantaneously offline, and if GitHub has an outage, engineers keep working locally—only pushes, pulls, and PR UI pause until it's back. At the same time, every clone doubles as a full backup. As part of the migration, set a strong `.gitignore` on day one: never commit secrets, `.env` files, Terraform state, build artifacts, or giant binaries—those belong in secret managers, remote state backends, artifact registries, or Git LFS. And if a secret ever slips into a commit, deleting it in a follow-up commit isn't enough because the blob stays in history; rotate the key immediately first, then scrub history if required."
+    }
+  },
+  {
+    "id": "mock-s18-rp02",
+    "curriculumItemId": "s18-rp02",
+    "sectionId": 18,
+    "domain": "git",
+    "title": "Git & GitHub Mock Interview - Part 2: Git Internals & the File Lifecycle",
+    "recommendedMinutes": 10,
+    "difficulty": "intermediate",
+    "scenario": "A teammate ran `git reset --hard HEAD~3` thinking it only unstaged files, lost half a day of committed work, and doesn't understand how Git tracks changes across the working tree, staging area, and repository. Calm them down, explain Git's mental model, and recover the commits.",
+    "questions": [
+      {
+        "prompt": "Walk through Git's three areas (working directory, staging area/index, local repository) and the four file states across the lifecycle.",
+        "hint": "Untracked, unmodified, modified, staged. Commands move snapshots between Working Tree -> `git add` -> Index -> `git commit` -> Local Repo (`.git/objects`)."
+      },
+      {
+        "prompt": "How does Git actually store data internally—what are blobs, trees, commits, and `HEAD`?",
+        "hint": "Content-addressed snapshots (SHA-1/SHA-256), not file diffs! Blobs hold file content, trees map names/modes to blobs/subtrees, commits point to root tree + parent(s) + metadata, `HEAD` points to current branch (or commit when detached)."
+      },
+      {
+        "prompt": "Compare `git reset --soft`, `--mixed`, and `--hard`, and explain how `git reflog` recovers those 'lost' commits.",
+        "hint": "`--soft` moves HEAD only (keeps staged); `--mixed` (default) moves HEAD + resets index (keeps working tree); `--hard` wipes index + working tree too. Unreferenced commits remain in reflog (until GC)."
+      }
+    ],
+    "followUps": [
+      "What does 'detached HEAD' mean, and how do you safely save commits made while in detached HEAD?",
+      "If you need to undo a bad commit that has *already been pushed* to shared `main`, why use `git revert` instead of `git reset`?"
+    ],
+    "rubric": [
+      "Accurately traces the three areas (working directory, staging area/index, repository) and file lifecycle states.",
+      "Correctly describes Git as a snapshot-based content-addressed DAG (blobs, trees, commits, `HEAD`).",
+      "Distinguishes `--soft`, `--mixed`, and `--hard` reset behavior precisely.",
+      "Recovers lost commits using `git reflog` + `git checkout`/`git reset`/`git branch`.",
+      "Explains `git revert` vs `git reset` on shared pushed branches and detached `HEAD` recovery."
+    ],
+    "modelAnswer": {
+      "summary": "Git is a content-addressed snapshot store backed by three core objects—blobs, trees, and commits—coordinated across the working directory, staging index, and local repository. Because commits are immutable snapshots tracked temporarily by `HEAD`'s reflog even after `git reset --hard`, committed work can almost always be recovered.",
+      "keyPoints": [
+        "Three areas: Working Directory (files on disk) -> `git add` -> Staging Index (draft next commit) -> `git commit` -> Repository (`.git/objects`). File states: untracked, unmodified, modified, staged.",
+        "Internals: Git stores compressed *snapshots*, not diffs. A blob stores raw bytes, a tree stores directory structure/permissions/names, and a commit points to a root tree, parent commit(s), and author/message metadata.",
+        "`git reset` modes: `--soft` moves HEAD (keeps index + working tree), `--mixed` (default) moves HEAD + unstages index (keeps working tree), `--hard` moves HEAD and discards index + working tree changes.",
+        "Recovery: run `git reflog` to find the previous commit SHA before the hard reset, then `git branch recover <sha>` or `git reset --hard <sha>`. Uncommitted working-tree edits aren't in reflog.",
+        "On shared branches, use `git revert <sha>` (creates a new inverse commit preserving history) rather than rewriting shared history with `reset`."
+      ],
+      "sampleResponse": "Good news first: any work that was *committed* is almost certainly still sitting inside `.git/objects`. Run `git reflog`—it logs every commit `HEAD` pointed to recently, even orphaned ones. Grab the SHA from right before the reset and run `git branch recovery <sha>` (or `git reset --hard <sha>`) to bring all three commits right back. Note that reflog only saves *committed* data; wiped uncommitted edits are the ones that truly hurt.\n\nTo make the mental model stick, Git moves files through three spaces: your working directory, the staging index (where you craft clean atomic commits with `git add`), and the local repository. Internally, Git isn't storing patch diffs—it's a content-addressed DAG of immutable objects. Blobs hold file bytes, trees map filenames and modes to blobs and subtrees, and each commit points to a root tree plus parent commit hashes. `HEAD` simply points at your active branch (or directly at a commit SHA when in detached HEAD, where you just create a branch before switching away). Once you see that, `reset` becomes obvious: `--soft` moves only the branch pointer, `--mixed` also clears the staging index, and `--hard` overwrites your working directory too. And on shared `main`, always use `git revert` to add a clean undo commit rather than rewriting history everyone else pulled."
+    }
+  },
+  {
+    "id": "mock-s18-rp03",
+    "curriculumItemId": "s18-rp03",
+    "sectionId": 18,
+    "domain": "git",
+    "title": "Git & GitHub Mock Interview - Part 3: GitHub & Remote Repositories",
+    "recommendedMinutes": 9,
+    "difficulty": "core",
+    "scenario": "Your organization is tightening security and collaboration standards across 40 GitHub repositories after a force-push wiped a release branch and a contractor pushed directly to `main` bypassing CI checks. Walk through remote Git workflows and GitHub governance controls.",
+    "questions": [
+      {
+        "prompt": "What is the exact difference between `git fetch`, `git pull`, and `git clone`—and why do experienced engineers often prefer `git fetch` + inspecting before integrating?",
+        "hint": "`fetch` downloads objects and updates remote-tracking refs (`origin/main`) without touching your working branch; `pull` = `fetch` + `merge` (or `--rebase`)."
+      },
+      {
+        "prompt": "Which GitHub branch protection / ruleset controls prevent another wiped release branch or bypassed CI check?",
+        "hint": "Require PRs + minimum approvals + CODEOWNERS, required status checks up-to-date, block force-pushes and deletions, signed commits, enforce for admins."
+      },
+      {
+        "prompt": "Compare SSH keys, fine-grained Personal Access Tokens (PATs), and short-lived GitHub Apps/OIDC for authenticating local users and CI/CD pipelines.",
+        "hint": "SSH/SSO for devs; fine-grained least-privilege expiring PATs instead of classic broad PATs; GitHub Apps / OIDC federation (zero static creds) for automation."
+      }
+    ],
+    "followUps": [
+      "What is the difference between `git push --force` and `git push --force-with-lease`, and why should `--force-with-lease` always be preferred on feature branches?",
+      "When contributing to an open-source or cross-team repository, how does the fork + upstream remote workflow differ from branching directly in origin?"
+    ],
+    "rubric": [
+      "Distinguishes `git fetch` from `git pull` accurately (including remote-tracking branches like `origin/main`).",
+      "Lists concrete GitHub ruleset protections (PR reviews, CODEOWNERS, required status checks, no force-push, no delete, signed commits).",
+      "Recommends least-privilege auth (SSH/SSO for humans, GitHub Apps/OIDC over long-lived classic PATs for CI).",
+      "Explains `--force-with-lease` safety check over blind `--force`.",
+      "Clarifies fork + `upstream` remote workflow vs single-repo shared branches."
+    ],
+    "modelAnswer": {
+      "summary": "Safe remote collaboration starts with separating read-only updates (`git fetch`) from integration (`merge`/`rebase`), using `--force-with-lease` whenever rewriting a personal feature branch, locking down protected branches with GitHub rulesets (PRs, CODEOWNERS, required CI, no force-push), and retiring long-lived broad PATs in favor of SSH, fine-grained tokens, or GitHub Apps/OIDC.",
+      "keyPoints": [
+        "`git fetch` updates local remote-tracking branches (`origin/main`) safely without touching your working tree or creating merge commits; `git pull` runs `fetch` followed by `merge` (or `rebase` with `--rebase`).",
+        "GitHub rulesets on `main`/`release/*`: block force-pushes and branch deletion, require PRs + N approvals + `CODEOWNERS` for sensitive paths, require green CI status checks, and restrict bypass permissions.",
+        "`--force-with-lease` refuses to overwrite the remote branch if someone else pushed commits you haven't fetched yet—preventing accidental clobbering.",
+        "Authentication hygiene: SSH keys (or SSO-enforced HTTPS) for devs; fine-grained short-lived PATs only as last resort; GitHub Apps or OIDC federation for CI/CD.",
+        "Fork workflow adds an `upstream` remote for read-only syncing while pushing PR branches to your own `origin` fork when you don't have write access."
+      ],
+      "sampleResponse": "First, I lock down `main` and `release/*` immediately with GitHub rulesets: block force-pushes and deletions, require pull requests with at least one or two approvals, add a `CODEOWNERS` file for critical paths like Terraform and auth, require CI checks to pass before merging, and turn on branch-up-to-date checks with strict bypass controls so admins don't accidentally bypass them either. On authentication, move devs to SSH keys or SSO-bound HTTPS, replace broad classic PATs with short-lived fine-grained tokens, and run CI automation via GitHub Apps or OIDC so there are no static secrets lying around.\n\nDay to day, I encourage `git fetch` over blind `git pull` because `fetch` safely updates `origin/main` so you can inspect incoming changes (`git log HEAD..origin/main`) before deciding to merge or rebase. Whenever you do have to update a rebased personal feature branch, always use `git push --force-with-lease`—it checks that nobody else pushed commits you haven't seen yet, whereas raw `--force` silently wipes their work."
+    }
+  },
+  {
+    "id": "mock-s18-rp04",
+    "curriculumItemId": "s18-rp04",
+    "sectionId": 18,
+    "domain": "git",
+    "title": "Git & GitHub Mock Interview - Part 4: Branching & Merging",
+    "recommendedMinutes": 10,
+    "difficulty": "intermediate",
+    "scenario": "Your team is debating whether PRs should use merge commits, squash-and-merge, or rebase—and a developer is stuck halfway through a nasty 14-file rebase conflict after pausing mid-feature for an urgent production hotfix.",
+    "questions": [
+      {
+        "prompt": "Compare fast-forward merge, 3-way merge commit, squash merge, and `git rebase`—how does the commit graph look and what trade-off does each carry?",
+        "hint": "FF moves pointer linearly; 3-way keeps full parallel branch topology; squash collapses PR into one clean commit on main; rebase replays commits for linear history (rewrites SHAs)."
+      },
+      {
+        "prompt": "What is the Golden Rule of Rebasing, and what breaks if you violate it?",
+        "hint": "Never rebase commits already pushed to shared branches others base work on—rewritten SHAs force diverging histories and duplicate conflicts."
+      },
+      {
+        "prompt": "How do `git stash` and `git cherry-pick` help you pivot cleanly to an urgent production hotfix mid-feature, and how do you safely bail out of a bad merge/rebase?",
+        "hint": "`git stash push -u` (or WIP commit / `git worktree`), apply single hotfix commit with `cherry-pick -x`, and recover via `git merge --abort` / `git rebase --abort`."
+      }
+    ],
+    "followUps": [
+      "What does `git rebase -i` let you clean up before opening a PR?",
+      "If you use squash-and-merge on a PR, why should you delete the feature branch immediately rather than keep committing to it and merging again?"
+    ],
+    "rubric": [
+      "Clearly compares fast-forward, 3-way merge, squash merge, and rebase in terms of history readability and SHA immutability.",
+      "States and explains the Golden Rule of Rebasing accurately.",
+      "Demonstrates practical conflict resolution and clean aborts (`--abort`, rerere).",
+      "Uses `git stash` / `git worktree` and `git cherry-pick` appropriately for urgent hotfixes.",
+      "Understands why continuing to reuse a squashed branch creates repeated conflicts."
+    ],
+    "modelAnswer": {
+      "summary": "Fast-forward, 3-way merge, squash, and rebase all integrate changes but optimize for different things: auditability vs linear history vs concise PR commits. Rebase locally to tidy feature branches—never on shared branches—and rely on `git stash` (or `git worktree`), `git cherry-pick`, and `--abort` flags to stay safe under pressure.",
+      "keyPoints": [
+        "Fast-forward moves the branch pointer with no merge commit (only works when base hasn't diverged); 3-way merge creates a merge commit preserving exact parallel branch history.",
+        "Squash-and-merge condenses messy feature commits into one clean commit on `main` (great for bisect/revert), though delete the feature branch afterward so old SHAs don't re-conflict.",
+        "Rebase replays commits onto a new base, changing their SHAs. Golden Rule: never rebase public/shared branches other engineers pull from.",
+        "Interactive rebase (`git rebase -i`) lets you squash fixups, reorder, and reword commits before review.",
+        "Hotfix pivot: `git stash push -u` (including untracked) or spin up a `git worktree`; use `git cherry-pick -x <sha>` to backport a single hotfix commit; bail out safely anytime with `git merge --abort` or `git rebase --abort`."
+      ],
+      "sampleResponse": "Each integration strategy optimizes for a slightly different goal. A fast-forward merge simply slides the target pointer forward when no new commits landed on `main`, while a 3-way merge preserves exact parallel history via a merge commit. Squash-and-merge is my favorite default for PRs onto `main`: every merged PR becomes one atomic commit that's effortless to read, `git bisect`, or `git revert`—just delete the feature branch afterward so nobody keeps building on pre-squash SHAs.\n\n`git rebase` gives you a clean linear history by replaying commits onto the updated base, *but* it rewrites commit SHAs. That leads to the Golden Rule of Rebasing: use `rebase` and `rebase -i` freely on your private feature branch before review, and never rebase a shared branch like `main` or `release` that teammates have based work on. When a developer is stuck halfway through a 14-file rebase during an urgent hotfix, have them run `git rebase --abort` immediately to get back to clean ground—no heroics required. For the hotfix itself, use `git stash push -u` (or better yet, `git worktree` so the messy branch stays untouched in another folder), patch and merge the fix, and `git cherry-pick -x` that specific commit onto the release branch if needed."
+    }
+  },
+  {
+    "id": "mock-s18-rp05",
+    "curriculumItemId": "s18-rp05",
+    "sectionId": 18,
+    "domain": "git",
+    "title": "Git & GitHub Mock Interview - Part 5: Branching Strategies & Team Workflow",
+    "recommendedMinutes": 10,
+    "difficulty": "intermediate",
+    "scenario": "A 25-engineer SaaS org keeps slipping sprint releases because long-lived `develop`, `feature/*`, and `release/*` branches sit open for 3 weeks and create brutal 'merge-hell Fridays.' Meanwhile, a regulated payments sub-team still needs formal release tags and occasional patches for older versions. Recommend a pragmatic branching strategy.",
+    "questions": [
+      {
+        "prompt": "Compare Gitflow, GitHub Flow, and Trunk-Based Development (TBD)—what problem was each built for, and where does each break down?",
+        "hint": "Gitflow (scheduled versioned releases, heavy ceremony/drift); GitHub Flow (continuous SaaS deploys, simple PR->main->deploy); TBD (high-velocity CI/CD, tiny short-lived branches + feature flags)."
+      },
+      {
+        "prompt": "What prerequisites must be in place before a team can safely switch to Trunk-Based Development?",
+        "hint": "Fast reliable automated test suite/CI, feature flags for incomplete features, small PR discipline (<1 day), automated rollback/canary, expand-contract DB migrations."
+      },
+      {
+        "prompt": "How do semantic versioning, release tags, PR size/review conventions, and Conventional Commits support sustainable team delivery?",
+        "hint": "Immutable tags mark deployed artifacts; Conventional Commits automate changelogs/SemVer bumps; small PRs + templates + SLAs cut review latency and merge conflicts."
+      }
+    ],
+    "followUps": [
+      "What does the 'branch by abstraction' or feature-flag pattern solve when migrating a major backend component in Trunk-Based Development?",
+      "In the regulated payments team scenario, would you force pure continuous deployment to prod, or adapt Trunk-Based Development with release branches?"
+    ],
+    "rubric": [
+      "Accurately contrasts Gitflow, GitHub Flow, and Trunk-Based Development with real trade-offs.",
+      "Identifies concrete TBD enablers (automated tests, feature flags, small PRs, expand-contract migrations, fast CI).",
+      "Designs a realistic hybrid recommendation for the payments sub-team (trunk + short-lived cut `release/x.y` branches only when needed, cherry-picking fixes from `main`).",
+      "Connects branching choices to DevOps/DORA metrics (lead time, deployment frequency, change failure rate).",
+      "Includes workflow hygiene (SemVer tags, Conventional Commits, PR templates, review SLAs)."
+    ],
+    "modelAnswer": {
+      "summary": "Gitflow works for multi-version packaged software on slow cadences but drags modern SaaS teams into merge hell. For the 25-engineer SaaS org, I'd move to Trunk-Based Development (or GitHub Flow) backed by strong CI and feature flags—while letting the payments sub-team cut lightweight `release/x.y` branches *from* `main` strictly for compliance sign-off and hotfix patching.",
+      "keyPoints": [
+        "Gitflow: `main`, `develop`, `feature/*`, `release/*`, `hotfix/*`. Strong isolation for scheduled/multi-version software, slow and conflict-prone for continuous delivery.",
+        "GitHub Flow: single `main` always deployable + short-lived PR branches -> CI -> review -> deploy. Great starting point for SaaS teams.",
+        "Trunk-Based Development: commit small changes directly to `main` (or <24h branches) continuously. Eliminates merge hell *only if* paired with strong automated CI, feature flags, expand-contract DB migrations, and rapid rollbacks.",
+        "Regulated variant: 'release from trunk'—keep daily dev on `main`, cut immutable `release/2.4` branches + signed SemVer tags only at release freeze, and always fix on `main` first then `cherry-pick` to the release branch.",
+        "Workflow hygiene: small PRs (<400 lines), clear PR template, Conventional Commits for automated SemVer/changelogs, and review turnaround SLAs."
+      ],
+      "sampleResponse": "Three-week feature branches and 'merge-hell Fridays' are classic symptoms of Gitflow being applied to a continuous-delivery SaaS product. Gitflow makes sense when you ship multiple supported versions to customer-installed appliances, where `develop` and long-lived `release/*` branches buy coordination. For a 25-engineer SaaS org, I'd migrate toward **GitHub Flow / Trunk-Based Development**: one always-green `main` branch, tiny short-lived PR branches merged within a day or two, and automated deployments tied to immutable SemVer tags or SHAs.\n\nBut you can't flip that switch blindly—TBD fails without guardrails. Before shrinking branches, make sure you have fast trustworthy CI tests, feature flags so incomplete features merge safely dark, expand-contract database migrations, and crisp rollback/canary automation. For the regulated payments sub-team, use **release-from-trunk**: everyone still integrates on `main`, and only when an audited release freezes do you cut a `release/v2.4` branch and tag it. Any hotfix lands on `main` *first* and gets cherry-picked onto `release/v2.4`, so fixes are never forgotten in future releases."
+    }
+  }
+]

@@ -1,0 +1,649 @@
+{
+  "s03-l02": {
+    "summary": "Docker fundamentals cover how containers package an application with its dependencies so it runs identically across environments without shipping a full guest OS.",
+    "answer": "In interviews, Section 1 fundamentals establish the mental model behind modern cloud-native delivery:\n• **Problem solved:** Eliminates 'works on my machine' drift and heavy VM overhead from traditional server deployments.\n• **Core workflow:** Build an immutable image from a `Dockerfile`, push it to a registry, and run isolated container instances anywhere a container runtime exists.\n• **VM vs. container:** Containers share the host Linux kernel via namespaces and cgroups, giving fast startup and high density compared with hypervisor-based VMs.\n• **Architecture & DevOps fit:** Docker CLI talks to `dockerd`, `containerd`, and `runc`, enabling repeatable CI/CD pipelines and scalable microservices.",
+    "keyTakeaways": [
+      "Containers package code, runtime, and libraries without a full guest OS.",
+      "The build-ship-run workflow guarantees consistency from laptop to production.",
+      "Shared-kernel isolation delivers sub-second startup and higher compute density than VMs."
+    ]
+  },
+  "s03-l03": {
+    "summary": "Before containers, teams deployed apps directly onto physical servers or VMs with manual or script-driven setup, which caused environment drift, dependency conflicts, and slow scaling.",
+    "answer": "Traditional deployments moved through two main eras before containerization:\n• **Physical servers (bare metal):** One server often ran a single app to avoid library conflicts, wasting CPU and memory; provisioning took days or weeks.\n• **Virtual machines (VMs):** Hypervisors improved hardware utilization by running multiple isolated guest OSes on one host, but each VM still required GBs of RAM/disk, minutes to boot, and full OS patching.\n• **Configuration drift:** Even with Chef, Puppet, or Ansible, differences between dev, staging, and prod OS packages, runtime versions, and manual hotfixes triggered production incidents.\n• **Scaling friction:** Deploying multiple versions of the same runtime (e.g., Node 18 and Node 22) or rolling back a bad release cleanly was error-prone.",
+    "keyTakeaways": [
+      "Physical servers caused poor resource utilization and slow hardware provisioning.",
+      "VMs isolated workloads well but carried full guest OS overhead and slower boot times.",
+      "Dependency conflicts and config drift across environments drove the move to containers."
+    ]
+  },
+  "s03-l04": {
+    "summary": "Creating and deploying a container follows a repeatable pipeline: write a Dockerfile, build an immutable image, scan and sign it, push it to a registry, and pull and run it on target hosts.",
+    "answer": "Walk an interviewer through the end-to-end sequence clearly:\n• **1. Define:** Author a `Dockerfile` specifying the base image, dependencies, app artifacts, runtime config, and default command.\n• **2. Build:** Run `docker build` (backed by BuildKit) to produce a layered, immutable image identified by a tag and immutable SHA-256 digest.\n• **3. Verify & sign:** Scan for CVEs (e.g., Trivy) and sign the image with Sigstore Cosign or Notation in CI.\n• **4. Push:** Store the artifact in a registry like Docker Hub, AWS **ECR**, Azure **ACR**, or GCP **Artifact Registry**.\n• **5. Pull & run:** Target runtimes (Docker Engine, **EKS**, **AKS**, **GKE**, **Fargate**, **Container Apps**, or **Cloud Run**) pull the image, verify signature/policy, create a thin writable layer, attach networks/volumes, and start the process.",
+    "code": "docker build -t registry.example.com/team/orders:1.4.2 .\ntrivy image --severity HIGH,CRITICAL --exit-code 1 registry.example.com/team/orders:1.4.2\ndocker push registry.example.com/team/orders:1.4.2\ndocker run -d --name orders -p 8080:8080 registry.example.com/team/orders:1.4.2",
+    "keyTakeaways": [
+      "Build once, scan and sign in CI, then promote the exact same image digest across environments.",
+      "Images are immutable read-only templates; running a container adds a thin writable layer.",
+      "Registries decouple the build pipeline from runtime hosts and orchestrators."
+    ]
+  },
+  "s03-l05": {
+    "summary": "VMs virtualize hardware and run a full guest OS per instance for strong isolation, while containers share the host OS kernel for fast startup, small footprints, and high density.",
+    "answer": "Frame the comparison around isolation boundary, overhead, and use case:\n• **Virtualization layer:** VMs use a hypervisor (Type 1/2) to emulate hardware with a separate kernel per VM; containers use Linux **namespaces** and **cgroups** directly on the host kernel.\n• **Startup & size:** VMs measure in GBs and boot in tens of seconds to minutes; containers are typically tens to hundreds of MBs and start in milliseconds to seconds.\n• **Density & portability:** You can pack far more containers per host, and an image runs consistently anywhere a compatible kernel/runtime exists.\n• **Isolation trade-off:** VMs offer a stronger security boundary (separate kernels), which is why cloud platforms often run containers inside VMs or microVMs (e.g., AWS Firecracker under Fargate, AKS/GKE node VMs).",
+    "keyTakeaways": [
+      "VMs provide hardware-level isolation with a guest OS; containers provide process-level isolation on a shared kernel.",
+      "Containers excel at density, startup speed, and microservice CI/CD parity.",
+      "In production, containers typically run inside VMs or microVMs to combine both strengths."
+    ]
+  },
+  "s03-l06": {
+    "summary": "Modern Docker architecture separates the client, daemon, high-level runtime, and OCI low-level runtime: the Docker CLI sends REST calls to `dockerd`, which delegates lifecycle management to `containerd` and process spawning to `runc`.",
+    "answer": "Naming each layer cleanly signals mid-to-senior depth:\n• **Docker CLI (`docker`):** User-facing client that translates commands into REST API calls over the Unix socket (`/var/run/docker.sock`) or a remote TLS endpoint.\n• **Docker daemon (`dockerd`):** Orchestrates images, networks, volumes, builds (via BuildKit), and exposes the Docker Engine API.\n• **`containerd`:** Industry-standard CNCF high-level container runtime that manages image pulls/pushes, snapshots, storage, and container lifecycle via gRPC.\n• **`containerd-shim`:** Lightweight per-container parent process that keeps stdout/stderr and exit codes alive so `dockerd` or `containerd` can restart without killing running containers.\n• **`runc`:** OCI-compliant low-level runtime that calls Linux kernel primitives (`clone`, `pivot_root`, namespaces, cgroups, seccomp) to launch the container process, then exits.\n• **Registry:** External store (Docker Hub, **ECR**, **ACR**, **Artifact Registry**) hosting versioned image manifests and layers.",
+    "keyTakeaways": [
+      "Execution chain: `docker` CLI → `dockerd` → `containerd` → `containerd-shim` → `runc`.",
+      "Separating `containerd-shim` enables daemonless container survival during engine upgrades.",
+      "Kubernetes uses `containerd` (via CRI) directly, bypassing `dockerd` completely."
+    ]
+  },
+  "s03-l07": {
+    "summary": "Containerization enables DevOps and microservices by giving each service an isolated, immutable, fast-starting runtime unit that fits automated CI/CD, polyglot stacks, and elastic scaling.",
+    "answer": "Tie container benefits directly to engineering outcomes:\n• **DevOps velocity & parity:** Developers, CI runners, and production run the exact same artifact, slashing environment-specific failures and speeding up rollback.\n• **Microservice independence:** Each service ships with its own language, runtime version, and libraries, so teams can deploy and upgrade independently without shared-host conflicts.\n• **Elastic scaling:** Sub-second startup lets orchestrators like **EKS**, **AKS**, **GKE**, or serverless platforms (**Fargate**, **Container Apps**, **Cloud Run**) autoscale rapidly on demand.\n• **Resource efficiency & portability:** Packing right-sized services onto shared nodes cuts cloud waste and reduces runtime lock-in across on-prem and multi-cloud environments.",
+    "keyTakeaways": [
+      "Immutable images make CI/CD builds, rollbacks, and incident reproduction predictable.",
+      "Dependency isolation lets polyglot microservice teams deploy independently.",
+      "Fast startup unlocks responsive autoscaling and higher infrastructure utilization."
+    ]
+  },
+  "s03-l08": {
+    "summary": "Building Docker images focuses on writing clean, deterministic Dockerfiles that produce small, secure, fast-rebuilding, and OCI-compliant artifacts.",
+    "answer": "Key pillars covered when interviewers probe image-building maturity:\n• **Authoring basics:** Understanding `Dockerfile` instructions, base image choice, `COPY` vs. `ADD`, and `ENTRYPOINT` vs. `CMD`.\n• **Build performance:** Ordering instructions to maximize layer cache reuse and excluding irrelevant files with `.dockerignore`.\n• **Size & security:** Using multi-stage builds and minimal bases to strip build tools and shrink attack surface.\n• **Standards & tooling:** Tagging immutably, knowing alternatives (Buildpacks, Jib, Ko, BuildKit rootless/Buildah), and relying on OCI specs for cross-platform compatibility.",
+    "keyTakeaways": [
+      "A great image is small, deterministic, minimal in attack surface, and fast to rebuild.",
+      "Layer ordering and `.dockerignore` govern CI build speed.",
+      "Multi-stage builds and immutable tagging are baseline production expectations."
+    ]
+  },
+  "s03-l09": {
+    "summary": "A Dockerfile is a declarative text recipe of ordered instructions that defines how to assemble a container image, and you build it using `docker build` (powered by BuildKit).",
+    "answer": "Explain both the structure and how each instruction turns into cached layers:\n• **What it contains:** Instructions like `FROM` (base image), `WORKDIR` (working directory), `COPY` (add build context files), `RUN` (execute build-time commands), `ENV`, `EXPOSE` (metadata only), `USER`, and `CMD`/`ENTRYPOINT`.\n• **Build context:** The directory path (usually `.`) sent to BuildKit; files excluded in `.dockerignore` are skipped so context transfers stay fast and secrets stay out.\n• **Layering:** Instructions that change the filesystem (`RUN`, `COPY`, `ADD`) create immutable cached layers; BuildKit also runs independent stages in parallel and supports `--secret` and cache mounts.\n• **Cross-platform builds:** `docker buildx build --platform linux/amd64,linux/arm64` builds multi-arch images cleanly.",
+    "code": "FROM node:22-alpine AS runtime\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci --omit=dev\nCOPY src ./src\nUSER node\nEXPOSE 3000\nCMD [\"node\", \"src/server.js\"]\n\n# Build the image\ndocker build -t my-api:1.0.0 .",
+    "keyTakeaways": [
+      "A Dockerfile produces reproducible, layered images via `docker build` (BuildKit).",
+      "`EXPOSE` only documents the port; it does not publish it to the host.",
+      "Keep runtime commands deterministic and avoid embedding secrets in `ENV` or `RUN` layers."
+    ]
+  },
+  "s03-l10": {
+    "summary": "A base image is the starting filesystem layer specified in `FROM` that provides the OS userland, runtime, or minimal libraries your application builds on top of.",
+    "answer": "Choosing the right base image directly affects image size, compatibility, and CVE count:\n• **Types of base images:** Full OS bases (`debian`, `ubuntu`), slim runtime bases (`python:3.12-slim`, `node:22-slim`), Alpine bases (`alpine`, uses musl libc), **distroless** (no shell or package manager), and `scratch` (empty filesystem for static binaries like Go/Rust).\n• **Parent vs. base:** Strictly speaking, `FROM scratch` is the only pure base image with no parent; images like `ubuntu` or `node:22-alpine` are often called base images loosely when used as your starting `FROM`.\n• **Selection criteria:** Prefer official, actively patched, minimal images, pin a specific version (or SHA-256 digest), and scan regularly for CVEs.",
+    "keyTakeaways": [
+      "`FROM` defines your starting image; `scratch` is truly empty while most apps start from official slim, Alpine, or distroless images.",
+      "Smaller base images reduce pull times, storage cost, and vulnerability surface.",
+      "Pin major/minor tags or digests rather than floating `:latest` for reproducible builds."
+    ]
+  },
+  "s03-l11": {
+    "summary": "`ENTRYPOINT` defines the fixed executable that always runs when a container starts, while `CMD` supplies default arguments to `ENTRYPOINT` (or the default command if no `ENTRYPOINT` is set) that can be easily overridden at `docker run`.",
+    "answer": "Use the exec (JSON array) form so your app becomes PID 1 and receives OS signals cleanly:\n• **`ENTRYPOINT`:** Locks in the container's primary command; arguments passed after the image name in `docker run` are appended to it (overriding requires `--entrypoint`).\n• **`CMD`:** Provides default arguments when paired with `ENTRYPOINT`, or the full default command when used alone; anything passed after the image name replaces `CMD`.\n• **Exec form vs. shell form:** Exec form `[\"app\", \"--flag\"]` runs directly as PID 1 so `SIGTERM` triggers graceful shutdown; shell form `app --flag` wraps it in `/bin/sh -c`, which often swallows signals and breaks clean stops.\n• **When to combine:** Use `ENTRYPOINT [\"node\", \"server.js\"]` + `CMD [\"--port\", \"8080\"]` for CLI tools or services where callers may override flags without replacing the binary.",
+    "code": "FROM alpine:3.21\nENTRYPOINT [\"ping\"]\nCMD [\"-c\", \"3\", \"1.1.1.1\"]\n\n# Uses default args: ping -c 3 1.1.1.1\ndocker run --rm my-ping\n# Overrides CMD only: ping -c 1 8.8.8.8\ndocker run --rm my-ping -c 1 8.8.8.8",
+    "keyTakeaways": [
+      "Arguments after the image name replace `CMD` and append to `ENTRYPOINT`.",
+      "Always prefer JSON exec form so PID 1 handles `SIGTERM` for graceful shutdown.",
+      "Overriding `ENTRYPOINT` requires the explicit `--entrypoint` flag."
+    ]
+  },
+  "s03-l12": {
+    "summary": "`COPY` simply copies local files and directories from the build context into the image, whereas `ADD` adds extra implicit behaviors like auto-extracting local tarballs and fetching remote URLs.",
+    "answer": "Always default to `COPY` unless you intentionally need `ADD`'s tar extraction:\n• **`COPY` (preferred):** Transparent, predictable, and supports `--chown` and `--from=<stage>` for multi-stage builds.\n• **`ADD` (special cases):** Automatically unpacks recognized local compressed archives (`.tar.gz`, `.tar.xz`, etc.) into the destination and can fetch remote HTTP/HTTPS URLs (though without unpacking remote archives).\n• **Why avoid `ADD` for URLs:** You cannot easily verify checksums, decompress, and clean up temporary archives in a single layer—prefer `RUN curl -fsSL ... | tar -xz` with checksum verification or `ADD --checksum=...` only when appropriate.\n• **Security & clarity:** Using `COPY` makes the image build explicit and avoids accidental archive extraction or unexpected remote fetches.",
+    "code": "# Preferred for local files\nCOPY --chown=10001:10001 package*.json ./\n\n# Legitimate ADD use: auto-extract a local tarball\nADD app-bundle.tar.gz /opt/app/",
+    "keyTakeaways": [
+      "Use `COPY` by default because its behavior is explicit and predictable.",
+      "Reserve `ADD` for intentional auto-extraction of local tar archives.",
+      "For remote downloads, prefer `RUN curl` with checksum verification and cleanup in one layer."
+    ]
+  },
+  "s03-l13": {
+    "summary": "Image tags are human-readable labels attached to a repository name (`registry/repo:tag`) that version and identify releases, enabling safe deployments, rollbacks, and environment traceability.",
+    "answer": "A full image reference combines registry, namespace/repo, and tag (or immutable digest):\n• **Tagging syntax:** `docker tag local-app:dev registry.example.com/team/app:1.4.2` adds a new pointer to the existing image ID without rebuilding or duplicating layers.\n• **Why `:latest` is dangerous:** `:latest` is just the default mutable tag—it does not even guarantee the newest build, breaks cache/rollout determinism, and hides which version is running in prod.\n• **Production best practices:** Tag with **semantic version + git SHA** (e.g., `:1.4.2-a1b2c3d`) or deploy by immutable **`@sha256:...` digest** in Kubernetes/Cloud Run/ECS task definitions.\n• **Multi-tag promotion:** Many CI pipelines push both `:a1b2c3d` (immutable) and `:1.4.2` (semver) or rely on registry immutability rules in **ECR**, **ACR**, or **Artifact Registry**.",
+    "code": "docker build -t my-api:local .\ndocker tag my-api:local myregistry.azurecr.io/payments/api:2.3.1-9f8e7d6\ndocker push myregistry.azurecr.io/payments/api:2.3.1-9f8e7d6",
+    "keyTakeaways": [
+      "Tags are mutable pointers to image digests; tagging does not copy or rebuild layers.",
+      "Avoid `:latest` in production because it breaks reproducibility and clean rollbacks.",
+      "Pair immutable tags (git SHA / semver) or `@sha256:` digests with registry tag immutability."
+    ]
+  },
+  "s03-l14": {
+    "summary": "Maximize layer cache reuse by placing rarely changing instructions (base OS packages, dependency manifests) near the top of the Dockerfile and frequently changing application source code near the bottom.",
+    "answer": "Docker invalidates the cache for a layer and every instruction after it whenever inputs change:\n• **Order from stable to volatile:** Copy `package*.json` / `requirements.txt` / `go.mod` first, install dependencies, and only then `COPY` the rest of your source code.\n• **Combine related `RUN` commands:** Chain package index updates, installs, and cache cleanups into a single `RUN` so intermediate bloat is not committed to an earlier layer.\n• **Use `.dockerignore`:** Prevent unrelated edits (README, `.git`, local logs) from busting the `COPY . .` cache layer.\n• **Leverage BuildKit cache mounts:** Use `--mount=type=cache` for npm, pip, Maven, or Go module caches so dependency downloads persist even when lockfiles change.\n• **Sort and avoid timestamps:** Deterministic `apt-get install` lists and clean build contexts keep remote CI layer caches (registry cache / GitHub Actions cache) hot.",
+    "code": "FROM node:22-alpine\nWORKDIR /app\n# Stable layer: rebuilds only when lockfile changes\nCOPY package.json package-lock.json ./\nRUN --mount=type=cache,target=/root/.npm npm ci\n# Volatile layer: changes on every commit\nCOPY src ./src",
+    "keyTakeaways": [
+      "Cache invalidation cascades downward: one changed layer forces all subsequent layers to rebuild.",
+      "Separate dependency installation from source code copying to keep rebuilds in seconds.",
+      "Use BuildKit cache mounts and `.dockerignore` to maximize both local and CI cache hits."
+    ]
+  },
+  "s03-l15": {
+    "summary": "A multi-stage build uses multiple `FROM` statements in one Dockerfile—compiling and bundling in a rich builder stage, then copying only the final runtime artifacts into a minimal production image—dramatically reducing size and attack surface.",
+    "answer": "Multi-stage builds eliminate the need for separate build scripts and keep compilers, SDKs, devDependencies, and build secrets out of production:\n• **Builder stage:** Starts from a full toolchain image (e.g., `node:22-alpine` or `golang:1.24`), installs all dependencies, runs compilation/bundling, and for Node prunes devDependencies via `npm prune --omit=dev` (or runs a clean `npm ci --omit=dev` install in the runtime stage).\n• **Final runtime stage:** Starts fresh from a lean image (`node:22-alpine`, `slim`, `distroless`, or `scratch`), copies only compiled output and production dependencies via `COPY --from=builder`, and runs as a non-root user.\n• **Benefits:** Shrinks images from ~1 GB to tens of MBs, slashes pull time and storage cost, removes shells/compilers attackers could abuse, and reduces CVE scan findings.\n• **Bonus uses:** Named stages let you run `--target test` in CI using the same Dockerfile.",
+    "code": "FROM node:22-alpine AS builder\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci\nCOPY tsconfig.json ./\nCOPY src ./src\nRUN npm run build && npm prune --omit=dev\n\nFROM node:22-alpine AS runtime\nWORKDIR /app\nENV NODE_ENV=production\nCOPY --from=builder --chown=node:node /app/node_modules ./node_modules\nCOPY --from=builder --chown=node:node /app/dist ./dist\nCOPY --from=builder --chown=node:node /app/package.json ./\nUSER node\nCMD [\"node\", \"dist/server.js\"]",
+    "keyTakeaways": [
+      "Multi-stage builds leave compilers, source tests, and dev tooling behind in discarded stages.",
+      "In Node multi-stage builds, run `npm prune --omit=dev` before copying `node_modules` into the runtime stage.",
+      "Smaller final images pull faster, cost less to store, and expose far fewer CVEs."
+    ]
+  },
+  "s03-l16": {
+    "summary": "Docker images are immutable—you cannot edit an existing image in place; instead, you modify the Dockerfile (or use the image as a `FROM` base) and build a new versioned image.",
+    "answer": "Address both the theoretical rule and what happens if someone tries to mutate a running container:\n• **Image immutability:** Every layer in an image is content-addressed by a SHA-256 digest. Changing anything creates a new layer and a new image digest.\n• **Proper workflow:** Update the Dockerfile (or derive from the upstream image via `FROM upstream:tag`), rebuild with a new tag, scan, and redeploy.\n• **Why to avoid `docker commit`:** While you *can* technically exec into a running container, change files, and run `docker commit` to snapshot a new image, it is an anti-pattern—it leaves no reproducible recipe, risks baking in secrets or stray files, and cannot be peer-reviewed or safely rebuilt for security patches.",
+    "keyTakeaways": [
+      "Image layers are read-only and content-addressed, so changes always produce a new image.",
+      "Update the Dockerfile and rebuild in CI rather than mutating containers manually.",
+      "`docker commit` works technically but is discouraged in production because it is not reproducible or auditable."
+    ]
+  },
+  "s03-l17": {
+    "summary": "`.dockerignore` tells the Docker builder which files and directories in the build context to exclude before sending it to BuildKit, resulting in faster builds, better cache hits, and fewer accidental secret leaks.",
+    "answer": "Think of `.dockerignore` as `.gitignore` for Docker builds:\n• **Speed & size:** Excluding large local folders like `node_modules`, `.venv`, `target/`, or `dist/` avoids sending hundreds of MBs to the daemon and stops them from inflating `COPY . .` layers.\n• **Cache stability:** Ignoring `.git`, `*.md`, editor configs, and logs ensures unrelated edits do not invalidate Docker build cache.\n• **Security:** Blocking `.env`, `*.pem`, SSH keys, and cloud credential files prevents secrets from being accidentally copied into image layers where they remain readable in image history.\n• **Clean Linux/Windows parity:** Ignoring host-built `node_modules` avoids native binary mismatches (e.g., macOS binaries copied into a Linux container).",
+    "code": ".git\n.env\n.env.*\n*.pem\nnode_modules\ndist\ncoverage\nnpm-debug.log*\nREADME.md\n.vscode",
+    "keyTakeaways": [
+      "Always ignore `.git`, `.env`, keys/certs, build artifacts, and local dependency folders.",
+      "Smaller build contexts speed up builds and prevent unnecessary cache invalidation.",
+      "Excluding secrets from the context is essential because deleted files in later layers stay in earlier image layers."
+    ]
+  },
+  "s03-l18": {
+    "summary": "Alternatives to writing Dockerfiles include Cloud Native Buildpacks for auto-detecting language stacks, Jib for JVM apps, Ko for Go, Bazel/Nix for hermetic builds, and daemonless builders like BuildKit rootless or Buildah when you still want Dockerfile builds inside CI.",
+    "answer": "Choose the right image-building approach based on language, platform standardization, and CI security:\n• **Cloud Native Buildpacks (Paketo / Heroku):** Inspects source code and builds OCI images without a Dockerfile, making base-image patching (`pack build` / rebasing) easy across large fleets.\n• **Jib (Java/Kotlin):** Maven/Gradle plugin that builds layered OCI images directly without a Docker daemon or Dockerfile, splitting dependencies, resources, and classes cleanly.\n• **Ko (Go):** Compiles Go binaries straight into minimal OCI images with fast layer caching and no Dockerfile.\n• **Nix / Bazel (`rules_oci`):** Produce reproducible, bit-for-bit hermetic images for monorepos and strict compliance environments.\n• **Daemonless Dockerfile builders:** Inside unprivileged CI/Kubernetes pods, prefer **BuildKit rootless** or **Buildah**—note that **Kaniko was archived in June 2025** and should not be chosen for new pipelines.",
+    "keyTakeaways": [
+      "Buildpacks, Jib, and Ko eliminate boilerplate Dockerfiles for standard polyglot, JVM, and Go apps.",
+      "Platform teams adopt them to centralize base-image governance and simplify CVE patching.",
+      "For daemonless Dockerfile builds in CI/Kubernetes, use BuildKit rootless or Buildah instead of archived Kaniko (June 2025)."
+    ]
+  },
+  "s03-l19": {
+    "summary": "The Open Container Initiative (OCI) is a Linux Foundation project that defines vendor-neutral standards for container images, runtimes, and registries so artifacts run consistently across tools and clouds.",
+    "answer": "OCI prevents vendor lock-in across the entire container ecosystem:\n• **Image Specification (`image-spec`):** Defines the manifest, config JSON, and layered tar format so an image built by BuildKit, Buildah, Jib, or Ko works everywhere.\n• **Runtime Specification (`runtime-spec`):** Defines the filesystem bundle and `config.json` interface implemented by runtimes like `runc`, `crun`, Kata Containers, and gVisor.\n• **Distribution Specification (`distribution-spec`):** Standardizes the registry HTTP API for pulling/pushing images and arbitrary OCI artifacts (Helm charts, SBOMs, Cosign signatures) across Docker Hub, **ECR**, **ACR**, and **Artifact Registry**.\n• **Why it matters:** You can build in GitHub Actions with Buildah, store in ECR, scan with Trivy, sign with Cosign, and run on EKS/AKS/GKE via `containerd` without compatibility friction.",
+    "keyTakeaways": [
+      "OCI defines three specs: image, runtime, and distribution.",
+      "Standardization decouples builders, registries, and runtimes, preventing vendor lock-in.",
+      "OCI registries now store non-image artifacts too, including Helm charts, SBOMs, and signatures."
+    ]
+  },
+  "s03-l20": {
+    "summary": "Managing Docker containers covers day-to-day CLI operations: running and inspecting containers, enforcing CPU/memory limits, understanding lifecycle states, and monitoring host-level health and disk usage.",
+    "answer": "Interviewers test whether you can operate containers safely beyond just starting them:\n• **Core operations:** Launching detached containers with ports/env/restart policies, viewing logs, exec'ing into live workloads for debugging, and cleaning up exited instances.\n• **Resource governance:** Setting memory, CPU, and PID limits to stop noisy neighbors and understand OOM kills (exit code `137`).\n• **Lifecycle mastery:** Knowing states from `created` → `running` → `paused` → `stopped` → `removed` and how `SIGTERM` vs. `SIGKILL` behaves.\n• **System observability:** Checking real-time `docker stats`, streaming `docker events`, auditing storage with `docker system df`, and reviewing engine configuration via `docker info`.",
+    "keyTakeaways": [
+      "Day-2 container management centers on inspection, resource limits, graceful lifecycle control, and cleanup.",
+      "Always pair production containers with memory/CPU limits and structured logging.",
+      "Built-in commands (`stats`, `events`, `system df`, `info`) give fast host-level diagnostics."
+    ]
+  },
+  "s03-l21": {
+    "summary": "The container creation-to-usage loop moves from defining a Dockerfile, building a tagged image, pushing or storing it in a registry, running one or more isolated container instances, and cleaning them up when replaced.",
+    "answer": "Keep this quick mental recap crisp:\n• **Image = read-only blueprint:** Built once with `docker build -t app:1.0 .` and inspected with `docker images` or `docker history`.\n• **Registry = distribution hub:** Shared via `docker push` / `docker pull` across Docker Hub, **ECR**, **ACR**, or **Artifact Registry**.\n• **Container = running instance:** Created from an image with `docker run -d -p 8080:80 --name web app:1.0`; multiple isolated containers can share the same immutable image layers simultaneously.\n• **Stateless mindset:** Ephemeral containers should be treated as replaceable—externalize state to volumes or managed databases, and pass config through environment variables or mounted secrets.",
+    "keyTakeaways": [
+      "One immutable image can spawn many independent containers sharing read-only base layers.",
+      "Use `docker build` → `docker push` → `docker run` as the foundational delivery loop.",
+      "Treat containers as ephemeral and disposable; keep persistent data outside the writable layer."
+    ]
+  },
+  "s03-l22": {
+    "summary": "Essential container management commands cover launching (`run`), listing (`ps`), inspecting (`inspect`, `logs`), interacting (`exec`), controlling state (`stop`, `start`, `restart`), and cleanup (`rm`, `prune`).",
+    "answer": "Group commands by task so they are easy to recall under pressure:\n• **Create & run:** `docker run -d --name api -p 8080:8080 --env-file .env --restart unless-stopped api:1.0` (`-d` detached, `-p` host:container port, `--rm` auto-remove on exit).\n• **List & inspect:** `docker ps -a` (all states), `docker inspect api` (full JSON config/IP/mounts/exit code), `docker top api` (running processes).\n• **Logs & debugging:** `docker logs -f --tail 100 api` (stream stdout/stderr), `docker exec -it api sh` (run a shell inside a running container), `docker cp api:/app/out.log ./` (copy files).\n• **Lifecycle & cleanup:** `docker stop` (`SIGTERM`, then `SIGKILL` after grace period), `docker kill` (immediate `SIGKILL`), `docker rm -f`, and `docker container prune`.",
+    "code": "docker run -d --name api -p 8080:8080 --restart unless-stopped my-api:1.2\ndocker ps -a\ndocker logs -f --tail 50 --since 10m api\ndocker exec -it api sh\ndocker stop -t 20 api && docker rm api",
+    "keyTakeaways": [
+      "Use `docker stop` for graceful `SIGTERM` shutdown; reserve `docker kill` for stuck processes.",
+      "`docker logs -f --tail` and `docker inspect` are the first commands to reach for during incidents.",
+      "Use `--rm` for short-lived debug/batch containers to avoid cluttering host disk."
+    ]
+  },
+  "s03-l23": {
+    "summary": "Set container resource limits with `--memory`, `--memory-swap`, `--cpus`, and `--pids-limit` at `docker run` (backed by Linux cgroups), and monitor usage with `docker stats` or container metric exporters like cAdvisor and Prometheus.",
+    "answer": "Unbounded containers can starve the host or trigger host-wide OOM conditions:\n• **Memory limits:** `--memory=512m` caps RAM; if exceeded, the kernel OOM killer terminates the container (exit code `137`, `OOMKilled: true` in `docker inspect`). Set `--memory-swap=512m` (equal to `--memory`) to disable swap and keep latency predictable.\n• **CPU limits:** `--cpus=1.5` enforces a CFS quota of 1.5 cores per period; `--cpu-shares` only applies relative weight during CPU contention. Use `--pids-limit=200` to mitigate fork bombs.\n• **Monitoring:** `docker stats` shows live CPU%, memory usage/limit, network I/O, block I/O, and PIDs. In production, scrape cgroup metrics with **cAdvisor + Prometheus + Grafana** or cloud-native monitoring (CloudWatch Container Insights, Azure Monitor, Cloud Monitoring).",
+    "code": "docker run -d --name worker \\\n  --memory=512m --memory-swap=512m \\\n  --cpus=1.5 --pids-limit=200 \\\n  my-worker:1.0\n\ndocker stats --no-stream worker",
+    "keyTakeaways": [
+      "Resource flags enforce Linux cgroup ceilings to prevent noisy-neighbor outages.",
+      "Memory overruns cause exit code `137` (`OOMKilled: true`); CPU overruns cause throttling, not kills.",
+      "For production, export cgroup metrics to Prometheus/Grafana or cloud monitoring instead of relying on `docker stats`."
+    ]
+  },
+  "s03-l24": {
+    "summary": "A Docker container transitions through `created`, `running`, `paused`, `restarting`, `exited` (stopped), and `removed` states, controlled by CLI commands and Linux signals.",
+    "answer": "Walk through each state transition and the signal behavior:\n• **`created`:** `docker create` sets up the writable layer, metadata, and mount configs without starting the process.\n• **`running`:** `docker start` (or `docker run`, which combines create + start) launches PID 1 inside its namespaces and cgroups.\n• **`paused`:** `docker pause` freezes all processes using the cgroup freezer without releasing memory; `docker unpause` resumes them.\n• **`restarting`:** Triggered when a restart policy (`always`, `unless-stopped`, `on-failure`) restarts a crashed container.\n• **`exited` / `dead`:** `docker stop` sends `SIGTERM` and waits (default 10s) before sending `SIGKILL` (exit code `137`). A clean exit returns `0`; non-zero codes indicate errors.\n• **`removed`:** `docker rm` deletes the container and its ephemeral writable layer (named volumes persist unless `-v` is passed for anonymous volumes).",
+    "code": "# create -> start -> pause -> unpause -> stop -> rm\ndocker create --name demo nginx:alpine\ndocker start demo\ndocker pause demo && docker unpause demo\ndocker stop -t 15 demo\ndocker rm demo",
+    "keyTakeaways": [
+      "`docker run` = `docker create` + `docker start` (+ pull if missing).",
+      "`docker stop` sends `SIGTERM` then `SIGKILL` after the timeout; handle `SIGTERM` in PID 1 for graceful shutdown.",
+      "Removing a container deletes its writable layer, so keep persistent data in volumes."
+    ]
+  },
+  "s03-l25": {
+    "summary": "Docker provides four key system-inspection commands: `docker events` for real-time lifecycle auditing, `docker stats` for live resource consumption, `docker system df` for disk usage, and `docker info` for engine configuration and capacity.",
+    "answer": "Know when to pull each tool during troubleshooting or capacity reviews:\n• **`docker events`:** Streams real-time daemon events (start, die, oom, pull, health_status, network connect). Filter with `--filter 'event=oom'` or `--since 1h` to trace sudden crashes or restart loops.\n• **`docker stats`:** Live CPU, memory, network I/O, block I/O, and PID table per container (`--no-stream` for scripting/snapshots).\n• **`docker system df`:** Shows disk usage broken down by images, containers, local volumes, and BuildKit cache (`-v` lists every item and reclaimable bytes); pair with `docker system prune` carefully.\n• **`docker info`:** Displays host kernel version, CPU/RAM totals, storage driver (`overlay2`), cgroup driver/version (v2), logging driver, security options (AppArmor/seccomp), and active container counts.",
+    "code": "docker events --since 30m --filter 'type=container' --filter 'event=die'\ndocker stats --no-stream --format 'table {{.Name}}\\t{{.CPUPerc}}\\t{{.MemUsage}}'\ndocker system df -v\ndocker info",
+    "keyTakeaways": [
+      "`docker events` catches transient failures like `oom`, `die`, and unhealthy transitions in real time.",
+      "`docker system df` quickly spots disk pressure from dangling images, build cache, or unused volumes.",
+      "`docker info` verifies host-level drivers (cgroup v2, overlay2, seccomp) during setup or debugging."
+    ]
+  },
+  "s04-l02": {
+    "summary": "Persisting data in Docker solves the ephemeral container filesystem problem using Docker-managed volumes, host bind mounts, or in-memory `tmpfs` mounts depending on durability, sharing, and performance needs.",
+    "answer": "Storage design is critical for stateful apps, logs, and dev workflows:\n• **Why needed:** A container's writable layer disappears when the container is removed and performs worse for write-heavy databases due to copy-on-write overhead.\n• **Main mount types:** **Volumes** (recommended for production/stateful data), **bind mounts** (host paths mapped directly, ideal for local dev or host configs), and **`tmpfs`** (RAM-only for ephemeral secrets/scratch).\n• **Operations:** Creating, inspecting, backing up, sharing across containers, recovering data after deleting a container, and understanding volume drivers (and CSI drivers in Kubernetes).",
+    "keyTakeaways": [
+      "Container writable layers are ephemeral and unsuitable for persistent state.",
+      "Prefer named volumes for production state and bind mounts for local development or host config files.",
+      "Decoupling storage from containers lets you upgrade and replace containers without losing data."
+    ]
+  },
+  "s04-l03": {
+    "summary": "Data persistence is needed because container writable layers are tied to the container lifecycle—when a container is deleted, upgraded, or replaced, all data written inside its layer is permanently lost.",
+    "answer": "Production architectures assume containers are disposable, so data must live outside them:\n• **Upgrades & restarts:** Deploying a new image replaces the old container; without external storage, databases, user uploads, and queued messages vanish.\n• **Performance:** Writable layers use union filesystems (`overlay2`) with copy-on-write overhead, which slows heavy random I/O workloads like PostgreSQL or MySQL.\n• **Sharing & backup:** External mounts let multiple containers read shared artifacts and allow independent backup, snapshot, and restore workflows.\n• **Cloud reality:** Even with Docker volumes, production stateless services typically push durable state to managed cloud services (RDS/Cloud SQL/Azure Database, S3/Blob/GCS) or orchestrated persistent storage (EBS/Azure Disk/Persistent Disk via CSI).",
+    "keyTakeaways": [
+      "Deleting or replacing a container wipes its writable layer completely.",
+      "Mounts bypass union filesystem copy-on-write overhead for database workloads.",
+      "In production, store durable state in named volumes, managed databases, or object storage."
+    ]
+  },
+  "s04-l04": {
+    "summary": "A Docker volume is a persistent, Docker-managed storage unit stored outside the container lifecycle (typically under `/var/lib/docker/volumes/` on Linux) that can be safely mounted, backed up, and shared across containers.",
+    "answer": "Volumes are the default, recommended way to persist data in Docker:\n• **Managed lifecycle:** Docker creates, tracks, and secures the directory independently of any container, so removing a container does not remove a named volume.\n• **Named vs. anonymous:** Named volumes (`-v pgdata:/var/lib/postgresql/data`) are easy to reuse, inspect, and back up; anonymous volumes (omitting the name) get random hashes and are easily orphaned or deleted with `docker rm -v`.\n• **Initial population:** Mounting an empty named volume over a non-empty image directory automatically copies the image's existing files into the volume on first run.\n• **`--mount` vs. `-v`:** Prefer `--mount type=volume,source=pgdata,target=/var/lib/postgresql/data` in scripts for explicit, readable syntax that fails loudly on typos.",
+    "code": "docker volume create pgdata\ndocker run -d --name postgres \\\n  --mount type=volume,source=pgdata,target=/var/lib/postgresql/data \\\n  -e POSTGRES_PASSWORD=secret \\\n  postgres:17-alpine",
+    "keyTakeaways": [
+      "Named volumes are managed by Docker and survive container removal and upgrades.",
+      "Always prefer explicit named volumes over anonymous volumes so data stays traceable.",
+      "`--mount` is clearer and safer than `-v` for automation and production docs."
+    ]
+  },
+  "s04-l05": {
+    "summary": "You manage Docker volumes with `docker volume create`, `ls`, `inspect`, `rm`, and `prune`, and attach them to containers via `--mount` or `-v`.",
+    "answer": "Cover the full lifecycle plus how to back up a volume safely:\n• **Create & list:** `docker volume create app-data` and `docker volume ls` (supports `--filter dangling=true` to find unattached volumes).\n• **Inspect:** `docker volume inspect app-data` reveals the driver, mountpoint on the host (`/var/lib/docker/volumes/app-data/_data`), scope, and labels.\n• **Remove & clean:** `docker volume rm app-data` only succeeds when no container references it; `docker volume prune` removes unused anonymous volumes (add `-a` cautiously to remove unused named volumes too).\n• **Backup pattern:** Mount the volume read-only into a temporary Alpine container and tar its contents to the host.",
+    "code": "docker volume create app-data\ndocker volume ls\ndocker volume inspect app-data\n# Backup volume to current directory\ndocker run --rm -v app-data:/data:ro -v $(pwd):/backup alpine \\\n  tar czf /backup/app-data.tar.gz -C /data .\ndocker volume rm app-data",
+    "keyTakeaways": [
+      "Docker refuses to delete a volume while any container (even stopped) references it.",
+      "`docker volume prune` deletes unused volumes—verify with `ls --filter dangling=true` first.",
+      "Back up volumes using a short-lived helper container mounting the volume `:ro`."
+    ]
+  },
+  "s04-l06": {
+    "summary": "A bind mount maps an exact host file or directory path directly into a container path, giving both the host and container live read/write (or read-only) access to the same files.",
+    "answer": "Bind mounts are especially useful for local development and single-file configuration injection:\n• **How it works:** Unlike volumes, Docker does not manage or initialize the host path—changes on the host appear instantly inside the container and vice versa.\n• **Read-only configs:** Appending `:ro` (or `,readonly`) prevents a container from altering host configs, TLS certificates, or log sockets.\n• **Common pitfall:** If the host directory is empty, it **shadows/hides** whatever existed at that container path inside the image (unlike empty named volumes, which copy image data in). Also watch UID/GID file permission mismatches on Linux.\n• **Security caution:** Never bind-mount sensitive host paths like `/` or `/var/run/docker.sock` unless explicitly required, since socket access grants root-equivalent host control.",
+    "code": "# Local dev live reload (read/write)\ndocker run -d --name web -p 8080:80 \\\n  --mount type=bind,source=\"$(pwd)/html\",target=/usr/share/nginx/html,readonly \\\n  nginx:alpine",
+    "keyTakeaways": [
+      "Bind mounts map explicit host paths directly into the container for live file sync.",
+      "Always mark config/cert bind mounts `readonly` (`:ro`) to follow least privilege.",
+      "Be aware of host-path dependencies, empty-dir shadowing, and UID/GID ownership issues."
+    ]
+  },
+  "s04-l07": {
+    "summary": "Docker volumes are managed by Docker, portable across hosts via drivers, and ideal for production state; bind mounts tie directly to a host filesystem path and fit local development or host config injection.",
+    "answer": "Compare them concisely across the dimensions interviewers care about:\n• **Management & portability:** Volumes live in Docker's storage area with no hard-coded host paths, making them easier to migrate, back up, and run consistently across OSes; bind mounts depend on exact host directory structure.\n• **Security & isolation:** Volumes keep container processes decoupled from arbitrary host paths; bind mounts expose host files directly and widen blast radius if a container is compromised.\n• **Performance:** Both offer near-native Linux performance; on macOS/Windows Docker Desktop, named volumes are dramatically faster than large bind mounts (e.g., `node_modules`).\n• **Empty mount behavior:** Empty named volumes pre-populate from the image directory; empty bind mounts obscure the image directory.",
+    "keyTakeaways": [
+      "Use **volumes** for databases, uploads, and any production persistent data.",
+      "Use **bind mounts** for local dev hot-reload and read-only host config/cert injection.",
+      "Use **`tmpfs`** when you need fast, in-memory storage that disappears on container stop."
+    ]
+  },
+  "s04-l08": {
+    "summary": "Yes—multiple containers can share data by mounting the same named volume (or shared bind mount / remote volume driver), ideally with one writer and read-only consumers to avoid corruption.",
+    "answer": "Explain both the mechanism and the concurrency gotcha:\n• **Shared named volume (preferred):** Mount the same volume name into multiple containers—for example, an app container writes structured logs or static assets while a sidecar collector mounts the volume with `:ro` to ship them.\n• **Legacy `--volumes-from`:** Still works on older setups to inherit mounts from another container, but explicitly referencing the named volume in Docker Compose or `docker run` is clearer and preferred today.\n• **Multi-host sharing:** Standard local volumes only work on one host. Across nodes, use network-backed storage (NFS/EFS/Azure Files/Filestore) or cloud object storage (S3/Blob/GCS).\n• **Concurrency warning:** Do not let multiple database instances write to the same raw data files simultaneously—use proper replication or application-level locking.",
+    "code": "docker volume create shared-assets\n# Writer container\ndocker run -d --name builder -v shared-assets:/out app-builder:1.0\n# Reader container (read-only)\ndocker run -d --name nginx -p 8080:80 -v shared-assets:/usr/share/nginx/html:ro nginx:alpine",
+    "keyTakeaways": [
+      "Mount the same named volume into multiple containers; mark consumer mounts `:ro`.",
+      "Explicit volume names replace the legacy `--volumes-from` pattern.",
+      "Local volumes are single-host; multi-host sharing requires NFS, cloud file shares, or object storage."
+    ]
+  },
+  "s04-l09": {
+    "summary": "If the data lived in a named volume or bind mount, it survives container deletion—simply start a new container mounting the same volume or path; if it was only in the writable layer, it is lost after `docker rm`.",
+    "answer": "Walk through recovery steps systematically:\n• **Named volume (happy path):** Verify it still exists with `docker volume ls`, inspect it, optionally back it up immediately via a read-only Alpine helper container, then launch a replacement container attached to the exact same volume name.\n• **Bind mount:** The files remain untouched on the host path; re-create the container pointing to the same host directory.\n• **Anonymous volume:** Check `docker volume ls --filter dangling=true`—if you did *not* run `docker rm -v`, the anonymous volume may still be sitting on disk ready to inspect/back up.\n• **Writable layer only:** Once `docker rm` completes, the copy-on-write diff directory is deleted—recovery is only possible from external backups, logs, or volume snapshots.",
+    "code": "# 1. Check surviving volumes (including dangling anonymous ones)\ndocker volume ls\ndocker volume ls --filter dangling=true\n\n# 2. Reattach a new container to the surviving named volume\ndocker run -d --name postgres-restored \\\n  --mount type=volume,source=pgdata,target=/var/lib/postgresql/data \\\n  postgres:17-alpine",
+    "keyTakeaways": [
+      "Named volumes and bind mounts persist automatically after `docker rm`.",
+      "Before recreating a critical service, snapshot/backup the surviving volume read-only.",
+      "Data written only to a container's ephemeral writable layer cannot be recovered after removal."
+    ]
+  },
+  "s04-l10": {
+    "summary": "Volume drivers are plugins that extend Docker beyond local host disk, allowing containers to mount remote or cloud-backed storage (such as NFS, SMB/CIFS, or third-party block/file systems) with the same volume interface.",
+    "answer": "Connect classic Docker volume drivers to modern orchestrated storage:\n• **Default `local` driver:** Stores data on the Docker host filesystem, and also supports kernel mount options like **NFS**, **CIFS/SMB**, or **`tmpfs`** via `-o` flags.\n• **Third-party plugins:** Historically, Docker plugins (via `docker plugin install`) connected volumes to Ceph, GlusterFS, Azure Files, AWS EFS, or enterprise SANs so stateful containers could fail over to another node.\n• **Modern orchestration shift:** In Kubernetes (**EKS**, **AKS**, **GKE**), Docker volume plugins have been replaced by **CSI (Container Storage Interface)** drivers (e.g., AWS EBS/EFS CSI, Azure Disk/File CSI, GCP PD/Filestore CSI) that automate dynamic provisioning, resizing, and snapshots.",
+    "code": "# Local driver configured to mount an NFS share\ndocker volume create --driver local \\\n  --opt type=nfs \\\n  --opt o=addr=10.0.1.50,rw \\\n  --opt device=:/exports/shared \\\n  nfs-data",
+    "keyTakeaways": [
+      "Volume drivers abstract where and how container storage is provisioned and mounted.",
+      "The built-in `local` driver can mount NFS, CIFS, and `tmpfs` without extra plugins.",
+      "In Kubernetes, CSI drivers replace legacy Docker volume plugins for cloud storage orchestration."
+    ]
+  },
+  "s04-l11": {
+    "summary": "Docker networking lets isolated containers communicate securely with each other, the host, and external clients using pluggable network drivers, virtual Ethernet pairs, NAT, and embedded DNS.",
+    "answer": "Networking questions usually test practical isolation and debugging knowledge:\n• **Core drivers:** `bridge` (single-host default and user-defined), `host`, `none`, `overlay` (multi-host Swarm), and `macvlan`/`ipvlan` (direct LAN IPs).\n• **User-defined bridge advantage:** Gives automatic DNS-based service discovery by container name and clean segmentation between app tiers.\n• **Failure & debugging:** Understanding what happens when containers sit on separate networks, attaching one container to multiple networks, and diagnosing connectivity with `docker network inspect` and port publishing (`-p`).",
+    "keyTakeaways": [
+      "Always prefer user-defined bridge networks over the default `bridge` for DNS discovery and isolation.",
+      "Only publish (`-p`) ports that must be reachable from outside the Docker host.",
+      "Containers on different networks cannot communicate directly unless bridged or routed via a gateway."
+    ]
+  },
+  "s04-l12": {
+    "summary": "Container networking is needed because each container runs in its own isolated Linux network namespace with its own virtual interface and IP, so without managed networks containers could not talk to each other, accept traffic, or reach external APIs.",
+    "answer": "Tie networking directly to microservice architectures and security:\n• **Namespace isolation:** By default, processes inside a container cannot see the host's or other containers' interfaces, ports, or routing tables.\n• **Service-to-service communication:** Microservices (e.g., frontend → API → database) need reliable connectivity using stable names rather than hard-coded ephemeral IPs.\n• **Controlled ingress & egress:** Port publishing (`-p 8080:80`) exposes only intended endpoints to the outside world while keeping databases private inside an internal network.\n• **Multi-host scale:** Orchestrators extend this model across nodes via overlay networks or cloud VPC CNI plugins (AWS VPC CNI, Azure CNI, GKE Dataplane V2).",
+    "keyTakeaways": [
+      "Network namespaces isolate containers; Docker networks selectively reconnect them.",
+      "Microservices rely on stable name resolution because container IPs change on recreation.",
+      "Internal networks keep datastores hidden while reverse proxies expose only public ports."
+    ]
+  },
+  "s04-l13": {
+    "summary": "Docker provides five main built-in network drivers: `bridge` for single-host container networks, `host` to share the host's network stack, `none` for complete isolation, `overlay` for multi-host Swarm networking, and `macvlan`/`ipvlan` for direct physical network IPs.",
+    "answer": "Highlight the exact trade-off and use case for each driver:\n• **`bridge` (default & user-defined):** Creates a virtual Linux bridge with private subnet + NAT. Use **user-defined bridges** for single-host apps to get built-in DNS and segmentation.\n• **`host`:** Removes network namespace isolation so the container binds straight to host ports (zero NAT overhead, lower latency, but port-conflict risk and weaker isolation; Linux-only natively).\n• **`none`:** Attaches only a loopback interface (`lo`)—ideal for air-gapped batch jobs or untrusted processing.\n• **`overlay`:** Uses VXLAN encapsulation to connect containers across multiple Docker Swarm hosts (with optional encrypted data plane).\n• **`macvlan` / `ipvlan`:** Assigns containers routable IPs directly on the physical LAN for legacy apps expecting L2/L3 presence.",
+    "keyTakeaways": [
+      "User-defined `bridge` is the default choice for single-host multi-container apps.",
+      "`host` trades isolation and port flexibility for raw throughput; `none` maximizes isolation.",
+      "Multi-host container networking uses `overlay` (Swarm) or CNI plugins in Kubernetes."
+    ]
+  },
+  "s04-l14": {
+    "summary": "Manage Docker networks with `docker network create`, `ls`, `inspect`, `connect`, `disconnect`, `rm`, and `prune`.",
+    "answer": "Memorize the workflow for creating isolated networks and debugging attachments:\n• **Create:** `docker network create --driver bridge --subnet 172.28.0.0/16 app-net` (add `--internal` to block outbound internet access for DB tiers).\n• **List & inspect:** `docker network ls` shows all networks and drivers; `docker network inspect app-net` displays the subnet, gateway, connected containers, and their assigned IPs.\n• **Dynamic attachment:** `docker network connect db-net api` and `docker network disconnect db-net api` attach or detach running containers with zero downtime.\n• **Cleanup:** `docker network rm app-net` (fails if containers remain attached) and `docker network prune` removes unused user-defined networks.",
+    "code": "docker network create --driver bridge app-net\ndocker network create --driver bridge --internal db-net\ndocker network ls\ndocker network connect db-net api\ndocker network inspect db-net\ndocker network disconnect db-net api\ndocker network rm app-net",
+    "keyTakeaways": [
+      "Add `--internal` to create a bridge network with no external internet gateway.",
+      "`docker network inspect` is the fastest way to verify subnets, IPs, and attached containers.",
+      "`connect` and `disconnect` modify running containers dynamically without recreation."
+    ]
+  },
+  "s04-l15": {
+    "summary": "A custom (user-defined) bridge network creates a dedicated virtual bridge and subnet with its own iptables rules, so containers attached to it can resolve and reach each other by name while remaining isolated from containers on other bridges.",
+    "answer": "Walk through a classic 3-tier segmentation example:\n• **Create separate bridges:** Create `frontend-net` and `backend-net` (optionally `--internal` on `backend-net` to block external egress).\n• **Place containers by tier:** Attach `web` only to `frontend-net`, `db` only to `backend-net`, and `api` to both networks.\n• **What Docker enforces:** Linux `iptables`/`nftables` rules drop traffic attempting to cross between separate bridge interfaces, so even if `web` is compromised, it cannot directly reach `db`.\n• **Bonus over default bridge:** Custom bridges also include Docker's embedded DNS server (`127.0.0.11`) and allow dynamic `connect`/`disconnect`.",
+    "code": "docker network create frontend-net\ndocker network create --internal backend-net\ndocker run -d --name db --network backend-net postgres:17-alpine\ndocker run -d --name api --network backend-net my-api:1.0\ndocker network connect frontend-net api\ndocker run -d --name web --network frontend-net -p 8080:80 nginx:alpine",
+    "keyTakeaways": [
+      "Docker configures iptables rules so containers on different user-defined bridges cannot talk directly.",
+      "Placing a database on an `--internal` bridge restricts both inbound and outbound exposure.",
+      "User-defined bridges give segmentation and automatic DNS resolution out of the box."
+    ]
+  },
+  "s04-l16": {
+    "summary": "Yes—a container can join multiple Docker networks simultaneously, either at runtime using `docker network connect` or declaratively under `networks:` in Docker Compose, giving it a separate virtual interface and IP on each network.",
+    "answer": "This is the standard dual-homed pattern for reverse proxies and API gateways:\n• **CLI approach:** `docker run` only takes one `--network` flag; after launching, run `docker network connect <other-net> <container>` (with optional `--alias` or `--ip`) to attach additional networks.\n• **Compose approach:** List all target networks directly under the service's `networks:` block so Compose attaches them cleanly at startup.\n• **Effect inside the container:** The container receives multiple virtual NICs (`eth0`, `eth1`, etc.) and can resolve service names across every attached network, acting as a controlled choke point between tiers.\n• **Security reminder:** Only dual-home services that genuinely bridge zones (API gateway, reverse proxy, metrics scraper)—never attach the database to a public frontend network.",
+    "code": "# CLI: attach a running container to a second network\ndocker network connect --alias orders-api frontend-net api\n\n# Compose snippet\n# services:\n#   api:\n#     networks:\n#       - frontend-net\n#       - backend-net",
+    "keyTakeaways": [
+      "Use `docker network connect` after `docker run`, since `docker run` accepts only one `--network` flag.",
+      "Multi-homed containers get one virtual NIC and IP per attached network.",
+      "Use this pattern intentionally for gateways/APIs to keep frontend and database networks isolated."
+    ]
+  },
+  "s04-l17": {
+    "summary": "On user-defined Docker networks, Docker runs an embedded DNS server at `127.0.0.11` that automatically resolves container names and network aliases to their current container IPs—removing any need to hard-code ephemeral IPs.",
+    "answer": "Call out the critical difference between default and user-defined bridges:\n• **How it works:** Docker mounts `/etc/resolv.conf` pointing to `127.0.0.11` inside containers on user-defined networks. Internal names (container name, Compose service name, or `--network-alias`) resolve locally; external hostnames forward to the host's upstream DNS resolvers.\n• **Default `bridge` caveat:** The legacy default `bridge` network does **not** provide automatic DNS resolution by container name—only deprecated `--link` worked there.\n• **Dynamic updates:** When a container restarts and receives a new IP, the embedded DNS immediately updates its record so clients connecting by name keep working.\n• **Aliases & scaling:** Multiple containers sharing `--network-alias worker` return round-robin DNS records for basic discovery.",
+    "code": "docker network create app-net\ndocker run -d --name db --network app-net postgres:17-alpine\ndocker run --rm --network app-net alpine getent hosts db\n# Resolves 'db' to its dynamic IP via 127.0.0.11",
+    "keyTakeaways": [
+      "Embedded DNS (`127.0.0.11`) is only active on user-defined networks, not the default `bridge`.",
+      "Container names, Compose service names, and `--network-alias` values resolve automatically.",
+      "External DNS queries are seamlessly forwarded to upstream resolvers configured on the host."
+    ]
+  },
+  "s04-l18": {
+    "summary": "By default, two containers on different Docker networks cannot communicate directly with each other—both embedded DNS resolution and L3 packet routing between their bridges are isolated by Docker's iptables rules.",
+    "answer": "Explain what breaks and the clean ways to connect them when needed:\n• **What fails:** `ping`, HTTP calls by name or IP, and DNS lookups all fail because each user-defined bridge maintains its own DNS scope and host firewall rules drop cross-bridge forwarding.\n• **Option 1 — Connect to a shared network:** Run `docker network connect <target-net> <container>` so one container (or both) joins a common network (preferred for internal microservice calls).\n• **Option 2 — Place a proxy/gateway in both:** Keep databases isolated and put a reverse proxy/API container on both networks to enforce routing and auth.\n• **Option 3 — Publish ports to host:** Expose `-p` ports and talk via host IP/FQDN (least preferred for same-host container-to-container traffic because it adds external exposure).",
+    "keyTakeaways": [
+      "Cross-network isolation blocks both DNS resolution and packet forwarding by default.",
+      "Fix intentional communication by attaching a shared network or routing through a dual-homed proxy.",
+      "This isolation is a security feature that limits lateral movement after a breach."
+    ]
+  },
+  "s05-l02": {
+    "summary": "Docker security applies defense-in-depth across the entire image and container lifecycle: hardening images, running with least privilege, isolating runtimes, monitoring health, scanning for CVEs, and verifying artifact signatures.",
+    "answer": "Structure security answers across four practical layers:\n• **Build & supply chain:** Minimal/pinned base images, multi-stage builds, CVE scanning with Trivy, SBOM generation, and signing/verification via Sigstore Cosign or Notation (with legacy DCT / Notary v1 noted as deprecated).\n• **Runtime least privilege:** Non-root `USER`, `--cap-drop=ALL` with selective `--cap-add`, `no-new-privileges`, read-only root filesystems, and seccomp/AppArmor profiles.\n• **Network & secret hygiene:** Segmented internal networks, never baking secrets into images, and avoiding mounting `/var/run/docker.sock`.\n• **Continuous observability:** `HEALTHCHECK` probes, runtime threat detection (e.g., Falco), and automated base-image rebuilds when new CVEs drop.",
+    "keyTakeaways": [
+      "Container security is layered: supply chain, image hardening, runtime least privilege, and monitoring.",
+      "Because containers share the host kernel, escaping root inside a container is critical risk.",
+      "Automate scanning, signing, and rebuilding in CI rather than treating security as a one-time audit."
+    ]
+  },
+  "s05-l03": {
+    "summary": "Container security is critical because containers share the host Linux kernel—if an attacker compromises an app running as root with excess privileges or vulnerable packages, they could escalate to a container escape and compromise the host and neighboring workloads.",
+    "answer": "Anchor the risk in concrete attack vectors:\n• **Shared kernel blast radius:** A kernel vulnerability or overly permissive mount (`--privileged`, `docker.sock`) turns one compromised app into full host takeover.\n• **Supply-chain exposure:** Pulling unverified public images or stale base images silently introduces known CVEs, crypto-miners, or malicious layers.\n• **Secrets leakage:** Hard-coded API keys in `ENV`, `ARG`, or copied `.env` files stay readable in image history and registries.\n• **Lateral movement:** Flat networks and overly broad IAM/service credentials let attackers pivot from a public web container straight to databases or cloud control planes.",
+    "keyTakeaways": [
+      "Shared-kernel execution makes container breakouts far more severe than single-process bugs.",
+      "Images aggregate OS packages and app libraries, expanding supply-chain CVE risk.",
+      "Misconfigurations (root user, `--privileged`, exposed `docker.sock`, leaked secrets) are the most common real-world causes."
+    ]
+  },
+  "s05-l04": {
+    "summary": "Follow defense-in-depth: build minimal pinned images with multi-stage builds, scan and sign them in CI, run as a non-root user with dropped Linux capabilities, enforce a read-only filesystem, isolate networks, and inject secrets only at runtime.",
+    "answer": "Give interviewers a crisp, actionable checklist they can deploy tomorrow:\n• **Image hygiene:** Use minimal bases (`slim`, `alpine`, `distroless`), pin tags or `@sha256:` digests, use multi-stage builds, and keep `.dockerignore` tight.\n• **Supply chain:** Scan with Trivy/Grype in CI, generate SBOMs, and sign images with **Sigstore Cosign** or **Notation** (legacy Docker Content Trust / Notary v1 is deprecated).\n• **Runtime hardening:** Non-root `USER`, `--cap-drop=ALL`, `--security-opt=no-new-privileges:true`, `--read-only` root filesystem with `tmpfs` for `/tmp`, CPU/memory/PID limits, and default seccomp/AppArmor profiles.\n• **Forbidden defaults:** Never run `--privileged` in production, never expose the Docker socket unauthenticated, and never put secrets in Dockerfiles.",
+    "code": "docker run -d --name api \\\n  --user 10001:10001 \\\n  --read-only --tmpfs /tmp \\\n  --cap-drop=ALL \\\n  --security-opt=no-new-privileges:true \\\n  --memory=512m --cpus=1 \\\n  my-api:1.4.2",
+    "keyTakeaways": [
+      "Combine minimal signed images with strict runtime flags (`--user`, `--cap-drop=ALL`, `--read-only`, `no-new-privileges`).",
+      "Avoid `--privileged`, root execution, baked-in secrets, and unnecessary `docker.sock` mounts.",
+      "Keep rebuilding images regularly so OS and dependency patches flow into production."
+    ]
+  },
+  "s05-l05": {
+    "summary": "Create a dedicated unprivileged user and group in the Dockerfile, grant it ownership of only the required app directories, switch to it with `USER`, and optionally enforce `--user <uid>:<gid>` at runtime.",
+    "answer": "Using a **numeric UID/GID** (like `10001`) is an interview bonus because Kubernetes `runAsNonRoot` checks require numeric IDs to verify non-root status without reading `/etc/passwd`:\n• **Dockerfile setup:** Create the group/user before copying app files, use `COPY --chown=10001:10001` so you do not duplicate files with a separate `chown -R` layer, and set `USER 10001:10001`.\n• **Port caveat:** Non-root processes cannot bind to privileged ports below `1024` by default—listen on `8080`/`3000` inside the container and map `-p 80:8080` externally (or use a reverse proxy/load balancer).\n• **Writable dirs:** Pair with `--read-only` and mount writable directories (`/tmp`, cache) as `tmpfs` or volumes owned by that UID.\n• **Runtime override:** You can also enforce `--user 10001:10001` in `docker run` or `user: \"10001:10001\"` in Compose.",
+    "code": "FROM node:22-alpine\nWORKDIR /app\nRUN addgroup -g 10001 -S appgroup && adduser -u 10001 -S appuser -G appgroup\nCOPY --chown=10001:10001 package*.json ./\nRUN npm ci --omit=dev\nCOPY --chown=10001:10001 dist ./dist\nUSER 10001:10001\nEXPOSE 8080\nCMD [\"node\", \"dist/server.js\"]",
+    "keyTakeaways": [
+      "Prefer numeric UIDs/GIDs (e.g., `USER 10001:10001`) for compatibility with Kubernetes `runAsNonRoot`.",
+      "Use `COPY --chown` instead of `RUN chown -R` to avoid duplicating image layer size.",
+      "Bind apps to unprivileged ports (`>= 1024`) such as `8080` or `3000`."
+    ]
+  },
+  "s05-l06": {
+    "summary": "Drop all Linux kernel capabilities with `--cap-drop=ALL` and add back only the specific minimal capability required using `--cap-add`, paired with `--security-opt=no-new-privileges:true`.",
+    "answer": "Linux splits traditional `root` power into granular capabilities (e.g., `NET_BIND_SERVICE`, `NET_RAW`, `SYS_ADMIN`, `CHOWN`, `KILL`):\n• **Default risk:** Even without `--privileged`, Docker grants a default subset of capabilities (~14, including `CHOWN`, `NET_RAW`, `SETUID`, `KILL`) that most stateless web apps never need.\n• **Recommended pattern:** Always strip everything (`--cap-drop=ALL`) and re-add only what fails without it—for instance, `--cap-add=NET_BIND_SERVICE` if a legacy proxy truly must bind port 80 inside the container.\n• **Prevent re-escalation:** Combine with `--security-opt=no-new-privileges:true` so setuid binaries inside the image cannot gain elevated privileges.\n• **In Compose & K8s:** Mirror this with `cap_drop: [ALL]` in Compose and `securityContext.capabilities.drop: [\"ALL\"]` in Kubernetes.",
+    "code": "docker run -d --name proxy \\\n  --cap-drop=ALL \\\n  --cap-add=NET_BIND_SERVICE \\\n  --security-opt=no-new-privileges:true \\\n  -p 80:80 nginxinc/nginx-unprivileged:alpine",
+    "keyTakeaways": [
+      "Follow default-deny: `--cap-drop=ALL`, then selectively `--cap-add` only proven requirements.",
+      "Never add `SYS_ADMIN` unless you understand it effectively approaches `--privileged`.",
+      "Pair dropped capabilities with `no-new-privileges:true` and a non-root user."
+    ]
+  },
+  "s05-l07": {
+    "summary": "Check container health with the Dockerfile `HEALTHCHECK` instruction (or Compose `healthcheck:`), which periodically runs a probe command and sets container state to `starting`, `healthy`, or `unhealthy`—far more reliable than merely checking if PID 1 is running.",
+    "answer": "A running process can still be deadlocked, out of DB connections, or failing requests:\n• **Probe configuration:** Set `--interval` (frequency), `--timeout` (max wait per check), `--start-period` (grace window while warming up), and `--retries` (consecutive failures before marking `unhealthy`).\n• **Lightweight probes:** Prefer a tiny built-in check (or HTTP `/healthz` via `node`/`python`/binary if `curl` is absent in minimal/distroless images) that returns exit code `0` for healthy and `1` for unhealthy.\n• **Inspecting state:** Check status via `docker ps` (`Up 2 minutes (healthy)`), `docker inspect --format='{{json .State.Health}}' <name>`, or watch transitions in `docker events`.\n• **Important caveat:** Standalone Docker Engine marks containers `unhealthy` but does **not** automatically restart them—an orchestrator (Compose `depends_on: condition: service_healthy`, Swarm, **EKS**, **AKS**, **GKE**, or autoheal) must act on it.",
+    "code": "HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \\\n  CMD node -e \"fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\"",
+    "keyTakeaways": [
+      "A container being `Up` only proves PID 1 exists, not that the app can serve traffic.",
+      "Standalone Docker reports `unhealthy` status without auto-restarting; orchestrators act on probes.",
+      "Avoid installing heavy tools like `curl` into minimal images just for health checks—use a native runtime check."
+    ]
+  },
+  "s05-l08": {
+    "summary": "Docker Content Trust (DCT), built on Notary v1 and TUF, was Docker's original mechanism for cryptographically signing and verifying image tags (`DOCKER_CONTENT_TRUST=1`); however, DCT/Notary v1 is now legacy/deprecated in favor of modern OCI-native signing with **Sigstore Cosign** or **Notation (Notary v2)**.",
+    "answer": "Giving the historical concept plus the modern industry standard shows strong up-to-date awareness:\n• **How DCT worked:** Enabled via `DOCKER_CONTENT_TRUST=1`, it used The Update Framework (TUF) and Notary v1 keys to ensure clients only pulled images signed by an authorized publisher—protecting against tampered or man-in-the-middle images.\n• **Why it fell out of favor:** Complex offline key management, separate Notary server requirements, poor multi-arch/OCI artifact support, and deprecation of Docker Hub's Notary v1 service.\n• **Modern replacements:** **Sigstore Cosign** (supports keyless OIDC signing in CI with Fulcio/Rekor transparency logs) and **Notation** (Notary Project v2, backed by AWS **ECR**, Azure **ACR**, and cloud KMS keys).\n• **Policy enforcement:** Pair signatures with admission controllers like Kyverno or OPA Gatekeeper on **EKS**/**AKS**/**GKE** so unsigned images are rejected before running.",
+    "code": "# Legacy DCT (deprecated pattern - mention for context)\n# export DOCKER_CONTENT_TRUST=1\n\n# Modern signing & verification with Sigstore Cosign\ncosign sign --yes registry.example.com/team/api@sha256:abc123...\ncosign verify --certificate-identity-regexp='https://github.com/myorg/.*' \\\n  --certificate-oidc-issuer='https://token.actions.githubusercontent.com' \\\n  registry.example.com/team/api@sha256:abc123...",
+    "keyTakeaways": [
+      "DCT (Notary v1) provided tag-level cryptographic signing via `DOCKER_CONTENT_TRUST=1` to stop tampered pulls.",
+      "DCT/Notary v1 is legacy/deprecated—adopt **Sigstore Cosign** or **Notation (Notary v2)** for new pipelines.",
+      "Always sign immutable `@sha256:` digests and enforce verification via admission control."
+    ]
+  },
+  "s05-l09": {
+    "summary": "CVEs (Common Vulnerabilities and Exposures) are standardized, publicly cataloged identifiers (like `CVE-2024-3094`) for known security flaws in software packages, libraries, and OS components—often paired with a CVSS severity score.",
+    "answer": "Explain how CVEs drive practical DevSecOps triage rather than blind panic:\n• **Identifier & scoring:** Each CVE gets a unique ID tracked in databases like NVD, GHSA, and vendor advisories (Debian/Alpine/Red Hat), typically rated by **CVSS** (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`) and context signals like **EPSS** (exploit likelihood) and **CISA KEV** (known exploited).\n• **Container relevance:** Images bundle OS packages (`openssl`, `glibc`, `zlib`) plus language dependencies (`npm`, `pip`, `go`, `maven`), so a newly disclosed CVE can affect already-deployed images without any code change.\n• **Triage mindset:** Not every `HIGH` CVE is exploitable—check whether a fix exists (`--ignore-unfixed`), whether the vulnerable library is actually loaded or reachable at runtime, and prioritize fixing reachable/exploited vulnerabilities first.",
+    "keyTakeaways": [
+      "CVEs standardize vulnerability tracking across OS packages and application dependencies.",
+      "Prioritize remediation using severity + reachability + exploitability (KEV/EPSS), not CVSS score alone.",
+      "Because CVEs emerge daily, continuously rescan running images and rebuild base images regularly."
+    ]
+  },
+  "s05-l10": {
+    "summary": "Docker image vulnerability scanning inspects every OS package layer and application dependency manifest inside an image, cross-referencing installed versions against CVE databases to flag known flaws before deployment.",
+    "answer": "Describe scanning as a continuous multi-stage control, not a single checkbox:\n• **How scanners work:** Tools (Trivy, Grype, Docker Scout, Snyk) unpack image layers, inventory OS packages (dpkg, apk, rpm) and language lockfiles, and match them against updated vulnerability feeds—optionally outputting an **SBOM** (SPDX/CycloneDX).\n• **Shift-left + continuous:** Scan **in CI** on every PR/build (failing on fixable `HIGH`/`CRITICAL`), **in the registry** (AWS **ECR** enhanced scanning, Azure **ACR** Defender, GCP **Artifact Registry** vulnerability analysis), and **at runtime** so newly disclosed CVEs against already-running images trigger alerts.\n• **Fixing findings:** Upgrade the base image, switch to a minimal/distroless base, bump app dependencies, and track justified temporary exceptions with expiration dates rather than silencing scanners.",
+    "keyTakeaways": [
+      "Scanners inspect both OS package layers and language dependency manifests against CVE feeds.",
+      "Scan at build time (CI), at rest (registry), and continuously for newly disclosed CVEs.",
+      "Pair scanning with minimal base images and automated rebuild pipelines to keep CVE counts low."
+    ]
+  },
+  "s05-l11": {
+    "summary": "Scan images with Trivy using `trivy image <ref>`, gating CI builds with `--severity HIGH,CRITICAL --ignore-unfixed --exit-code 1` so fixable severe vulnerabilities fail the pipeline automatically.",
+    "answer": "Share concrete CLI flags and CI integration best practices:\n• **Quick local scan:** `trivy image my-api:1.4.2` downloads the latest vulnerability DB and prints a table of OS and language CVEs.\n• **CI gating:** Use `--exit-code 1` to fail builds when matching issues exist, `--ignore-unfixed` to avoid blocking deploys on CVEs with no upstream patch yet, and `--format sarif` to upload findings directly into GitHub Security.\n• **SBOM & secrets:** Trivy also detects leaked secrets/misconfigs (`--scanners vuln,secret,misconfig`) and exports SBOMs (`--format cyclonedx`).\n• **Exception hygiene:** Put time-bound, documented waivers in `.trivyignore` with review dates instead of disabling checks globally.",
+    "code": "# Local quick scan\ntrivy image --severity HIGH,CRITICAL my-api:1.4.2\n\n# CI gate: fail on fixable HIGH/CRITICAL CVEs and check leaked secrets\ntrivy image \\\n  --scanners vuln,secret \\\n  --severity HIGH,CRITICAL \\\n  --ignore-unfixed \\\n  --exit-code 1 \\\n  my-api:1.4.2\n\n# Generate CycloneDX SBOM\ntrivy image --format cyclonedx --output sbom.json my-api:1.4.2",
+    "keyTakeaways": [
+      "`--exit-code 1`, `--severity`, and `--ignore-unfixed` make Trivy practical as a CI release gate.",
+      "Use `--scanners vuln,secret` to catch accidentally embedded keys alongside CVEs.",
+      "Trivy can also generate SBOMs and SARIF reports for security dashboards."
+    ]
+  },
+  "s05-l12": {
+    "summary": "Docker Compose lets you define and run multi-container applications declaratively in a single YAML file—managing services, networks, volumes, healthchecks, and environment config with one command.",
+    "answer": "Compose bridges the gap between single `docker run` commands and full orchestrators:\n• **Why it matters:** Replaces fragile chains of `docker run` commands with version-controlled, reproducible local dev, integration-test, and small single-host stacks.\n• **Core syntax:** `compose.yaml` defines `services`, `networks`, `volumes`, `configs`/`secrets`, `depends_on` health conditions, and `.env` variable interpolation.\n• **Day-to-day CLI:** Uses the modern Compose V2 plugin (`docker compose up -d`, `logs`, `ps`, `exec`, `down`) rather than legacy Python `docker-compose`.",
+    "keyTakeaways": [
+      "Compose declaratively orchestrates multi-container apps on a single Docker host.",
+      "Use the modern V2 command `docker compose` (space-separated) and omit the obsolete top-level `version:` field.",
+      "Ideal for local development, CI integration testing, and simple single-node deployments."
+    ]
+  },
+  "s05-l13": {
+    "summary": "Docker Compose removes the error-prone friction of running multi-container apps with manual `docker run` scripts by putting every service, network, volume, port, and dependency into a single version-controlled YAML file.",
+    "answer": "Contrast manual CLI workflows with Compose:\n• **Reproducibility:** A new engineer can clone the repo and run `docker compose up --build` to launch the full stack (API, frontend, Postgres, Redis) identically every time.\n• **Automatic networking:** Compose automatically creates a user-defined bridge network with built-in DNS so services reach each other by service name (e.g., `postgres://db:5432`).\n• **Startup ordering & health:** Using `depends_on` with `condition: service_healthy` prevents apps from crashing before the database finishes initializing.\n• **CI integration tests:** Pipelines can spin up isolated ephemeral dependencies for end-to-end tests and tear everything down cleanly with `docker compose down -v`.",
+    "keyTakeaways": [
+      "Replaces scattered `docker run` commands with a single reviewable YAML definition.",
+      "Provisions isolated networks, DNS service discovery, and named volumes automatically.",
+      "Standardizes local onboarding and ephemeral CI integration test stacks."
+    ]
+  },
+  "s05-l14": {
+    "summary": "Docker Compose manages multi-container apps on a **single host** (best for local dev and CI), whereas Docker Swarm and Kubernetes are **multi-node orchestrators** adding clustering, high availability, self-healing, rolling updates, and autoscaling.",
+    "answer": "Pick the right tool for the operational scale:\n• **Docker Compose:** Simple, fast, single-engine scope. No built-in multi-host scheduling, node failover, or horizontal autoscaling (though `deploy.replicas` works locally for basic testing).\n• **Docker Swarm:** Lightweight multi-host clustering built directly into Docker Engine with easy overlay networking and stack deploys; much simpler than Kubernetes, though with a smaller ecosystem and fewer enterprise features.\n• **Kubernetes (EKS, AKS, GKE):** Industry-standard multi-node orchestrator with declarative reconciliation, HPAs/cluster autoscaling, RBAC, Ingress/Gateway API, NetworkPolicies, CRDs, and huge CNCF tooling—at the cost of higher complexity.",
+    "keyTakeaways": [
+      "Compose = single-host app composition; Swarm/Kubernetes = multi-host production orchestration.",
+      "Kubernetes dominates production cloud workloads thanks to autoscaling, self-healing, and ecosystem depth.",
+      "Even Kubernetes teams still use Docker Compose daily for fast local development."
+    ]
+  },
+  "s05-l15": {
+    "summary": "A `compose.yaml` (or `docker-compose.yml`) declaratively defines an application's `services` (build/image, ports, env, healthchecks, startup dependencies), `networks` (tier isolation), and `volumes` (persistent data) in one file.",
+    "answer": "Note the modern Compose Specification convention: name it `compose.yaml` (still compatible with `docker-compose.yml`) and **omit the obsolete top-level `version:` field**:\n• **`services:`** Each key (`api`, `db`, `cache`) becomes both a container group and a DNS hostname inside attached networks.\n• **`depends_on:` with `condition: service_healthy`:** Waits until the database's `healthcheck` passes before launching the API.\n• **`networks:`** Isolates `frontend` from `backend` (mark `backend` internal if desired).\n• **`volumes:`** Declares named persistent storage (`pgdata`) so `docker compose down` keeps database state intact.",
+    "code": "services:\n  api:\n    build: .\n    ports:\n      - \"8080:8080\"\n    environment:\n      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}\n    depends_on:\n      db:\n        condition: service_healthy\n    networks:\n      - frontend\n      - backend\n\n  db:\n    image: postgres:17-alpine\n    environment:\n      POSTGRES_USER: ${POSTGRES_USER}\n      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}\n      POSTGRES_DB: ${POSTGRES_DB}\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}\"]\n      interval: 5s\n      timeout: 3s\n      retries: 5\n    networks:\n      - backend\n\nnetworks:\n  frontend:\n  backend:\n    internal: true\n\nvolumes:\n  pgdata:",
+    "keyTakeaways": [
+      "Top-level `version:` is obsolete in modern Compose V2; prefer `compose.yaml`.",
+      "Combine `healthcheck` with `depends_on: condition: service_healthy` for reliable startup order.",
+      "Define explicit `networks` and named `volumes` to mirror production isolation and persistence."
+    ]
+  },
+  "s05-l16": {
+    "summary": "Launch a Compose stack with `docker compose up -d` (adding `--build` when code/Dockerfiles changed), inspect it with `ps` and `logs -f`, and tear it down with `docker compose down` (adding `-v` only when you intentionally want to delete named volumes).",
+    "answer": "Demonstrate clean lifecycle management including safe teardown:\n• **Start & rebuild:** `docker compose up -d --build` builds updated images, creates networks/volumes, and starts containers detached; add `--wait` in CI so the command blocks until all healthchecks report healthy.\n• **Observe & operate:** `docker compose ps`, `docker compose logs -f api`, `docker compose exec api sh`, and `docker compose restart api` target services by logical name.\n• **Tear down carefully:** `docker compose down` stops and removes containers and networks while **preserving named volumes**. Passing `docker compose down -v` **deletes named volumes and all data inside them**—great for clean CI runs, dangerous on stateful stacks.\n• **Remove orphans:** Add `--remove-orphans` after renaming or deleting a service in YAML.",
+    "code": "# Launch detached, rebuild changed images, wait for healthchecks\ndocker compose up -d --build --wait\n\n# Check status and tail one service's logs\ndocker compose ps\ndocker compose logs -f --tail 50 api\n\n# Tear down containers & networks (keeps named volumes)\ndocker compose down --remove-orphans\n\n# Full reset INCLUDING deleting named volumes\ndocker compose down -v",
+    "keyTakeaways": [
+      "Use `docker compose up -d --build --wait` for deterministic startup in dev and CI.",
+      "`docker compose down` keeps named volumes; `down -v` permanently wipes them.",
+      "Use the V2 `docker compose` CLI rather than deprecated `docker-compose`."
+    ]
+  },
+  "s05-l17": {
+    "summary": "`.env` files store environment-specific key-value variables that Compose automatically loads for YAML `${VAR}` interpolation—and optionally injects into containers via `env_file:`—keeping config out of `compose.yaml` and secrets out of git.",
+    "answer": "Clarify the **two distinct ways** `.env` is used in Compose (a classic interview trap):\n• **Interpolation (automatic):** A `.env` file beside `compose.yaml` automatically populates `${VAR}` placeholders inside `compose.yaml` (ports, image tags, credentials). It does **not** automatically pass those variables into container environments unless referenced.\n• **Container injection (`env_file:`):** Adding `env_file: [.env.app]` loads every key-value pair directly into the container's runtime environment.\n• **Security & precedence:** Shell environment variables take precedence over `.env` files. Always add `.env` to `.gitignore` and `.dockerignore`, commit only a `.env.example` template, and use real secret managers (AWS Secrets Manager, Azure Key Vault, GCP Secret Manager, Docker/K8s secrets) in production.",
+    "code": "# .env (gitignored!)\nAPP_PORT=8080\nPOSTGRES_DB=orders\n\n# compose.yaml\n# services:\n#   api:\n#     ports:\n#       - \"${APP_PORT:-8080}:8080\"\n#     env_file:\n#       - .env.api\n\n# Validate final interpolated YAML\ndocker compose config",
+    "keyTakeaways": [
+      "`.env` feeds YAML interpolation automatically; `env_file:` injects vars into container processes.",
+      "Shell env vars override `.env`; debug final substitution with `docker compose config`.",
+      "Gitignore and `.dockerignore` `.env` files—commit only `.env.example` and use secret managers in prod."
+    ]
+  },
+  "s05-l18": {
+    "summary": "Key Docker Compose FAQ items cover `depends_on` startup vs. readiness, `env_file` vs. `environment`, Compose overrides for dev/prod, scaling services locally, and why `down` keeps volumes.",
+    "answer": "Rapid-fire answers to the most common Compose interview follow-ups:\n• **Does `depends_on` wait for the DB to accept connections?** Plain list syntax only waits for container *start*. Always pair it with `condition: service_healthy` and a real `healthcheck`.\n• **`environment:` vs. `env_file:`?** `environment:` defines/overrides individual variables inline (higher precedence); `env_file:` bulk-loads from a file.\n• **Dev vs. prod overrides:** Keep shared config in `compose.yaml` and layer `compose.override.yaml` (loaded automatically in dev) or pass `-f compose.yaml -f compose.prod.yaml`.\n• **Bind mount vs. volume in `services.volumes`:** Paths starting with `./` or `/` are bind mounts; bare names (`pgdata:/var/lib/...`) are named volumes declared under top-level `volumes:`.\n• **Scaling locally:** `docker compose up -d --scale worker=3` works as long as the scaled service does not bind a fixed host port.",
+    "keyTakeaways": [
+      "Plain `depends_on` checks container start, not app readiness—use `service_healthy`.",
+      "Layer multiple files with `-f` (e.g., base + prod override) to avoid duplicating YAML.",
+      "Omit fixed host ports when scaling a service with `--scale` to avoid port collisions."
+    ]
+  },
+  "s05-l19": {
+    "summary": "Advanced Docker concepts go beneath the CLI surface—covering Linux namespaces and cgroups, minimal base images, methodical container troubleshooting, running containers on managed cloud platforms, and production trade-offs.",
+    "answer": "Senior/mid-level interviews pivot here to verify you understand *how* containers work, not just commands:\n• **Kernel primitives:** Namespaces isolate visibility (`pid`, `net`, `mnt`, `uts`, `ipc`, `user`, `cgroup`) while cgroups v2 meter and cap resources (`memory.max`, `cpu.max`).\n• **Lean images:** Knowing when to pick `alpine`, `slim`, `distroless`, or `scratch`—and their debugging/libc trade-offs.\n• **Debugging under fire:** Checking exit codes (`137`, `143`, `127`, `1`), `docker inspect`, logs, events, and ephemeral debug containers.\n• **Cloud execution:** Mapping local Docker images to managed services across AWS, Azure, and GCP.",
+    "keyTakeaways": [
+      "Understanding namespaces and cgroups explains container isolation, limits, and failures.",
+      "Minimal base images shrink attack surface but trade off shell access and sometimes glibc compatibility.",
+      "Real-world troubleshooting pairs exit codes, logs, `inspect`, and `events` systematically."
+    ]
+  },
+  "s05-l20": {
+    "summary": "Common Docker FAQ questions cover image vs. container, `EXPOSE` vs. `-p`, `ARG` vs. `ENV`, `STOPSIGNAL`/exit codes, PID 1 signal handling, and why images bloat even after deleting files.",
+    "answer": "Hit each high-frequency interview question cleanly:\n• **`EXPOSE` vs. `-p`:** `EXPOSE 8080` is documentation/metadata only; `-p 80:8080` actually publishes port 80 on the host to 8080 in the container.\n• **`ARG` vs. `ENV`:** `ARG` exists only at **build time** (unless re-exposed); `ENV` persists into the **running container**. Neither is safe for secrets.\n• **Why deleting a file in a later `RUN` doesn't shrink the image:** Each layer is immutable—deleting in layer 2 only adds a whiteout marker, while layer 1 keeps the bytes. Download, use, and remove in a single `RUN` (or use multi-stage builds).\n• **Image vs. container:** An image is an immutable read-only template; a container is a running instance with a thin writable layer on top.\n• **Exit codes:** `0` clean exit, `1` app error, `127` command not found, `137` killed via `SIGKILL` (often OOM), `143` terminated via `SIGTERM`.",
+    "keyTakeaways": [
+      "`EXPOSE` documents; `-p` publishes. `ARG` is build-time; `ENV` is runtime.",
+      "Always remove temp files in the same `RUN` layer they are created to prevent hidden bloat.",
+      "Memorize key exit codes: `0`, `1`, `127` (not found), `137` (SIGKILL/OOM), `143` (SIGTERM)."
+    ]
+  },
+  "s05-l21": {
+    "summary": "Common minimal Docker base images are **Alpine** (~5–8 MB, musl libc), **Debian/Ubuntu Slim** (smaller glibc runtime), **Google Distroless** (no shell or package manager), and **`scratch`** (0 MB empty image for static binaries).",
+    "answer": "Know the exact trade-off of each option so you pick intentionally:\n• **`scratch` (0 MB):** Completely empty—ideal for statically compiled Go or Rust binaries. Zero OS CVEs, but you must copy CA certificates/tzdata manually and there is no shell.\n• **Distroless (`gcr.io/distroless/...`):** Contains only the app runtime (glibc, certs, tzdata) with **no shell, curl, or package manager**—tiny attack surface while staying glibc-compatible.\n• **Alpine (`alpine:3.21`):** Tiny (~8 MB) with `apk` package manager and BusyBox shell. Watch out for **musl libc** incompatibilities (some Python wheels, Node native addons, DNS edge cases).\n• **Debian Slim (`node:22-slim`, `python:3.12-slim`):** Larger than Alpine (~50–120 MB) but keeps full **glibc** compatibility with fewer surprises for Python/Node/C extensions.\n• **Hardened alternatives:** Chainguard / Wolfi images provide near-zero-CVE minimal glibc-based images with frequent rebuilds.",
+    "keyTakeaways": [
+      "Use `scratch` for static Go/Rust binaries, **distroless** for hardened production runtimes, and **slim** when glibc compatibility matters.",
+      "Alpine is tiny but uses **musl libc**, which can cause subtle issues with native extensions or Python wheels.",
+      "No shell in `scratch`/distroless is a security win—debug with ephemeral sidecar/debug containers instead."
+    ]
+  },
+  "s05-l22": {
+    "summary": "Troubleshoot a container that won't stay running systematically: inspect status and exit code (`docker ps -a`, `docker inspect`), read stdout/stderr logs (`docker logs`), check host events/resources (`docker events`), and if needed override the entrypoint to test interactively.",
+    "answer": "Walk through a structured incident triage sequence (never jump straight to guessing):\n• **1. Check state & exit code:** Run `docker ps -a` and `docker inspect <name> --format '{{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} err={{.State.Error}}'`. Exit `137` + `oom=true` means raise memory or fix a leak; `127` means missing binary/wrong `CMD` or CRLF line endings; `143` means `SIGTERM`.\n• **2. Inspect logs:** Run `docker logs --tail 200 <name>` (note: Docker has **no** `--previous` flag on `docker logs`, unlike Kubernetes `kubectl logs --previous`—if a container is recreated, previous logs are gone unless shipped to a central log driver/backend).\n• **3. Check daemon events & host resources:** Look at `docker events --since 30m` and `docker system df` / `df -h` for disk-full failures or mount/permission errors.\n• **4. Reproduce interactively:** Start a fresh test container overriding the entrypoint (`docker run --rm -it --entrypoint sh <image>`) to inspect paths, env vars, permissions, and DNS/network reachability directly.",
+    "code": "docker ps -a\ndocker inspect api --format 'status={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} err={{.State.Error}}'\ndocker logs --tail 200 api\ndocker events --since 15m --filter 'container=api'\n# Debug inside image if it exits immediately\ndocker run --rm -it --entrypoint sh my-api:1.4.2",
+    "keyTakeaways": [
+      "Exit code + `OOMKilled` from `docker inspect` instantly narrows crash vs. OOM vs. bad entrypoint.",
+      "Docker has no `--previous` flag on `docker logs` (that exists only in Kubernetes `kubectl`)—ship logs centrally for crash history.",
+      "Override `--entrypoint sh` on a throwaway container to test config, permissions, and networking live."
+    ]
+  },
+  "s05-l23": {
+    "summary": "Linux **namespaces** control what a container can *see* (process IDs, network stack, mounts, hostnames, IPC, users), while **control groups (cgroups)** control how much it can *use* (CPU, memory, I/O, PIDs).",
+    "answer": "This is the core mechanism behind containerization without a hypervisor:\n• **Key namespaces (isolation of visibility):** Separate `pid` (own process tree starting at PID 1), `net` (interfaces, IPs, ports, routing), `mnt` (isolated mount table with `pivot_root` + overlayfs), `uts` (hostname/domain), `ipc` (shared memory/queues), `user` (maps container UID 0 to unprivileged host UID for rootless Docker/Podman), and `cgroup` (isolated cgroup hierarchy view).\n• **Control groups / cgroups v2 (resource metering & caps):** Unified hierarchy enforcing limits like `memory.max` (OOM kill on breach), `cpu.max` (CFS throttling), `io.max`, and `pids.max` (prevents fork bombs).\n• **Extra hardening layers:** Namespaces and cgroups are reinforced by **capabilities**, **seccomp** (syscall filtering), and **AppArmor/SELinux**.",
+    "keyTakeaways": [
+      "Namespaces isolate visibility ('what a process can see'); cgroups limit resources ('how much it can use').",
+      "A container is simply a regular Linux process wrapped in namespaces, cgroups, and LSM/seccomp rules.",
+      "Modern Linux distributions and runtimes use the unified **cgroups v2** hierarchy."
+    ]
+  },
+  "s05-l24": {
+    "summary": "Run containers in the cloud by pushing images to a managed registry and deploying them to either **serverless container platforms** (minimal ops), **managed Kubernetes** (full orchestration), or **container-optimized VMs**.",
+    "answer": "Compare options evenly across AWS, Azure, and GCP so your answer fits any cloud shop:\n• **Container registries:** Store, scan, and replicate images in AWS **ECR**, Azure **ACR**, or GCP **Artifact Registry**.\n• **Serverless containers (zero node management, fast ship):** AWS **Fargate** (with **ECS** or App Runner), Azure **Container Apps** (or ACI), and GCP **Cloud Run**—great for APIs, webhooks, and event-driven jobs that scale cleanly including scale-to-zero on Container Apps / Cloud Run.\n• **Managed Kubernetes (complex multi-service orchestration):** AWS **EKS**, Azure **AKS**, and GCP **GKE** (plus Autopilot)—best when you need deep networking, CRDs, multi-team governance, or portable CNCF tooling.\n• **Simple single-host VMs:** EC2, Azure VMs, or Compute Engine running Docker Compose (low cost for tiny prototypes, higher patching burden).",
+    "keyTakeaways": [
+      "Registries: **ECR** (AWS), **ACR** (Azure), **Artifact Registry** (GCP).",
+      "Serverless containers: **ECS/Fargate** (AWS), **Container Apps** (Azure), **Cloud Run** (GCP).",
+      "Managed Kubernetes: **EKS** (AWS), **AKS** (Azure), **GKE** (GCP)—choose serverless first unless you truly need K8s features."
+    ]
+  },
+  "s06-l01": {
+    "summary": "This Docker cheat sheet consolidates the most frequently asked CLI commands, flags, lifecycle states, storage/network operations, and Compose workflows for rapid last-minute interview revision.",
+    "answer": "Use these three quick-reference groups before stepping into an interview:\n• **Group 1 — System & basics:** Engine info, disk cleanup, live metrics, image building/tagging, and core `docker run` flags.\n• **Group 2 — Lifecycle, storage, networking & debugging:** State transitions, volumes vs. bind mounts, custom bridge DNS, exit codes, and `inspect`/`logs`/`events` triage.\n• **Group 3 — Compose & registries:** Modern `docker compose` V2 commands, service health ordering, and pushing/pulling images safely to registries (Docker Hub, **ECR**, **ACR**, **Artifact Registry**).",
+    "keyTakeaways": [
+      "Focus on explaining *why* a flag matters (e.g., `--cap-drop=ALL`, `--memory`, `--mount`) rather than reciting syntax blindly.",
+      "Double-check modern habits: `docker compose` (V2), BuildKit, Cosign/Notation, and no `:latest` in production.",
+      "Pair every CLI answer with the underlying production consideration (security, persistence, or observability)."
+    ]
+  },
+  "s06-l02": {
+    "summary": "Core Docker commands split cleanly into **system diagnostics** (`info`, `system df`, `stats`, `events`, `prune`), **image basics** (`build`, `images`, `tag`, `push`, `pull`), and **common `run` options** (`-d`, `-p`, `-e`, `--name`, `--rm`, `--restart`).",
+    "answer": "Keep these high-signal command clusters fresh:\n• **System:** `docker info` (drivers/cgroups/resources), `docker system df -v` (disk usage), `docker stats --no-stream` (CPU/RAM/IO snapshot), `docker events --since 15m` (live audit), `docker system prune -a` (reclaim unused data—caution!).\n• **Images:** `docker build -t repo:tag .`, `docker images`, `docker history repo:tag`, `docker tag src dst`, `docker rmi`, `docker pull` / `docker push`.\n• **Common `docker run` flags:** `-d` (detached), `-it` (interactive TTY), `-p host:container` (publish port), `-e KEY=VAL` / `--env-file`, `--name`, `--rm` (auto-remove), `--restart unless-stopped`, `--memory` / `--cpus`, `--user 10001:10001`, `--cap-drop=ALL`, `--read-only`.",
+    "code": "docker info && docker system df\ndocker build -t my-app:1.0 .\ndocker run -d --name app -p 8080:8080 \\\n  --restart unless-stopped --memory=512m --cpus=1 \\\n  --user 10001:10001 --cap-drop=ALL my-app:1.0",
+    "keyTakeaways": [
+      "`docker info`, `system df`, `stats`, and `events` cover 90% of host-level diagnostics.",
+      "Remember `-p` publishes ports; `EXPOSE` in a Dockerfile is metadata only.",
+      "Keep security and resource flags (`--user`, `--cap-drop=ALL`, `--memory`, `--cpus`) top of mind."
+    ]
+  },
+  "s06-l03": {
+    "summary": "Quick revision of container lifecycle commands, image/volume/network management, and fast troubleshooting steps—including key exit codes (`137`, `143`, `127`, `1`).",
+    "answer": "Scan these grouped cheat-sheet reminders:\n• **Lifecycle:** `create` → `start` (`run` = both) → `pause`/`unpause` → `stop` (`SIGTERM` then `SIGKILL`) / `kill` (`SIGKILL`) → `rm`.\n• **Volumes:** `docker volume create|ls|inspect|rm|prune`; mount via `--mount type=volume,source=name,target=/path` or bind via `--mount type=bind,source=/host,target=/path,readonly`.\n• **Networks:** `docker network create --driver bridge` (embedded DNS at `127.0.0.11`), `--internal`, `connect`, `disconnect`, `inspect`, `ls`, `rm`.\n• **Troubleshooting & exit codes:** `docker ps -a`, `docker inspect` (check `ExitCode` & `OOMKilled`), `docker logs --tail 100` (note: no `--previous` flag in Docker), `docker exec -it <container> sh`, `docker run --rm -it --entrypoint sh <image>`. Exit codes: `0` OK, `1` app error, `127` not found, `137` SIGKILL/OOM, `143` SIGTERM.",
+    "code": "# Triage sequence\ndocker ps -a\ndocker inspect app --format '{{.State.ExitCode}} OOM={{.State.OOMKilled}} {{.State.Error}}'\ndocker logs --tail 100 app\ndocker network inspect app-net\ndocker volume ls --filter dangling=true",
+    "keyTakeaways": [
+      "User-defined bridges give embedded DNS (`127.0.0.11`); default `bridge` does not.",
+      "Named volumes survive `docker rm`; writable layers do not.",
+      "Docker has no `--previous` flag on `docker logs`—rely on centralized logging for crash history."
+    ]
+  },
+  "s06-l04": {
+    "summary": "Quick revision of modern Docker Compose V2 (`docker compose`) commands and container registry workflows (Docker Hub, AWS **ECR**, Azure **ACR**, GCP **Artifact Registry**).",
+    "answer": "Review the daily commands and interview gotchas before your session:\n• **Docker Compose V2:** `docker compose up -d --build --wait`, `ps`, `logs -f <svc>`, `exec <svc> sh`, `restart <svc>`, `config` (verify `.env` interpolation), `down` (keeps named volumes), `down -v` (deletes volumes!). Use `compose.yaml` without the obsolete `version:` field.\n• **Docker Hub & registries:** `docker login <registry>` (or cloud CLI token helper like `aws ecr get-login-password`, `az acr login`, `gcloud auth configure-docker`), `docker tag local:1.0 <registry>/<repo>:1.0`, `docker push`, `docker pull`.\n• **Supply-chain habits:** Avoid `:latest`, push immutable version + git SHA tags, scan with `trivy image`, and sign with Sigstore Cosign or Notation instead of deprecated DCT / Notary v1.",
+    "code": "# Compose V2 essentials\ndocker compose config\ndocker compose up -d --build --wait\ndocker compose logs -f --tail 50 api\ndocker compose down --remove-orphans\n\n# Registry workflow (Docker Hub / ECR / ACR / Artifact Registry)\ndocker login registry.example.com\ndocker tag my-api:1.0 registry.example.com/team/my-api:1.0-a1b2c3d\ndocker push registry.example.com/team/my-api:1.0-a1b2c3d",
+    "keyTakeaways": [
+      "Always say `docker compose` (V2 plugin) and remember `down -v` destroys named volumes.",
+      "Run `docker compose config` to debug `.env` substitution and merged override files.",
+      "Pair registry pushes (Docker Hub, **ECR**, **ACR**, **Artifact Registry**) with immutable tags, Trivy scans, and Cosign/Notation signing."
+    ]
+  }
+}

@@ -1,0 +1,320 @@
+[
+  {
+    "id": "mock-s07-rp01",
+    "curriculumItemId": "s07-rp01",
+    "sectionId": 7,
+    "domain": "kubernetes",
+    "title": "Role Play - What Features does Kubernetes provide?",
+    "recommendedMinutes": 8,
+    "difficulty": "core",
+    "scenario": "Your engineering director is evaluating whether to move 18 Docker Compose services from standalone VMs onto Kubernetes. In this quick stakeholder check-in, she asks you to explain the concrete operational capabilities Kubernetes gives the team out of the box—without buzzword soup—and where Kubernetes stops.",
+    "questions": [
+      {
+        "prompt": "If you had to group Kubernetes' core features into 4 or 5 pillars for our engineering team, what would they be?",
+        "hint": "Cover scheduling/bin-packing, self-healing, service discovery & load balancing, rollouts/rollbacks, autoscaling, and config/secret management."
+      },
+      {
+        "prompt": "How does Kubernetes' declarative reconciliation model differ from writing restart scripts or Ansible playbooks to keep containers running?",
+        "hint": "Contrast desired state stored in etcd plus continuous control loops against one-shot imperative execution."
+      },
+      {
+        "prompt": "Give one concrete example of a capability developers sometimes assume Kubernetes includes natively, which actually requires an add-on or separate tool.",
+        "hint": "Mention CI/CD pipelines, build systems, centralized log aggregation, metrics/dashboards, service meshes, or managed databases."
+      }
+    ],
+    "followUps": [
+      "What happens operationally when a worker node hosting 12 Pods loses power at 3 AM?",
+      "If our team only runs 3 low-traffic internal APIs with infrequent deploys, would you still recommend Kubernetes? Why or why not?"
+    ],
+    "rubric": [
+      "Articulates at least five core capabilities clearly (scheduling, self-healing, service discovery, rollouts/rollbacks, scaling, config/storage orchestration).",
+      "Explains desired-state reconciliation loops accurately instead of framing Kubernetes as a static scheduler.",
+      "Draws a realistic boundary around what Kubernetes does not provide out of the box (CI/CD, observability stack, app build, stateful DB operations).",
+      "Connects operational features directly to production trade-offs like team size and complexity.",
+      "Uses concrete mechanisms (readiness/liveness probes, ReplicaSets, ClusterIP, HorizontalPodAutoscaler) rather than vague claims."
+    ],
+    "modelAnswer": {
+      "summary": "Kubernetes provides a declarative container orchestration platform built around continuous reconciliation: it schedules workloads across a pool of machines, self-heals failed containers and nodes, handles service discovery and traffic routing, automates zero-downtime rollouts and scaling, and manages configuration and storage lifecycles. It is not a PaaS or CI/CD suite, so teams still pair it with build pipelines, observability tooling, and ingress/security add-ons.",
+      "keyPoints": [
+        "Automated bin-packing & scheduling: places Pods based on CPU/memory requests, node capacity, affinity rules, and taints/tolerations.",
+        "Self-healing via control loops: restarts failing containers, replaces unhealthy Pods via liveness probes, reschedules Pods off dead nodes, and removes unready Pods from Service endpoints.",
+        "Service discovery, load balancing & zero-downtime rollouts: stable DNS/virtual IPs via Services, rolling updates with maxSurge/maxUnavailable, and fast rollbacks on regression.",
+        "Elasticity & declarative ops: HPA/VPA and Cluster Autoscaler react to demand, while ConfigMaps, Secrets, and PVCs decouple config and storage from container images.",
+        "Clear boundaries: Kubernetes does not build source code, run CI/CD, store long-term logs/metrics, or magically eliminate distributed-systems complexity."
+      ],
+      "sampleResponse": "I frame Kubernetes around five practical pillars. First is automated scheduling: instead of picking VMs manually, we declare CPU and memory requests and the scheduler places Pods across nodes with room to spare. Second is self-healing—Kubernetes continuously compares actual state against desired state, so crashed containers restart, unready Pods stop receiving traffic, and Pods on a failed node get recreated elsewhere. Third is service discovery and load balancing, giving ephemeral Pods stable DNS names and virtual IPs. Fourth is lifecycle automation: rolling updates, health-gated rollouts, instant rollbacks, and horizontal/vertical autoscaling. Fifth is configuration and storage abstraction through ConfigMaps, Secrets, and PersistentVolumeClaims.\n\nThe biggest mental shift from shell scripts or Ansible is that Kubernetes isn't a one-time runner—it's a set of continuous reconciliation loops watching etcd. At the same time, it's important to be honest about what it doesn't do: it doesn't build images, run CI/CD, or give you centralized logging, tracing, or managed database backups out of the box. For 18 growing microservices with independent deploy cadences, those pillars pay off quickly; for 3 tiny internal APIs, a managed container platform like ECS Fargate, Container Apps, or Cloud Run is usually far less overhead."
+    }
+  },
+  {
+    "id": "mock-s07-rp02",
+    "curriculumItemId": "s07-rp02",
+    "sectionId": 7,
+    "domain": "kubernetes",
+    "title": "Role Play - Give an overview of Cloud-managed Kubernetes Options?",
+    "recommendedMinutes": 8,
+    "difficulty": "core",
+    "scenario": "You're consulting for a SaaS company running workloads across AWS today while considering a future Azure enterprise footprint and evaluating GCP for data services. The VP of Platform wants a crisp comparison of EKS, AKS, and GKE so she knows what the cloud provider manages, what her team still owns, and how serverless node options differ.",
+    "questions": [
+      {
+        "prompt": "In managed Kubernetes (EKS, AKS, GKE), where does the shared responsibility line sit between the cloud provider and your platform team?",
+        "hint": "Control plane (API server, etcd, scheduler, upgrades) vs worker nodes, add-ons, RBAC, networking policies, and workloads."
+      },
+      {
+        "prompt": "How do AWS EKS, Azure AKS, and Google GKE compare on pricing model, default maturity/experience, and serverless/autopilot compute options?",
+        "hint": "Mention control plane fee (EKS per-cluster fee vs AKS/GKE free tier nuances), Fargate/Karpenter, AKS Virtual Nodes/Automatic, and GKE Autopilot."
+      },
+      {
+        "prompt": "When would a team still choose self-managed Kubernetes (e.g., kubeadm, Talos, Rancher/RKE2) over a cloud-managed control plane?",
+        "hint": "Think on-prem/bare metal, air-gapped compliance, sovereign edge sites, or deep control-plane flag customization."
+      }
+    ],
+    "followUps": [
+      "What hidden operational costs show up in managed Kubernetes even when the control plane is managed for you?",
+      "If you run workloads in both EKS and AKS, which layers stay portable and which ones inevitably become cloud-specific?"
+    ],
+    "rubric": [
+      "Correctly names and compares AWS EKS, Azure AKS, and Google GKE.",
+      "Clearly separates provider-managed control plane responsibilities from customer-owned worker, security, and add-on responsibilities.",
+      "Highlights at least one concrete differentiator per cloud (e.g., EKS + Fargate/Karpenter & IAM/IRSA or Pod Identity; AKS Entra ID integration & free standard tier option; GKE Autopilot & release channels).",
+      "Identifies realistic ongoing ops burdens (node upgrades, CNI/Ingress add-ons, RBAC, CSI, egress/NAT costs, observability).",
+      "Explains valid reasons to self-manage Kubernetes (on-prem, air-gapped, custom control-plane requirements)."
+    ],
+    "modelAnswer": {
+      "summary": "Cloud-managed Kubernetes—AWS EKS, Azure AKS, and Google GKE—offloads control-plane operations (API server, etcd, scheduler, controller manager, HA replication, and patches) while leaving workload configuration, RBAC, add-ons, networking policies, and capacity/security hygiene with your team. The three platforms are largely compatible at the Kubernetes API layer, differing mainly in control-plane pricing, IAM/networking integrations, and managed/serverless node modes.",
+      "keyPoints": [
+        "Shared responsibility: cloud provider runs HA etcd, API server, backups, and control-plane patching; customer owns Pod specs, RBAC, NetworkPolicies, secrets hygiene, CNI/ingress add-ons, and upgrade scheduling.",
+        "AWS EKS: hourly control-plane fee per cluster (plus extended support fees on older versions), deep VPC/IAM integration (IRSA / EKS Pod Identity), Managed Node Groups, Karpenter, and EKS Fargate or EKS Auto Mode.",
+        "Azure AKS: free management tier for dev/non-SLA clusters and paid Standard/Premium SLA tiers for production, tight Microsoft Entra ID integration, Azure CNI networking, Virtual Nodes (ACI), and AKS Automatic.",
+        "Google GKE: industry-standard reference experience with release channels and one free zonal/Autopilot cluster credit, plus GKE Autopilot where Google manages node provisioning, scaling, and hardening end-to-end.",
+        "Portability reality: YAML workloads and Helm charts stay portable, but IAM, load balancer annotations, CSI storage classes, CNI plugins, and DNS/cert automation stay cloud-specific."
+      ],
+      "sampleResponse": "With EKS, AKS, and GKE, the cloud provider takes over the hardest part of running Kubernetes—operating a highly available control plane including etcd, API servers, schedulers, backups, and security patches. What stays firmly on our plate is everything from the node edge inward: RBAC, Pod security, NetworkPolicies, ingress controllers, secrets management, upgrade testing, observability, and cost governance—unless we opt into a more opinionated serverless mode.\n\nAt a glance, AWS EKS charges a flat hourly fee per control plane and pairs naturally with IAM Pod Identity, Managed Node Groups, Karpenter, Fargate, or Auto Mode. Azure AKS offers a free tier without an uptime SLA for dev alongside paid SLA tiers for production, and shines if your organization already runs Microsoft Entra ID and Azure Virtual Networks. Google GKE still has the smoothest native Kubernetes ergonomics with release channels and GKE Autopilot, which manages the nodes themselves and bills purely by Pod resource requests. I'd only choose self-managed Kubernetes with kubeadm, Talos, or RKE2 for on-prem, air-gapped, or edge environments where managed cloud APIs aren't available."
+    }
+  },
+  {
+    "id": "mock-s07-rp03",
+    "curriculumItemId": "s07-rp03",
+    "sectionId": 7,
+    "domain": "kubernetes",
+    "title": "Role Play - Explain Kubernetes Physical Architecture",
+    "recommendedMinutes": 9,
+    "difficulty": "core",
+    "scenario": "A junior SRE on your team is seeing `CrashLoopBackOff` alerts and wants to understand which actual machine and daemon handles what when she runs `kubectl apply -f deploy.yaml`. Walk her through the physical architecture from her laptop through the control plane down to the worker node.",
+    "questions": [
+      {
+        "prompt": "What are the main components running on the control plane, and what is the single responsibility of each?",
+        "hint": "API Server, etcd, Scheduler, Controller Manager, and Cloud Controller Manager."
+      },
+      {
+        "prompt": "What runs on every worker node to actually start Pods and route network traffic?",
+        "hint": "kubelet, kube-proxy (or eBPF dataplane like Cilium), container runtime (containerd/CRI-O), plus CNI plugin."
+      },
+      {
+        "prompt": "Trace the step-by-step flow from `kubectl apply -f deployment.yaml` until the container is running on a worker node.",
+        "hint": "AuthN/AuthZ/Admission -> etcd -> Deployment/ReplicaSet controllers -> Scheduler binds nodeName -> kubelet pulls image & calls CRI -> CNI & kube-proxy wire network."
+      }
+    ],
+    "followUps": [
+      "Which component is the only one allowed to talk directly to etcd, and why is that invariant so important?",
+      "If the control plane goes completely offline for 10 minutes, do existing running Pods on worker nodes immediately stop serving traffic?"
+    ],
+    "rubric": [
+      "Correctly names all control-plane components (kube-apiserver, etcd, kube-scheduler, kube-controller-manager, cloud-controller-manager).",
+      "Correctly names all worker-node components (kubelet, kube-proxy or eBPF replacement, container runtime via CRI, CNI plugin).",
+      "Traces the end-to-end watch-based lifecycle accurately (no direct push from scheduler to kubelet).",
+      "Explains etcd as the single source of truth accessed exclusively through kube-apiserver.",
+      "Correctly distinguishes control-plane outage impact (no new scheduling/reconciliation) from data-plane survival (existing Pods continue running)."
+    ],
+    "modelAnswer": {
+      "summary": "Kubernetes separates a cluster into the control plane (brain) and worker nodes (compute). Only `kube-apiserver` talks to `etcd`, while the scheduler, controller manager, cloud controller manager, and every node's `kubelet` and `kube-proxy` coordinate asynchronously by watching API resources.",
+      "keyPoints": [
+        "Control plane: `kube-apiserver` (REST gateway, authN/authZ, admission, validation), `etcd` (consistent Raft key-value store), `kube-scheduler` (assigns unscheduled Pods to nodes), `kube-controller-manager` (runs reconciliation loops), `cloud-controller-manager` (LB, route, node cloud APIs).",
+        "Worker node: `kubelet` (watches Pods bound to its node, reports status, runs probes), container runtime like `containerd`/`CRI-O` (pulls images and manages sandboxes via CRI), `kube-proxy` (maintains Service iptables/IPVS rules, or Cilium eBPF).",
+        "Trace: `kubectl` calls API server -> validates & persists Deployment in etcd -> Deployment controller creates ReplicaSet -> ReplicaSet controller creates Pod objects -> Scheduler sets `spec.nodeName` -> `kubelet` sees bound Pod, requests CNI IP, tells runtime to pull & start containers.",
+        "Decoupled resilience: if the control plane goes down, running Pods keep serving existing traffic via kube-proxy rules and local runtimes—you just lose scaling, rescheduling, and API mutations until recovery."
+      ],
+      "sampleResponse": "Physically, a Kubernetes cluster has two sets of machines: the control plane and the worker nodes. On the control plane, `kube-apiserver` is the front door for everything—it authenticates, authorizes, validates requests, and is the *only* component allowed to read and write `etcd`, the distributed Raft key-value store holding cluster state. `kube-scheduler` watches for unscheduled Pods and picks the best node, `kube-controller-manager` runs core control loops like ReplicaSet and Node controllers, and `cloud-controller-manager` integrates with cloud load balancers and node APIs.\n\nOn every worker node, `kubelet` is the node agent that watches the API server for Pods assigned to its node, drives the container runtime (`containerd` or `CRI-O`) over the Container Runtime Interface, executes health probes, and reports status back. Alongside it, the CNI plugin attaches Pod networking, and `kube-proxy` maintains Service routing rules in iptables or IPVS (unless replaced by eBPF like Cilium). When you run `kubectl apply`, the components don't call each other directly in a chain—each one watches `kube-apiserver` and reacts to state changes written into `etcd`. That's also why existing Pods keep serving traffic if the control plane blips: the data plane already has its running containers and network rules in place."
+    }
+  },
+  {
+    "id": "mock-s07-rp04",
+    "curriculumItemId": "s07-rp04",
+    "sectionId": 7,
+    "domain": "kubernetes",
+    "title": "What is the role of Deployment, ReplicaSet and a Pod",
+    "recommendedMinutes": 8,
+    "difficulty": "core",
+    "scenario": "A developer accidentally ran `kubectl delete pod checkout-api-7f89c` thinking it would stop a buggy release, and was shocked when a new Pod immediately popped up with the exact same broken image. Explain the hierarchy of Deployment, ReplicaSet, and Pod so they never make that mistake again.",
+    "questions": [
+      {
+        "prompt": "Why does Kubernetes split workload management across three separate objects—Deployment, ReplicaSet, and Pod—instead of just having one?",
+        "hint": "Explain separation of concerns: runtime unit (Pod), replica count enforcement (ReplicaSet), and release lifecycle/rollouts/rollbacks (Deployment)."
+      },
+      {
+        "prompt": "During a rolling update from image `v1` to `v2` with 4 replicas, what actually happens to the ReplicaSets behind the scenes?",
+        "hint": "Deployment creates a new ReplicaSet for v2, scales it up incrementally while scaling the v1 ReplicaSet down, keeping old RS at 0 replicas for rollback."
+      },
+      {
+        "prompt": "Why shouldn't you run standalone bare Pods in production, and when *is* a non-Deployment controller like StatefulSet, DaemonSet, or Job the right choice?",
+        "hint": "Bare Pods don't reschedule on node death; use StatefulSet for stable identity/storage, DaemonSet for node-level agents, Job/CronJob for batch tasks."
+      }
+    ],
+    "followUps": [
+      "What happens if two Deployments accidentally share overlapping label selectors?",
+      "If you edit a Pod's image directly via `kubectl edit pod`, why doesn't the Deployment notice or keep that change permanently?"
+    ],
+    "rubric": [
+      "Accurately defines Pod as the smallest schedulable unit (shared network/IPC namespace, optional sidecars/init containers).",
+      "Accurately defines ReplicaSet as the controller maintaining N matching healthy Pods via label selectors.",
+      "Accurately defines Deployment as the declarative manager of ReplicaSets enabling rolling updates, revision history, pause/resume, and rollbacks.",
+      "Walks through how a rolling update creates a second ReplicaSet and scales old down / new up.",
+      "Explains why bare Pods are unsuitable for production and names appropriate alternative controllers."
+    ],
+    "modelAnswer": {
+      "summary": "A Pod is the smallest schedulable execution unit, a ReplicaSet ensures a desired count of identical Pods stay running, and a Deployment manages ReplicaSet revisions to support declarative rolling updates, rollbacks, and scaling. You almost never create bare Pods or ReplicaSets directly for stateless services—you declare a Deployment and let it orchestrate the layers beneath it.",
+      "keyPoints": [
+        "Pod: ephemeral wrapper around one or more tightly coupled containers sharing network namespace (`localhost`), IP address, and volumes.",
+        "ReplicaSet: watches Pods matching its selector and creates/deletes Pods to keep `status.replicas` equal to `spec.replicas`. It does *not* handle rolling image upgrades cleanly by itself.",
+        "Deployment: owns one or more ReplicaSets (revisions). Changing `.spec.template` creates a new ReplicaSet, shifts replicas smoothly respecting `maxSurge`/`maxUnavailable`, and retains old ReplicaSets at 0 replicas (up to `revisionHistoryLimit`) for instant rollback.",
+        "Why bare Pods fail: if the node dies, nothing recreates a standalone Pod. For stateful workloads use StatefulSet, for node daemons use DaemonSet, and for finite tasks use Job/CronJob."
+      ],
+      "sampleResponse": "Each object solves a distinct problem. A Pod is the smallest unit Kubernetes schedules—usually one main container, plus optional init or sidecar containers sharing a single IP address, network namespace, and mounted volumes. Pods are mortal by design; if you delete one, it's gone forever unless something owns it.\n\nThat owner is the ReplicaSet, whose single job is to make sure a target number of Pods matching a label selector are always running. That's why deleting `checkout-api-7f89c` just triggered the ReplicaSet to spin up a replacement with the exact same broken image. Above the ReplicaSet sits the Deployment, which manages *releases*. When you update the image tag from `v1` to `v2`, the Deployment doesn't mutate Pods in place—it creates a second ReplicaSet for `v2`, gradually scales it up while scaling the `v1` ReplicaSet down using `maxSurge` and `maxUnavailable`, and keeps the old `v1` ReplicaSet around at zero replicas so `kubectl rollout undo` is nearly instant."
+    }
+  },
+  {
+    "id": "mock-s07-rp05",
+    "curriculumItemId": "s07-rp05",
+    "sectionId": 7,
+    "domain": "kubernetes",
+    "title": "Kubernetes Logical View when a Microservice is Deployed",
+    "recommendedMinutes": 9,
+    "difficulty": "core",
+    "scenario": "You're onboarding a backend engineer who has never deployed to Kubernetes. Draw the logical view (verbally) of all Kubernetes objects that come together when a single production microservice—say `orders-api` backed by Postgres—is deployed in a namespace and receives external HTTPS traffic.",
+    "questions": [
+      {
+        "prompt": "Walking from an external user's HTTPS request inward to the running container process, which Kubernetes logical objects does the request traverse?",
+        "hint": "Ingress/Gateway -> TLS Secret -> Service (ClusterIP/Endpoints or EndpointSlice) -> Pod -> Container."
+      },
+      {
+        "prompt": "Which supporting objects surround the Deployment to handle configuration, credentials, scaling, and safe maintenance?",
+        "hint": "ConfigMap, Secret, ServiceAccount (+ RBAC/cloud identity), HPA, PodDisruptionBudget, ResourceQuota/LimitRange, NetworkPolicy."
+      },
+      {
+        "prompt": "How do Namespaces and Labels/Selectors tie all of these logical pieces together without hard-coding IP addresses?",
+        "hint": "Namespace provides scoping/DNS (`svc.ns.svc.cluster.local`); labels link Services, Deployments, ReplicaSets, NetworkPolicies, and PDBs dynamically."
+      }
+    ],
+    "followUps": [
+      "What happens to traffic routing when one Pod fails its readinessProbe while still passing its livenessProbe?",
+      "Which object prevents Kubernetes from evicting every replica of `orders-api` simultaneously during a cluster node upgrade?"
+    ],
+    "rubric": [
+      "Maps the complete inbound request path clearly (Ingress/Gateway -> Service -> EndpointSlice -> Pod/container).",
+      "Includes surrounding production objects (ConfigMap, Secret, ServiceAccount, HPA, PDB, NetworkPolicy).",
+      "Explains how labels and selectors decouple logical objects from ephemeral Pod IPs.",
+      "Correctly notes Namespace scoping and internal DNS naming.",
+      "Distinguishes readinessProbe (traffic gating via EndpointSlice) from livenessProbe (container restart)."
+    ],
+    "modelAnswer": {
+      "summary": "A production microservice in Kubernetes is rarely just a Pod. It lives inside a Namespace and stitches together traffic objects (Ingress/Gateway, TLS Secret, Service, EndpointSlice), workload & lifecycle objects (Deployment, ReplicaSet, Pod, HPA, PDB), config/identity objects (ConfigMap, Secret, ServiceAccount, RBAC), and guardrails (NetworkPolicy, probes, resource requests/limits)—all linked dynamically through labels and selectors.",
+      "keyPoints": [
+        "Traffic path: Client HTTPS -> Cloud LB -> Ingress or Gateway/HTTPRoute (terminating TLS from a Secret) -> Service (ClusterIP) -> EndpointSlice (tracking ready Pod IPs) -> Pod port -> container.",
+        "Workload chain: Deployment manages ReplicaSets which create Pods carrying matching labels (e.g., `app: orders-api`).",
+        "Configuration & identity: ConfigMap injects non-sensitive config, Secret injects credentials (ideally synced from an external vault), and ServiceAccount provides least-privilege API/cloud identity.",
+        "Resilience & isolation: HPA scales replicas, PodDisruptionBudget guards voluntary drains, NetworkPolicy restricts east-west traffic, and Namespace scopes RBAC and DNS (`orders-api.prod.svc.cluster.local`)."
+      ],
+      "sampleResponse": "If I sketch `orders-api` logically inside a `prod` Namespace, I start with the traffic path from the outside in. External HTTPS hits a cloud load balancer managed by an Ingress or Gateway resource, which terminates TLS using a Secret and routes `/orders` to the `orders-api` Service. That Service provides a stable virtual IP and DNS name, and looks up healthy Pod IPs through EndpointSlices populated automatically for every Pod matching its label selector whose readiness probe is green.\n\nBehind the Service sits the Deployment, which owns a ReplicaSet managing our Pods. Attached to those Pods are a ConfigMap for feature flags and URLs, Secrets for database credentials, and a dedicated ServiceAccount bound to least-privilege RBAC and cloud IAM. Wrapping the whole thing for production readiness, we'll have an HPA to scale on CPU or request metrics, a PodDisruptionBudget so node drains never kill all replicas at once, resource requests and limits, and a NetworkPolicy specifying which services are allowed to talk to `orders-api` and which egress targets it can reach."
+    }
+  },
+  {
+    "id": "mock-s07-rp06",
+    "curriculumItemId": "s07-rp06",
+    "sectionId": 7,
+    "domain": "kubernetes",
+    "title": "Why do we need a Kubernetes Service",
+    "recommendedMinutes": 7,
+    "difficulty": "core",
+    "scenario": "A developer configuring microservice A to call microservice B pasted B's current Pod IP (`10.244.2.18:8080`) into a ConfigMap because 'it worked in staging.' Twenty minutes after a deploy, requests started timing out. Explain why Pod IPs cannot be used directly and how a Kubernetes Service solves the problem.",
+    "questions": [
+      {
+        "prompt": "What exact problems occur if microservice A talks directly to microservice B's Pod IP?",
+        "hint": "Ephemeral IPs on restart/reschedule, no load balancing across multiple replicas, no automatic removal of unready Pods, zero service discovery."
+      },
+      {
+        "prompt": "How does a Kubernetes Service maintain an up-to-date list of backend Pod IPs without requiring application code changes?",
+        "hint": "Label selector -> EndpointSlice controller watches matching Ready Pods -> kube-proxy updates iptables/IPVS (or eBPF) + CoreDNS maps Service name to ClusterIP."
+      },
+      {
+        "prompt": "What is the role of `kube-dns` / CoreDNS versus `kube-proxy` when a Pod connects to `http://payments:8080`?",
+        "hint": "CoreDNS resolves the DNS name to the stable ClusterIP; kube-proxy (or eBPF) intercepts packets sent to that ClusterIP and DNATs them to a healthy backend Pod IP."
+      }
+    ],
+    "followUps": [
+      "What happens to an open request if a backend Pod is terminating while `kube-proxy` rules are still propagating?",
+      "When would you intentionally bypass the Service virtual IP and use a Headless Service instead?"
+    ],
+    "rubric": [
+      "Explains Pod ephemerality, multi-replica load balancing, readiness gating, and service discovery.",
+      "Describes the interplay between labels/selectors, EndpointSlices, CoreDNS, and kube-proxy (iptables/IPVS/eBPF).",
+      "Clarifies that ClusterIP is a stable virtual IP that does not actually exist on a physical NIC or respond to ping/ICMP.",
+      "Mentions graceful termination / readiness propagation race conditions or Headless Service use cases."
+    ],
+    "modelAnswer": {
+      "summary": "Pods are ephemeral and frequently replaced with new IP addresses, and Deployments run multiple replicas that need load balancing and health gating. A Kubernetes Service provides a stable DNS name and virtual IP (`ClusterIP`) backed by dynamically updated EndpointSlices, decoupling clients from churn in backend Pods.",
+      "keyPoints": [
+        "Pod IPs change on every reschedule, crash-replace, or rollout, and pointing at one IP bypasses horizontal replicas and readiness filtering.",
+        "A Service uses a label selector to track matching Pods; Kubernetes maintains EndpointSlice objects containing only Ready Pod IPs (plus ports).",
+        "CoreDNS resolves `payments.prod.svc.cluster.local` to the Service's static virtual `ClusterIP` (which lives in kernel rules, not on a real interface).",
+        "`kube-proxy` (via iptables/IPVS, or Cilium eBPF) intercepts traffic to that ClusterIP and load-balances it to one of the live backend Pod IPs.",
+        "For stateful peers that need direct Pod identity (e.g., Kafka, Cassandra, Postgres replication), a Headless Service (`clusterIP: None`) returns individual Pod IPs in DNS."
+      ],
+      "sampleResponse": "Hard-coding `10.244.2.18` fails because Pods are designed to be disposable. The moment a Pod restarts, scales, gets evicted, or is replaced during a rollout, it comes back with a completely different IP. Even if it stayed alive, pointing to one IP defeats horizontal scaling and keeps hammering the Pod even when it isn't ready to serve.\n\nA Service fixes this by adding a stable abstraction layer. It gives microservice B a permanent virtual IP—the `ClusterIP`—and a DNS record managed by CoreDNS. Behind the scenes, the EndpointSlice controller watches all Pods matching the Service's label selector and keeps only the ones passing their readiness probe in the slice. On each node, `kube-proxy` programs iptables or IPVS rules (or eBPF in Cilium) so traffic sent to the virtual IP gets transparently load-balanced across those healthy Pod IPs. That means microservice A just calls `http://payments:8080`, never caring how many replicas exist or which ones were replaced five minutes ago."
+    }
+  },
+  {
+    "id": "mock-s07-rp07",
+    "curriculumItemId": "s07-rp07",
+    "sectionId": 7,
+    "domain": "kubernetes",
+    "title": "What are the different Types of Services",
+    "recommendedMinutes": 8,
+    "difficulty": "core",
+    "scenario": "You're reviewing PRs for a new e-commerce platform launching on AKS/EKS. Developers opened PRs using `LoadBalancer` for every internal microservice, `NodePort` for the public API, and asked how to point legacy apps at an external RDS database. Walk them through each Kubernetes Service type and when to use each.",
+    "questions": [
+      {
+        "prompt": "Compare `ClusterIP`, `NodePort`, `LoadBalancer`, and `ExternalName`—how does each expose a workload and where is it appropriate?",
+        "hint": "Internal virtual IP (default); static port 30000-32767 on every node; cloud L4 LB wrapping NodePort; DNS CNAME alias to external host."
+      },
+      {
+        "prompt": "Why is creating a separate `LoadBalancer` Service for each of 20 public microservices usually an anti-pattern?",
+        "hint": "Cost (one cloud LB/public IP per Service), fragmented TLS/WAF management, no host/path-based HTTP L7 routing—Ingress/Gateway solves this."
+      },
+      {
+        "prompt": "What is a Headless Service (`clusterIP: None`), and why do StatefulSets commonly require one?",
+        "hint": "No virtual IP or kube-proxy LB; CoreDNS returns individual A/SRV records for each Pod (`pod-0.svc.ns.svc.cluster.local`)."
+      }
+    ],
+    "followUps": [
+      "What does `externalTrafficPolicy: Local` change on a `LoadBalancer` or `NodePort` Service, and what trade-off does it introduce?",
+      "If a `Service` is `ExternalName`, does Kubernetes proxy traffic or enforce NetworkPolicy on the destination IP directly through that Service?"
+    ],
+    "rubric": [
+      "Accurately explains ClusterIP, NodePort (port range 30000–32767), LoadBalancer, ExternalName, and Headless Service (`clusterIP: None`).",
+      "Explains the layering relationship: LoadBalancer builds on NodePort, which builds on ClusterIP (unless direct-to-pod LB controller mode is used).",
+      "Flags why one `LoadBalancer` per HTTP microservice is expensive and unmanageable compared to Ingress / Gateway API.",
+      "Matches each Service type to concrete production use cases (internal APIs, external RDS alias, non-HTTP TCP/UDP exposure, StatefulSet peer discovery).",
+      "Addresses source IP preservation / hop trade-off (`externalTrafficPolicy: Local`) or ExternalName DNS-only behavior."
+    ],
+    "modelAnswer": {
+      "summary": "Kubernetes has four standard Service types—`ClusterIP` (internal default), `NodePort` (opens 30000–32767 on every node), `LoadBalancer` (provisions a cloud L4 load balancer), and `ExternalName` (returns a DNS CNAME)—plus the special Headless Service (`clusterIP: None`) for direct Pod DNS discovery. Most internal microservices should stay `ClusterIP`, fronted by a single Ingress or Gateway backed by one `LoadBalancer` for HTTP traffic.",
+      "keyPoints": [
+        "`ClusterIP` (default): stable internal-only virtual IP reachable strictly within the cluster.",
+        "`NodePort`: allocates a port in 30000–32767 on every worker node and forwards to the ClusterIP; rarely used directly for public production apps due to node exposure and port constraints.",
+        "`LoadBalancer`: asks the cloud controller manager to provision an external L4 LB (e.g., AWS NLB/ELB, Azure LB, GCP Passthrough/Proxy LB). Great for Ingress controllers or non-HTTP TCP/UDP services, wasteful if created per HTTP microservice.",
+        "`ExternalName`: creates a DNS CNAME alias pointing at an external hostname like an RDS endpoint; Kubernetes does *not* proxy the packets.",
+        "Headless (`clusterIP: None`): skips virtual IP creation so DNS returns individual Pod IPs—essential for StatefulSets and clustered databases/brokers."
+      ],
+      "sampleResponse": "In that PR review I'd push back on both `LoadBalancer` everywhere and `NodePort` for the public API. `ClusterIP` is the default and should be used for all internal microservices because it exposes a stable virtual IP strictly inside the cluster. `NodePort` builds on top of `ClusterIP` by opening a static port between 30000 and 32767 on every node—useful for bare-metal labs or debugging, not great for public traffic where you want TLS, standard ports 80/443, and clean failover.\n\n`LoadBalancer` builds on top of that (or routes straight to Pods with cloud LB controllers) by provisioning a real cloud load balancer and public IP. Creating one per microservice gets expensive fast and fragments TLS and WAF rules. Instead, keep all 20 microservices as `ClusterIP` and put *one* Ingress or Gateway API controller behind a single `LoadBalancer` to handle host/path L7 routing. For legacy apps referencing an external RDS database, `ExternalName` returns a DNS CNAME without proxying traffic—letting you migrate later just by changing the Service. And if you run StatefulSets like Kafka or Postgres that need stable per-Pod DNS names instead of a virtual IP, use a Headless Service with `clusterIP: None`."
+    }
+  }
+]

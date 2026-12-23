@@ -1,0 +1,278 @@
+[
+  {
+    "id": "mock-s17-rp01",
+    "curriculumItemId": "s17-rp01",
+    "sectionId": 17,
+    "domain": "terraform",
+    "title": "Terraform Mock Interview - Part 1: Positioning & Tool Comparison",
+    "recommendedMinutes": 10,
+    "difficulty": "core",
+    "scenario": "Your company runs workloads across AWS and Azure, uses Packer for golden VM images, and currently provisions infrastructure with a mix of bash scripts, CloudFormation, and Ansible playbooks. Leadership asks you to clarify where Terraform actually fits and whether it replaces Ansible and CloudFormation.",
+    "questions": [
+      {
+        "prompt": "How do you draw the line between Terraform (provisioning IaC) and configuration management tools like Ansible, Chef, or Puppet?",
+        "hint": "Terraform = declarative lifecycle provisioning of cloud infrastructure/APIs with state graph (immutable bias); Ansible = procedural/imperative OS packages, files, app config on existing machines (mutable bias)."
+      },
+      {
+        "prompt": "Compare Terraform against cloud-native IaC (AWS CloudFormation/CDK, Azure Bicep, GCP Infrastructure Manager/Config Connector) and Pulumi/OpenTofu.",
+        "hint": "Multi-cloud unified workflow + huge provider ecosystem vs day-0 native support/no external state backend in CFN/Bicep; Pulumi = general-purpose languages; OpenTofu = MPL-2.0 OSS fork after BSL license shift."
+      },
+      {
+        "prompt": "Where does Packer fit alongside Terraform in an immutable infrastructure pipeline?",
+        "hint": "Packer bakes immutable VM images (AMI/Azure Managed Image) with OS patches/software preinstalled; Terraform references the image ID to spin up/replace instances."
+      }
+    ],
+    "followUps": [
+      "Is Terraform truly 'write once, deploy to AWS, Azure, and GCP unchanged'? What does multi-cloud IaC actually give you?",
+      "If your organization is 100% AWS with heavy TypeScript developers, when might AWS CDK beat Terraform?"
+    ],
+    "rubric": [
+      "Distinguishes infrastructure provisioning (Terraform) from OS/app configuration management (Ansible) cleanly.",
+      "Compares Terraform against native IaC (CloudFormation/Bicep), Pulumi, and OpenTofu with realistic trade-offs (state, day-0 features, license).",
+      "Debunks the 'cloud-agnostic single template' myth—explains unified *workflow*, not identical resource schemas.",
+      "Positions Packer (immutable image baking) accurately alongside Terraform.",
+      "Explains how Ansible + Terraform can complement each other rather than compete."
+    ],
+    "modelAnswer": {
+      "summary": "Terraform excels at declarative, state-backed provisioning of cloud infrastructure and SaaS APIs across AWS, Azure, GCP, Kubernetes, and GitHub using one consistent workflow. It complements—rather than replaces—Packer (image baking) and Ansible (in-guest configuration), and trades day-0 native integration against CloudFormation/Bicep for multi-cloud reach and a rich provider ecosystem.",
+      "keyPoints": [
+        "Terraform vs Ansible: Terraform owns the *infrastructure lifecycle* (VPCs, RDS, IAM, EKS, DNS) using a dependency graph and state file to create, update, and destroy resources. Ansible shines at *configuring software* inside already-running servers or bare metal.",
+        "Terraform vs native IaC: CloudFormation and Azure Bicep offer managed server-side state and day-0 cloud feature support, whereas Terraform provides one workflow across AWS, Azure, GCP, Cloudflare, Datadog, and GitHub—though OpenTofu exists if MPL-2.0 open-source licensing matters over HashiCorp's BSL.",
+        "Multi-cloud reality: Terraform is *multi-provider*, not *write once, run anywhere*—an `aws_vpc` is still different from an `azurerm_virtual_network`. You standardize tooling, pipelines, and reviews, not resource blocks.",
+        "Packer + Terraform: bake patched golden images with Packer (or container images with Docker), then deploy/replace compute cleanly with Terraform.",
+        "Pulumi appeals when teams strongly prefer TypeScript/Python/Go with native loops and unit test ecosystems over HCL."
+      ],
+      "sampleResponse": "I position Terraform as our **provisioning orchestrator** across APIs—AWS, Azure, GCP, DNS, monitoring, and GitHub—not as a replacement for every other automation tool. Compared to Ansible, Terraform tracks explicit state and builds a dependency graph to create, modify, and destroy cloud resources declaratively with strong drift visibility. Ansible shines at in-guest OS and app configuration, though with immutable infrastructure we often bake golden images with Packer (or Docker) and let Terraform replace instances cleanly instead of mutating live servers.\n\nAgainst native tools like CloudFormation or Azure Bicep, those give you managed state and day-0 feature support inside a single cloud, while Terraform gives a single workflow, plan review experience, and provider ecosystem across multi-cloud and SaaS vendors. One important nuance for leadership: Terraform doesn't make infrastructure 'write once, deploy anywhere'—AWS and Azure resources still have different schemas—it unifies the *workflow*. And if open-source licensing policy blocks HashiCorp's BSL license, OpenTofu offers a drop-in MPL-2.0 fork with state encryption and broad community backing."
+    }
+  },
+  {
+    "id": "mock-s17-rp02",
+    "curriculumItemId": "s17-rp02",
+    "sectionId": 17,
+    "domain": "terraform",
+    "title": "Terraform Mock Interview - Part 2: Workflow, Commands & Providers",
+    "recommendedMinutes": 9,
+    "difficulty": "core",
+    "scenario": "A new DevOps engineer ran `terraform apply` directly from her laptop after editing provider versions without committing `.terraform.lock.hcl`, broke staging because a minor provider bump changed defaults, and didn't know how to preview or target a safe fix in CI/CD.",
+    "questions": [
+      {
+        "prompt": "Walk through the core Terraform workflow (`init` -> `validate` -> `plan -out` -> `apply`) and what each command actually does behind the scenes.",
+        "hint": "`init` configures backend/downloads providers/modules; `validate` checks syntax/types offline; `plan` refreshes state + computes DAG diff (save binary plan file); `apply` executes exact saved plan."
+      },
+      {
+        "prompt": "What is the role of `.terraform.lock.hcl` and provider version constraints (`~>`, `>=`, exact pin), and why must the lock file be committed to Git?",
+        "hint": "Lock file pins exact resolved provider versions + checksums across teammates and CI runners, preventing surprise drift on upgrades."
+      },
+      {
+        "prompt": "What are the risks of `terraform apply -target=...` and `terraform apply -auto-approve`, and how do you safely replace a single unhealthy resource instead?",
+        "hint": "`-target` leaves partial/inconsistent state and should be emergency-only. Use `-replace=\"addr\"` (modern replacement for deprecated `taint`) so replacement shows up cleanly in `plan`."
+      }
+    ],
+    "followUps": [
+      "What happens if you pass a saved plan file (`terraform plan -out=tfplan`) to `terraform apply tfplan` in CI/CD versus re-running `terraform apply` without a plan file?",
+      "What does `terraform init -upgrade` do, and when is the only right time to run it?"
+    ],
+    "rubric": [
+      "Accurately traces `init`, `fmt`, `validate`, `plan -out`, `apply`, and `destroy` with exact responsibilities.",
+      "Explains `.terraform.lock.hcl` checksum/version pinning and pessimistic constraint operator (`~>`).",
+      "Prefers saved binary plans (`plan -out`) in CI/CD to eliminate review-to-apply race drift.",
+      "Knows `terraform apply -replace=` supersedes legacy `terraform taint` and warns against routine `-target` usage.",
+      "Mentions `terraform init -upgrade` / multi-platform provider locks (`terraform providers lock`)."
+    ],
+    "modelAnswer": {
+      "summary": "A production Terraform workflow runs `init` (backend + pinned providers via `.terraform.lock.hcl`), `fmt`/`validate` (offline checks), `plan -out=tfplan` (persisted reviewed diff), and `apply tfplan` (exact execution without re-prompting drift). Treat the lock file like `package-lock.json`, avoid routine `-target`, and use `-replace=` instead of deprecated `taint`.",
+      "keyPoints": [
+        "`terraform init` downloads providers/modules and initializes the backend. `validate` checks syntax/types locally without talking to cloud APIs; `fmt -check` enforces canonical formatting.",
+        "Always save plans in CI (`terraform plan -out=tfplan`) and apply that exact file (`terraform apply tfplan`)—never re-evaluate a fresh plan during apply after PR approval.",
+        "Commit `.terraform.lock.hcl` to Git and use pessimistic constraints like `~> 5.0` in modules/configs so CI and every laptop run the exact same provider binaries and checksums. Upgrade intentionally with `terraform init -upgrade` on a PR.",
+        "Use `terraform apply -replace=aws_instance.web` (replaces deprecated `terraform taint`) to recreate one resource cleanly within a reviewed plan.",
+        "`-target` is strictly an emergency escape hatch—it can skip upstream/downstream changes and leave incomplete state. Also note `plan -out` files can contain sensitive values, so restrict artifact access."
+      ],
+      "sampleResponse": "Our standard Terraform pipeline runs four strict stages: `init`, `fmt`/`validate`, `plan -out=tfplan`, and `apply tfplan`. `init` wires up the remote backend, downloads modules, and resolves provider plugins; `validate` catches HCL syntax and type errors locally without hitting cloud APIs; `plan` refreshes state against real cloud APIs, builds the dependency graph, and writes a binary execution plan. Passing that saved `tfplan` to `apply` guarantees we execute *exactly* what the reviewer approved—not a surprise fresh diff.\n\nThe staging outage happened because `.terraform.lock.hcl` wasn't committed. Just like `package-lock.json`, it records exact provider versions and cryptographic checksums so laptops and CI runners behave identically—even when version constraints use `~>`. Whenever we do want a newer provider, someone runs `terraform init -upgrade` on a dedicated PR and checks the plan diff. Also keep in mind two hygiene habits: use `-replace=\"resource.addr\"` (replacing the deprecated `taint`) when one resource needs recreating, and reserve `-target` for rare break-glass incidents because it can skip related dependencies."
+    }
+  },
+  {
+    "id": "mock-s17-rp03",
+    "curriculumItemId": "s17-rp03",
+    "sectionId": 17,
+    "domain": "terraform",
+    "title": "Terraform Mock Interview - Part 3: HCL, Variables & Locals",
+    "recommendedMinutes": 10,
+    "difficulty": "intermediate",
+    "scenario": "You're reviewing a sprawling Terraform repo where every resource duplicates complex naming strings, raw `count` loops destroy and recreate production IAM users whenever someone removes the first entry in a list, and database passwords appear in plain text inside `terraform.tfvars`.",
+    "questions": [
+      {
+        "prompt": "When should you use `variable` vs `locals` vs `output`, and what is Terraform's variable precedence order?",
+        "hint": "`variable` = external inputs (interface); `locals` = internal computed expressions/DRY naming; `output` = exported values (CLI/remote state/parent module). Precedence: env `TF_VAR_*` < `terraform.tfvars` < `*.auto.tfvars` < `-var` / `-var-file`."
+      },
+      {
+        "prompt": "Why does removing item `0` from a list used with `count` cause unintended destruction/recreation—and why is `for_each` almost always safer for named resources?",
+        "hint": "`count` indexes by integer position `[0],[1],[2]`, so deleting index 0 shifts every subsequent element and forces recreate/modify; `for_each` keys by stable map/set string `[\"alice\"]`, touching only the deleted key."
+      },
+      {
+        "prompt": "How should secrets and input guardrails be handled in HCL (`sensitive = true`, `validation {}`, `dynamic` blocks, `try()`/`coalesce()`)?",
+        "hint": "Add `validation` blocks on variables for fast feedback; `sensitive = true` only redacts CLI output (still stored in plaintext in `.tfstate`!). Inject secrets at runtime via Secrets Manager/Vault data source or ephemeral values."
+      }
+    ],
+    "followUps": [
+      "What is the difference between a `list(string)` and a `set(string)` or `map(object(...))` when writing a reusable module interface?",
+      "If you need to migrate an existing production resource from `count` to `for_each` without destroying it, what block lets you do that cleanly in HCL?"
+    ],
+    "rubric": [
+      "Distinguishes `variable`, `locals`, and `output` clearly and states variable precedence accurately (highest: `-var`/`-var-file`).",
+      "Explains the `count` index-shift destruction bug vs stable string-keyed `for_each`.",
+      "Clarifies that `sensitive = true` masks CLI/plan output only—it does NOT encrypt Terraform state.",
+      "Uses `moved {}` blocks (Terraform 1.1+) to refactor from `count` to `for_each` safely without destroy/recreate.",
+      "Mentions `validation` blocks, `optional()` object attributes, and avoiding over-clever `dynamic` blocks."
+    ],
+    "modelAnswer": {
+      "summary": "Clean HCL separates caller inputs (`variable` with strong types and `validation`), internal derived values (`locals`), and exports (`output`). Prefer `for_each` over `count` for collections of real resources so deleting one item doesn't shift indices and churn production, use `moved {}` blocks when refactoring addresses, and never confuse `sensitive = true` with actual state encryption.",
+      "keyPoints": [
+        "`variable` = public interface (`*.tfvars`, env `TF_VAR_*`, `-var` highest precedence); `locals` = private DRY expressions/tags/names; `output` = values exposed to callers or remote state.",
+        "`count` keys resources by integer index (`[0]`, `[1]`), so removing the first item shifts all subsequent indices and triggers destructive drift. `for_each` keys by map/set strings so only the removed item changes.",
+        "Use `count` mainly for simple boolean toggles (`var.enable_nat ? 1 : 0`), and `for_each` for named resources like subnets, buckets, and IAM users.",
+        "Migrating `count` -> `for_each` safely: write declarative `moved {}` blocks mapping `[0]` -> `[\"alice\"]` so Terraform updates state in-place with zero downtime.",
+        "`sensitive = true` only hides values from terminal stdout—plaintext values still land inside `.tfstate`! Pull runtime secrets dynamically or rely on encrypted remote backends with tight IAM (and newer `ephemeral` resources/write-only args where supported)."
+      ],
+      "sampleResponse": "The IAM destruction bug is the textbook reason to prefer `for_each` over `count` for collections of named resources. With `count`, Terraform addresses instances by array position—`[0]`, `[1]`, `[2]`. Delete element `0` and every other user shifts down by one index, so Terraform tries to rename or recreate everyone. Switching to `for_each` with a map or `toset()` keys instances by stable strings like `[\"alice\"]`, so deleting `alice` touches *only* `alice`. I reserve `count` strictly for simple feature toggles like `count = var.enable_waf ? 1 : 0`. And to migrate those existing prod IAM users without destroying them, I'd add declarative `moved {}` blocks mapping old indices to new keys.\n\nFor structure, I treat `variable` blocks as the module's public API with strong types (including `optional()` attributes) and `validation {}` rules, keep repeated naming/tag formulas inside `locals`, and expose key IDs via `output`. Remember variable precedence goes from `TF_VAR_*` env vars up through `terraform.tfvars` and `*.auto.tfvars`, with `-var`/`-var-file` winning. Finally, get passwords out of `tfvars` right away: `sensitive = true` only redacts terminal output—Terraform still stores the value in plaintext inside `.tfstate`."
+    }
+  },
+  {
+    "id": "mock-s17-rp04",
+    "curriculumItemId": "s17-rp04",
+    "sectionId": 17,
+    "domain": "terraform",
+    "title": "Terraform Mock Interview - Part 4: Resources, Data Sources & Provisioners",
+    "recommendedMinutes": 10,
+    "difficulty": "intermediate",
+    "scenario": "A Terraform config uses `local-exec` and `remote-exec` provisioners to SSH into EC2/VM instances and install Docker + nginx, causing flaky deploys on CI runners with no SSH access. Meanwhile, an existing VPC managed by the networking team needs to be referenced without importing it into your app state.",
+    "questions": [
+      {
+        "prompt": "What is the exact difference between a `resource` block and a `data` source block, and how do they define ownership boundaries?",
+        "hint": "`resource` creates/manages/destroys lifecycle in *this* state; `data` reads existing external objects read-only without owning or deleting them."
+      },
+      {
+        "prompt": "Why does HashiCorp explicitly call provisioners (`local-exec`, `remote-exec`, `file`) a 'last resort,' and what should replace them?",
+        "hint": "Not tracked declaratively in state/plan, break immutability, need SSH/network creds, leave tainted partial resources on failure. Use `user_data`/cloud-init, Packer golden images, containers, or Ansible/SSM."
+      },
+      {
+        "prompt": "How do `lifecycle` meta-arguments (`create_before_destroy`, `prevent_destroy`, `ignore_changes`, `precondition`/`postcondition`) protect production infrastructure?",
+        "hint": "`create_before_destroy` prevents downtime on immutable replacements; `prevent_destroy` blocks accidental DB/bucket deletion; `ignore_changes` handles external autoscaler/tag drift."
+      }
+    ],
+    "followUps": [
+      "What happens in `terraform plan` if you change an attribute that forces replacement on an RDS database that has `prevent_destroy = true`?",
+      "If you need to adopt a manually created production S3 bucket into Terraform *without* recreating it, how do you do it cleanly?"
+    ],
+    "rubric": [
+      "Clearly distinguishes `resource` (owned lifecycle) from `data` (read-only lookup of externally managed infra).",
+      "Explains why provisioners are a last resort (untracked, flaky, network/SSH coupling, tainted failures) and proposes modern replacements (Packer, cloud-init, SSM, containers).",
+      "Correctly uses `lifecycle` meta-arguments (`create_before_destroy`, `prevent_destroy`, `ignore_changes`, `replace_triggered_by`).",
+      "Explains `import {}` block (declarative Terraform 1.5+) or `terraform import` for adopting pre-existing resources.",
+      "Understands implicit vs explicit (`depends_on`) dependency ordering."
+    ],
+    "modelAnswer": {
+      "summary": "Use `resource` blocks only for infrastructure whose full lifecycle this state owns, and `data` sources to read shared infrastructure owned elsewhere (like a platform VPC). Avoid `local-exec`/`remote-exec` provisioners in favor of Packer images, cloud-init, containers, or Ansible/SSM, and apply `lifecycle` rules thoughtfully to protect stateful or externally scaled resources.",
+      "keyPoints": [
+        "`data` sources perform read-only lookups against cloud APIs (e.g., `data \"aws_vpc\"` or `data \"azurerm_virtual_network\"`), keeping ownership decoupled from the networking team's state.",
+        "Provisioners are untracked imperative steps: Terraform can't diff them in `plan`, failed provisioners leave resources tainted, and `remote-exec` requires inbound SSH + creds. Replace with baked images (Packer), `user_data`/cloud-init, SSM Run Command, or Ansible.",
+        "`lifecycle` rules: `create_before_destroy` for zero-downtime replacement (watch name uniqueness conflicts!), `prevent_destroy` as a guardrail on databases/buckets, and `ignore_changes` for fields mutated by ASGs/HPA/external controllers.",
+        "To adopt an unmanaged existing bucket/VPC, use a declarative `import {}` block (Terraform 1.5+) with `-generate-config-out` or `terraform import`, verify a zero-diff `plan`, and remove the import block if desired.",
+        "Terraform builds dependencies implicitly from references—only add explicit `depends_on` when a hidden runtime dependency isn't visible in attributes."
+      ],
+      "sampleResponse": "For the shared VPC, use a `data` source—never duplicate a `resource` block or import someone else's VPC into your app state. A `resource` means this state creates, updates, and destroys the object; a `data` source is a strictly read-only lookup so ownership boundaries stay crystal clear. If you *do* want to bring a legacy manually created resource under Terraform management without recreating it, use a declarative `import {}` block (Terraform 1.5+) and confirm `terraform plan` shows zero destructive drift.\n\nFor the SSH provisioner headaches, HashiCorp itself labels provisioners a last resort for good reason: Terraform can't preview shell commands inside `plan`, they require inbound SSH access from CI runners, and a failure halfway through marks the VM tainted. I'd replace `remote-exec` with Packer-baked golden images (so VMs boot ready with Docker and nginx) or minimal `user_data`/cloud-init—or run Ansible/AWS SSM Run Command if ongoing OS patching is required. Finally, add targeted `lifecycle` blocks: `prevent_destroy = true` on production databases (note it errors *any* plan that attempts destroy/replacement), `create_before_destroy = true` for zero-downtime certificate/launch-template swaps, and `ignore_changes` for attributes controlled externally like ECS task counts or autoscaler capacity."
+    }
+  },
+  {
+    "id": "mock-s17-rp05",
+    "curriculumItemId": "s17-rp05",
+    "sectionId": 17,
+    "domain": "terraform",
+    "title": "Terraform Mock Interview - Part 5: State Management",
+    "recommendedMinutes": 11,
+    "difficulty": "advanced",
+    "scenario": "Two engineers ran `terraform apply` on the same AWS account simultaneously from their laptops using local `terraform.tfstate` files, corrupting resources and committing secrets accidentally to Git. Design a rock-solid state management architecture and recovery plan.",
+    "questions": [
+      {
+        "prompt": "Why does Terraform need a state file at all, and why is local state in Git unacceptable for a team?",
+        "hint": "Maps HCL addresses to real cloud IDs, caches metadata/dependencies for performance, stores secrets in plaintext. Local state causes race conditions, split-brain overwrites, and secret leaks in Git."
+      },
+      {
+        "prompt": "How do you configure encrypted, versioned, locked remote state across AWS, Azure, and GCP?",
+        "hint": "AWS: S3 (versioning + SSE-KMS + block public access) + native S3 lockfile (`use_lockfile = true`, experimental in 1.10 / GA in 1.11 where `dynamodb_table` was deprecated); Azure: Storage Blob container + lease locking + Entra auth; GCP: GCS bucket (versioning + CMEK) + object precondition/generation-match locking."
+      },
+      {
+        "prompt": "How do you handle real-world drift (someone changed a security group in the console) and state isolation across environments (dev/staging/prod) and blast radius?",
+        "hint": "Run scheduled drift-detection `plan`; reconcile manually or adopt via `import`/`refresh-only`. Separate state files per environment/component (blast radius) instead of one giant monolith state."
+      }
+    ],
+    "followUps": [
+      "What is the risk of blindly running `terraform force-unlock <LOCK_ID>`, and when is it safe?",
+      "Compare Terraform Workspaces vs separate directories/state keys for `dev`, `staging`, and `prod`."
+    ],
+    "rubric": [
+      "Explains Terraform state's role (mapping, metadata, dependency tracking, plaintext sensitive data warning).",
+      "Provides accurate remote backend + locking patterns across AWS (S3 + native lockfile/DynamoDB), Azure (Blob Storage lease), and GCP (GCS).",
+      "Mandates encryption at rest, versioning/backups, strict IAM least-privilege, and CI-only apply.",
+      "Addresses drift detection (`plan -refresh-only`, scheduled CI runs) and state surgery (`state mv`, `state rm`, `moved {}`).",
+      "Critiques giant monolith state files and explains separate root modules/keys vs CLI Workspaces for prod isolation."
+    ],
+    "modelAnswer": {
+      "summary": "Never store state locally or in Git—it contains plaintext secrets and causes destructive concurrent races. Move to an encrypted, versioned, locked remote backend (S3 with native lockfile or DynamoDB on AWS, Blob Storage with native leases on Azure, GCS on GCP), split state by environment and blast radius (network vs data vs app), and run all applies serially through CI/CD.",
+      "keyPoints": [
+        "State maps HCL addresses to real-world cloud IDs, caches dependency/attribute metadata, and contains *plaintext* secrets—requiring encryption at rest (KMS/CMEK), versioning, strict IAM, and zero Git commits.",
+        "Remote backends & locking: AWS S3 (`use_lockfile = true` — experimental in Terraform 1.10, GA in 1.11 where `dynamodb_table` was deprecated); Azure Blob Storage (built-in blob lease locking); GCP Cloud Storage (object precondition/generation-match locking + versioning).",
+        "Blast-radius isolation: split state into small stacks by lifecycle and team—e.g., `networking`, `data`, `eks/platform`, and `app`—per environment (`dev`, `stage`, `prod`). Avoid a single giant state where every plan touches 1,000 resources.",
+        "Workspaces vs directories: CLI workspaces share the same backend/IAM/code easily (fine for ephemeral PR previews), while separate directories/backends give stronger isolation, distinct AWS accounts/RBAC, and lower prod accident risk.",
+        "Drift & recovery: detect drift with scheduled `terraform plan`; restore corrupted state from bucket versioning; never run `force-unlock` unless you confirm *no* apply is currently executing."
+      ],
+      "sampleResponse": "First, pull `.tfstate` out of Git immediately, rotate any credentials that touched state, and migrate to a remote backend with encryption, versioning, and state locking. On AWS that's a private S3 bucket with SSE-KMS, versioning, and native lockfile locking (`use_lockfile = true`, or DynamoDB on older Terraform). On Azure it's an Azure Storage Account blob container with built-in lease locking and Entra ID RBAC, and on GCP it's a versioned GCS bucket with CMEK.\n\nSecond, restrict `apply` strictly to CI/CD with OIDC—no more laptop applies—and isolate state by **both environment and blast radius**. Keep long-lived VPC networking separate from databases and fast-moving application stacks so a bad app plan can never touch core networking. I prefer separate directories/backend keys (and ideally separate cloud accounts/subscriptions) for `dev`, `staging`, and `prod` rather than relying solely on CLI workspaces, because workspaces share backend permissions and invite 'wrong workspace' mistakes. For ongoing drift like console edits, run scheduled read-only `terraform plan` jobs and resolve drift via PRs or `-refresh-only`—and only ever use `force-unlock` after verifying 100% that no CI job or engineer is mid-apply."
+    }
+  },
+  {
+    "id": "mock-s17-rp06",
+    "curriculumItemId": "s17-rp06",
+    "sectionId": 17,
+    "domain": "terraform",
+    "title": "Terraform Mock Interview - Part 6: Project Structure, Modules & Best Practices",
+    "recommendedMinutes": 11,
+    "difficulty": "advanced",
+    "scenario": "A fast-growing company has 40 engineers sharing one gigantic `main.tf` with 4,500 lines and calling unpinned GitHub `main` branches for internal modules. Changes take 12 minutes to plan, one typo can break prod and dev, and every PR triggers anxious Slack messages. Redesign their Terraform repo structure and governance.",
+    "questions": [
+      {
+        "prompt": "How do you distinguish a **root module** from a **child/reusable module**, and when should you *not* wrap a single resource in a custom module?",
+        "hint": "Root module = deployable state unit (`envs/prod/network`); child module = reusable cohesive pattern (`vpc`, `eks-app-service`). Avoid 1-to-1 thin wrapper modules that add abstraction with zero policy/value."
+      },
+      {
+        "prompt": "Walk through a clean repository layout, module versioning strategy, and whether/when Terragrunt or Terraform Cloud/HCP/Spacelift helps.",
+        "hint": "`modules/` (versioned via immutable Git tags `?ref=v2.3.1` or private registry) + `envs/{dev,stage,prod}/{network,data,app}`. Never point prod at branch `main`."
+      },
+      {
+        "prompt": "What automated quality, security, and policy checks belong in a Terraform PR CI/CD pipeline before `apply`?",
+        "hint": "`terraform fmt -check`, `validate`, TFLint, Checkov/tfsec/Trivy IaC scan, OPA/Sentinel/Regula policy-as-code, Infracost estimate, `terraform plan` posted to PR, manual approval gate for prod."
+      }
+    ],
+    "followUps": [
+      "What are the trade-offs of keeping all environments in a single monorepo vs separate repos per team/stack?",
+      "If you update a widely shared `vpc` module with a breaking variable rename, how do you roll it out safely across 15 consumer stacks?"
+    ],
+    "rubric": [
+      "Distinguishes root modules (state boundaries) from versioned reusable child modules thoughtfully.",
+      "Warns against over-fragmented 1:1 thin wrapper modules and against unpinned `?ref=main` module sources.",
+      "Proposes a clear layered directory structure (`envs/` + small component stacks) to keep blast radius and plan times small.",
+      "Builds a comprehensive Terraform CI/CD pipeline (fmt, validate, tflint, Checkov/Trivy, policy-as-code, Infracost, PR plan comments, approval gates).",
+      "Addresses safe breaking module upgrades via SemVer tags and phased consumer bumps."
+    ],
+    "modelAnswer": {
+      "summary": "Break the 4,500-line monolith into small root-module stacks grouped by lifecycle and environment (`envs/{dev,stage,prod}/{network,data,platform,app}`), consume cohesive child modules pinned to immutable SemVer Git tags (`?ref=v1.4.0`), and enforce automated PR guardrails (`fmt`, `validate`, `tflint`, security/policy scans, cost estimates, and reviewed saved plans).",
+      "keyPoints": [
+        "Root modules define state/apply boundaries (e.g., `envs/prod/networking`); child modules encapsulate opinionated, repeatable patterns (multiple cohesive resources + org defaults). Don't build useless 1:1 wrappers around a single S3 bucket resource unless enforcing mandatory compliance controls.",
+        "Always pin module sources to immutable SemVer Git tags (`git::https://...?ref=v2.1.0`) or a private module registry—never branch heads like `main`.",
+        "Layering cuts plan time from 12 minutes to seconds and limits blast radius; pass cross-stack values via `data` sources or read-only `terraform_remote_state` outputs (or Terragrunt `dependency` blocks).",
+        "CI/CD checks on every PR: `terraform fmt -check`, `validate`, `tflint`, security scanning (Trivy/Checkov), policy-as-code (OPA/Conftest/Sentinel), optional Infracost diff, `plan` posted right onto the PR, and gated `apply` on merge with saved plan artifacts.",
+        "Roll out breaking module changes with SemVer major bumps (`v2.0.0` + `moved {}` guidance), upgrading `dev` -> `stage` -> canary `prod` stack one PR at a time."
+      ],
+      "sampleResponse": "A 4,500-line `main.tf` mixes slow-changing foundations with fast-changing apps, so every typo threatens the world. I'd split it into **small root-module stacks** organized by environment and change cadence—something like `envs/dev|stage|prod/` with separate folders for `network`, `data`, `platform`, and `app`—each with its own remote state key. That drops plan times dramatically and keeps blast radius tiny. Cross-stack links happen strictly via `data` sources or narrow `output` contracts.\n\nFor reuse, I extract cohesive **child modules** that encode real company standards (like a compliant private bucket or hardened EKS workload), avoiding silly 1:1 wrappers that just pass through 40 variables unchanged. Every consumer pins modules to immutable SemVer Git tags (`?ref=v2.1.0`) or a private registry—never `?ref=main`—so a module update never silently mutates production. On PRs, CI runs `fmt -check`, `validate`, `tflint`, Checkov or Trivy IaC scanning, OPA policy checks, optional Infracost diffs, and posts the `terraform plan` directly as a PR comment. Merging triggers a gated `apply` of that saved plan in `prod`. Breaking module changes ship as major versions and roll out gradually from `dev` to `prod` rather than big-bang Friday migrations."
+    }
+  }
+]

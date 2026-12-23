@@ -1,0 +1,321 @@
+[
+  {
+    "id": "mock-s15-rp01",
+    "curriculumItemId": "s15-rp01",
+    "sectionId": 15,
+    "domain": "kubernetes",
+    "title": "Kubernetes Mock Interview - Part 1: Kubernetes Landscape & Why It Exists",
+    "recommendedMinutes": 10,
+    "difficulty": "core",
+    "scenario": "A Series B startup grew from 4 monolith engineers to 65 engineers running 40 microservices on raw EC2 VMs with custom systemd scripts and Capistrano. The CTO asks you to pitch honestly why Kubernetes makes sense *now*—and identify two situations where a simpler platform would still beat it.",
+    "questions": [
+      {
+        "prompt": "What specific operational pain points emerge at ~40 microservices on raw VMs that container orchestration fundamentally solves?",
+        "hint": "Low server utilization/bin-packing waste, inconsistent host drift, brittle rollback/deploy scripts, manual scaling/healing, fragmented service discovery & secrets."
+      },
+      {
+        "prompt": "How does Kubernetes fit into the broader CNCF/container-orchestration landscape compared to Docker Swarm, HashiCorp Nomad, and serverless containers (ECS Fargate, Cloud Run, Azure Container Apps)?",
+        "hint": "Swarm = simple but minimal ecosystem; Nomad = lightweight multi-workload scheduler; Fargate/Cloud Run/ACA = lowest ops overhead; K8s = dominant extensible ecosystem/talent pool/portability."
+      },
+      {
+        "prompt": "What hidden organizational prerequisites ('you must be this tall to ride Kubernetes') should leadership budget for before adopting K8s?",
+        "hint": "Containerized stateless discipline, CI/CD maturity, observability stack, RBAC/security governance, dedicated platform engineering ownership, upgrade lifecycle cadence (~3 minor releases/year)."
+      }
+    ],
+    "followUps": [
+      "What does CNCF portability really mean in practice—can you lift-and-shift an entire EKS cluster onto GKE in one afternoon?",
+      "If half of your workloads are spiky HTTP APIs with zero sustained baseline traffic, how do serverless container platforms compare on cost and ops?"
+    ],
+    "rubric": [
+      "Connects Kubernetes value directly to concrete 40-service organizational pain (utilization, drift, scaling, discovery, rollouts).",
+      "Compares Kubernetes objectively against Docker Swarm, Nomad, and serverless containers (ECS Fargate, Cloud Run, ACA).",
+      "Flags realistic adoption costs (dedicated platform skills, upgrades every ~4 months, add-on sprawl, observability).",
+      "Distinguishes API portability (workloads/Helm) from full cloud-integration portability (IAM, LB, CSI, managed DBs)."
+    ],
+    "modelAnswer": {
+      "summary": "At 40 microservices across 65 engineers, bespoke VM scripts break down under drift, uneven utilization, fragile rollouts, and manual failover. Kubernetes wins over alternatives like Swarm or Nomad primarily because of its unified control-plane API, vast CNCF ecosystem, and hiring pool—but it brings real platform overhead, so teams should only adopt it with CI/CD, observability, and ownership ready (otherwise ECS Fargate, Azure Container Apps, or Cloud Run can be smarter).",
+      "keyPoints": [
+        "Why K8s exists at scale: automated bin-packing cuts wasted VM headroom, immutable containers stop host drift, standardized Deployments/Services/Probes give every team one operational contract.",
+        "Landscape trade-offs: Docker Swarm is easy but limited; Nomad is lean and handles non-container jobs too; serverless containers (Fargate, Cloud Run, ACA) minimize ops for spiky HTTP APIs; Kubernetes leads in extensibility, operators, ecosystem tooling, and talent.",
+        "Hidden adoption tax: ~3 minor K8s upgrades per year, add-on curation (CNI, Ingress, certs, external-secrets, monitoring), security posture, and FinOps visibility require dedicated platform stewardship.",
+        "Portability nuance: app specs (`Deployment`, Helm) move cleanly across clouds, while IAM, ingress LBs, storage classes, and managed DBs remain cloud-specific."
+      ],
+      "sampleResponse": "At 4 services, systemd scripts on VMs work fine. At 40 microservices and 65 engineers, every team ends up inventing its own deploy script, snowflake VMs drift out of sync, hardware sits half-idle because capacity isn't pooled, and paging someone to restart dead processes stops scaling. Kubernetes exists to give all 65 engineers one declarative runtime contract—automated bin-packing, self-healing, standard health checks, service discovery, and rolling updates.\n\nIn the wider landscape, Docker Swarm is simpler but has a shrinking ecosystem, and Nomad is refreshingly lightweight if you want to schedule binaries alongside containers. Managed serverless options like AWS ECS Fargate, Azure Container Apps, or Google Cloud Run beat Kubernetes whenever you have a small ops team or spiky HTTP workloads that can scale to zero. We'd pick Kubernetes here because the org needs multi-team governance, rich CNCF extensibility (GitOps, OpenTelemetry, operators), and strong hiring familiarity. Just budget honestly for the 'platform tax': roughly three minor upgrades a year, add-on maintenance, and dedicated platform ownership."
+    }
+  },
+  {
+    "id": "mock-s15-rp02",
+    "curriculumItemId": "s15-rp02",
+    "sectionId": 15,
+    "domain": "kubernetes",
+    "title": "Kubernetes Mock Interview - Part 2: Cluster Architecture & Core Workload Objects",
+    "recommendedMinutes": 12,
+    "difficulty": "intermediate",
+    "scenario": "You're architecting a production cluster to run four very different workloads: a stateless REST API, a log-shipping agent that must sit on every worker node, a nightly ETL billing calculation, and a 3-node Kafka cluster needing stable hostnames and dedicated disks.",
+    "questions": [
+      {
+        "prompt": "Which exact Kubernetes workload controller do you assign to each of those four workloads, and why?",
+        "hint": "REST API -> Deployment; log shipper -> DaemonSet; nightly ETL -> CronJob (creates Jobs); Kafka -> StatefulSet (with Headless Service + volumeClaimTemplates)."
+      },
+      {
+        "prompt": "How do `initContainers` and native sidecar containers (`initContainers` with `restartPolicy: Always`) differ from regular multi-container Pods?",
+        "hint": "Regular initContainers run sequentially to completion before app containers start; native sidecars start in order before app, stay alive for Pod lifetime, and shut down after app exits."
+      },
+      {
+        "prompt": "Explain `etcd` consistency (Raft quorum) and why control-plane HA requires an *odd* number of control-plane/etcd nodes (3 or 5, not 2 or 4).",
+        "hint": "Quorum = floor(N/2)+1. 3 tolerates 1 failure (quorum 2); 4 still tolerates only 1 failure (quorum 3) with worse write latency; 5 tolerates 2 failures (quorum 3)."
+      }
+    ],
+    "followUps": [
+      "What happens inside a `CronJob` if last night's billing ETL takes 25 hours and tonight's run is scheduled? Which field controls that?",
+      "In a multi-container Pod, if container A listens on `localhost:8080`, can container B reach it on `127.0.0.1:8080`—and what resource trade-off occurs if one container OOMs?"
+    ],
+    "rubric": [
+      "Maps all four workloads cleanly to Deployment, DaemonSet, CronJob/Job, and StatefulSet with accurate justification.",
+      "Distinguishes sequential `initContainers`, native sidecars (`restartPolicy: Always`), and regular containers.",
+      "Explains Raft quorum math accurately (`floor(N/2)+1`) for 3 vs 4 vs 5 etcd nodes.",
+      "Covers `CronJob` `concurrencyPolicy` (`Allow`, `Forbid`, `Replace`) and failure/history limits.",
+      "Understands shared network namespace vs independent container OOM/restart scope inside a multi-container Pod."
+    ],
+    "modelAnswer": {
+      "summary": "Match Kubernetes workload controllers to runtime semantics: `Deployment` for stateless scalable APIs, `DaemonSet` for node-level agents, `CronJob`/`Job` for finite scheduled batch tasks, and `StatefulSet` for ordered identity and persistent disks. On the control plane, always run an odd number of Raft-backed `etcd` nodes (typically 3 or 5) to maximize fault tolerance per node.",
+      "keyPoints": [
+        "Controller fit: `Deployment` (interchangeable stateless replicas), `DaemonSet` (exactly one Pod per matching node, automatically tracks node joins), `CronJob` (spawns `Job` objects on schedule—set `concurrencyPolicy: Forbid` and `startingDeadlineSeconds` for billing ETL), `StatefulSet` (ordered names `kafka-0/1/2`, per-Pod PVCs via `volumeClaimTemplates`, Headless Service DNS).",
+        "Multi-container startup: classic `initContainers` run sequentially to completion (e.g., wait for DB/migrations) before app containers start; Kubernetes native sidecars (`initContainers` with `restartPolicy: Always`) start first, stay running alongside the app (service mesh proxy, log forwarder), and terminate last.",
+        "Raft quorum in `etcd`: quorum = `floor(N/2) + 1`. Three nodes tolerate 1 failure (need 2), four nodes *still* tolerate only 1 failure (need 3) while adding consensus overhead, five tolerate 2 failures.",
+        "Containers in a Pod share `localhost` and IPC, and can share volumes—yet each container keeps its own cgroup memory limit and restart counter."
+      ],
+      "sampleResponse": "I'd map each workload to the controller matching its lifecycle. The stateless REST API goes in a `Deployment` for rolling updates and horizontal scaling. The log shipper goes in a `DaemonSet` so Kubernetes places one instance on every node—including new nodes added by autoscaling. The nightly billing ETL belongs in a `CronJob` (creating `Job` objects) with `concurrencyPolicy: Forbid` so a slow run never overlaps tomorrow's run and double-bills customers, plus `backoffLimit` and alertable history limits. Kafka goes in a `StatefulSet` paired with a Headless Service and `volumeClaimTemplates` so brokers get stable identities (`kafka-0`, `kafka-1`, `kafka-2`) and dedicated disks that reattach to the right broker after restarts.\n\nInside Pods, regular `initContainers` run sequentially to completion before the main app boots, while native sidecars (`initContainers` with `restartPolicy: Always`) start early, stay alive with the Pod, and terminate *after* the main app—fixing classic Envoy/Job shutdown hangs. And under the hood for cluster HA, `etcd` uses Raft consensus needing `floor(N/2)+1` nodes for quorum. That's why we run 3 or 5 control-plane nodes, never 2 or 4: 4 nodes still only survive 1 node loss while slowing down every write."
+    }
+  },
+  {
+    "id": "mock-s15-rp03",
+    "curriculumItemId": "s15-rp03",
+    "sectionId": 15,
+    "domain": "kubernetes",
+    "title": "Kubernetes Mock Interview - Part 3: Services & Service Discovery",
+    "recommendedMinutes": 11,
+    "difficulty": "intermediate",
+    "scenario": "After scaling a gRPC microservice from 2 to 10 replicas behind a standard Kubernetes `ClusterIP` Service, traffic sits heavily pinned to just 2 of the 10 Pods, and occasional 502 errors spike for 2–3 seconds every time a Pod rolls out during peak hours.",
+    "questions": [
+      {
+        "prompt": "Why does a standard `ClusterIP` Service fail to evenly load-balance long-lived gRPC (HTTP/2) connections across 10 replicas—and how do you fix it?",
+        "hint": "`kube-proxy` operates at L4 (TCP connection setup), not L7 (per-RPC). A single HTTP/2 connection stays pinned to one Pod. Fix with client-side DNS load balancing (Headless Service) or L7 proxy/service mesh (Envoy/Linkerd/Istio)."
+      },
+      {
+        "prompt": "Explain the exact race condition causing 502 errors during rolling updates even when `readinessProbe` is configured, and how `preStop` + graceful shutdown fixes it.",
+        "hint": "SIGTERM to container happens *in parallel* with EndpointSlice removal and kube-proxy iptables updates across nodes. If app closes socket immediately, in-flight/new packets still arrive briefly. Add `preStop: sleep 5-15` + keep-alive draining inside `terminationGracePeriodSeconds`."
+      },
+      {
+        "prompt": "Compare `kube-proxy` in `iptables` mode vs `IPVS` mode vs eBPF dataplanes (like Cilium).",
+        "hint": "`iptables` = O(n) linear rule traversal (slow at thousands of Services); `IPVS` = O(1) hash table + richer LB algorithms (rr, lc, dh); eBPF = bypasses iptables entirely, faster kernel routing + built-in observability/NetworkPolicy."
+      }
+    ],
+    "followUps": [
+      "What is the difference between legacy `Endpoints` objects and `EndpointSlices`, and why did Kubernetes introduce `EndpointSlices`?",
+      "If a Pod in namespace `team-a` queries `http://billing` vs `http://billing.team-b.svc.cluster.local`, how does CoreDNS + `/etc/resolv.conf` `ndots:5` affect DNS latency?"
+    ],
+    "rubric": [
+      "Diagnoses L4 TCP pinning for HTTP/2 / gRPC accurately and proposes L7 proxy/mesh or Headless client-side LB.",
+      "Traces the parallel `SIGTERM` vs EndpointSlice/kube-proxy propagation race condition during Pod termination.",
+      "Fixes 502 rollouts with `preStop` sleep hook + app SIGTERM draining + sufficient `terminationGracePeriodSeconds`.",
+      "Compares `iptables`, `IPVS`, and eBPF/Cilium scaling characteristics accurately.",
+      "Explains `EndpointSlices` scalability or `ndots:5` extra DNS lookup behavior."
+    ],
+    "modelAnswer": {
+      "summary": "Standard `ClusterIP` Services load-balance at Layer 4 per TCP connection, so multiplexed HTTP/2/gRPC connections stay pinned to the first Pod chosen. Solve that with an L7 proxy/service mesh or client-side balancing over a Headless Service. Meanwhile, rollout 502 spikes stem from the race between Pod `SIGTERM` and `EndpointSlice`/`kube-proxy` propagation—solved by a brief `preStop` sleep plus graceful connection draining.",
+      "keyPoints": [
+        "gRPC pinning: `kube-proxy` routes at TCP connect time; HTTP/2 reuses one persistent TCP connection for thousands of RPCs. Fixes: client-side LB with a Headless Service (`clusterIP: None`), an L7 service mesh (Linkerd/Istio/Envoy), or server-side `MAX_CONNECTION_AGE`.",
+        "Zero-downtime rollout race: Kubernetes sends `SIGTERM` to the container *concurrently* with removing the Pod from EndpointSlices and updating node iptables/IPVS rules. Add a `lifecycle.preStop` hook (`sleep 10`) so the app keeps serving until routing rules converge, then drain cleanly within `terminationGracePeriodSeconds`.",
+        "Dataplanes: `iptables` scans rules linearly (O(n), lags at scale); `IPVS` uses hash tables (O(1)) and supports least-connections/consistent hashing; eBPF (Cilium) bypasses netfilter altogether for lower latency and Hubble visibility.",
+        "`EndpointSlices` split large Service backends into bounded slices (~100 endpoints) so updating 1 Pod doesn't rewrite a massive monolithic `Endpoints` object to every node.",
+        "`ndots:5` in `/etc/resolv.conf` causes external hostnames with <5 dots to try multiple cluster search-domain suffixes first unless given a trailing dot or tuned `dnsConfig`."
+      ],
+      "sampleResponse": "Both symptoms come straight from how Kubernetes implements Services at Layer 4. First, `kube-proxy` only load-balances when a new **TCP connection** is established. Because gRPC runs over HTTP/2 multiplexing thousands of RPCs down one long-lived TCP socket, scaling to 10 replicas leaves existing clients pinned to the original 2 Pods. The cleanest fixes are moving to L7 per-request load balancing via a service mesh (like Linkerd or Istio/Envoy), switching clients to resolve a Headless Service (`clusterIP: None`) with client-side round-robin, or setting a server `MaxConnectionAge` to cycle connections periodically.\n\nSecond, those rollout 502s happen because Kubernetes marks a Pod terminating and fires `SIGTERM` *in parallel* with EndpointSlice removal and `kube-proxy` updates on every node. For a couple seconds, stale rules still send fresh requests to a socket that already closed. Adding a `preStop` sleep hook (5–15 seconds) keeps the Pod accepting traffic while iptables/IPVS converges, followed by graceful draining inside `terminationGracePeriodSeconds`. And at high Service counts, switching from `iptables` (O(n) linear scans) to `IPVS` or Cilium eBPF cuts propagation latency and CPU overhead dramatically."
+    }
+  },
+  {
+    "id": "mock-s15-rp04",
+    "curriculumItemId": "s15-rp04",
+    "sectionId": 15,
+    "domain": "kubernetes",
+    "title": "Kubernetes Mock Interview - Part 4: Ingress & Gateway API",
+    "recommendedMinutes": 11,
+    "difficulty": "intermediate",
+    "scenario": "Your platform team supports 12 product squads sharing one EKS/GKE cluster. The old NGINX Ingress setup has turned into a fragile pile of vendor-specific annotations (`nginx.ingress.kubernetes.io/...`), teams can accidentally steal each other's hostnames, and you need native canary header-based traffic splitting. Walk through migrating from Ingress to Gateway API.",
+    "questions": [
+      {
+        "prompt": "What is the difference between an `Ingress` resource and an `Ingress Controller`, and why does applying an `Ingress` YAML do nothing if no controller is installed?",
+        "hint": "Ingress is purely declarative L7 routing config (rules/hosts/paths/TLS); the Controller (F5 `nginxinc/kubernetes-ingress`, AWS ALB Controller, Traefik, Envoy—noting community `kubernetes/ingress-nginx` was archived March 2026) watches Ingress objects and programs the real proxy/cloud LB."
+      },
+      {
+        "prompt": "What architectural limitations in the classic `Ingress` API drove Kubernetes to create **Gateway API**, and how are Gateway API's role-oriented resources structured?",
+        "hint": "Ingress lacks role separation, cross-namespace safety, standard L4/gRPC/header routing/weighted canary splitting—leading to non-portable annotation sprawl. Gateway API splits into `GatewayClass` (infra provider), `Gateway` (platform ops), and `HTTPRoute`/`GRPCRoute`/`TCPRoute` (app devs)."
+      },
+      {
+        "prompt": "How do you manage TLS certificates automatically and support a 90/10 canary rollout or header-based routing in Gateway API?",
+        "hint": "`cert-manager` automates Let's Encrypt/ACME/Vault TLS renewal into Secrets referenced by Gateway listeners; `HTTPRoute` natively specifies `weight: 90` / `weight: 10` and `matches: [{ headers: ... }]` without annotations."
+      }
+    ],
+    "followUps": [
+      "How does `ReferenceGrant` protect multi-tenant clusters in Gateway API when a team's `HTTPRoute` tries to target a Service in a different namespace?",
+      "If you use AWS Load Balancer Controller, Azure Application Gateway for Containers, or GKE Gateway Controller, what changes versus running an in-cluster Envoy proxy?"
+    ],
+    "rubric": [
+      "Clearly separates declarative `Ingress` spec from the reconciling `Ingress Controller`.",
+      "Explains classic Ingress pain points accurately (annotation sprawl, single-persona ownership, weak canary/header/gRPC support).",
+      "Correctly maps Gateway API persona resources: `GatewayClass`, `Gateway`, `HTTPRoute` (plus `GRPCRoute`/`TCPRoute`).",
+      "Shows native weighted canary / header routing in `HTTPRoute` and mentions `cert-manager` TLS lifecycle.",
+      "Explains `ReferenceGrant` cross-namespace security or cloud-managed LB vs in-cluster proxy trade-offs."
+    ],
+    "modelAnswer": {
+      "summary": "Classic `Ingress` separates config from its controller, but its tiny spec forced every controller into non-portable vendor annotations and lacked clean multi-team ownership. **Gateway API** fixes this with role-oriented CRDs—`GatewayClass` (infra), `Gateway` (platform), and `HTTPRoute`/`GRPCRoute` (app teams)—plus native weighted canary splitting, header matching, and `ReferenceGrant` cross-namespace security.",
+      "keyPoints": [
+        "Ingress = declarative HTTP/HTTPS routing spec only; without an Ingress Controller reconciling it (F5 `nginxinc/kubernetes-ingress`, Traefik, Envoy, cloud LB controller—note community `kubernetes/ingress-nginx` was archived March 2026), nothing listens for traffic.",
+        "Ingress limitations: vendor annotation sprawl breaks portability, no standard weighted canary/header/mirroring/TCP-gRPC support, and weak multi-tenant RBAC separation.",
+        "Gateway API roles: **infra provider** defines `GatewayClass`; **platform ops** creates `Gateway` (ports, TLS certs, allowed namespaces/listeners); **app squads** attach `HTTPRoute`/`GRPCRoute` to their own services via RBAC.",
+        "`HTTPRoute` provides first-class `weight` splitting (e.g., 90/10 canary), header/query/method matching, URL rewrites, and traffic mirroring—zero annotations needed.",
+        "`ReferenceGrant` requires explicit opt-in from the target namespace before cross-namespace references (like routing to another team's Service or Secret) are allowed; pair with `cert-manager` for automated TLS issuance/rotation."
+      ],
+      "sampleResponse": "Classic `Ingress` is just a declarative routing document—nothing happens unless an Ingress Controller like F5 `nginxinc/kubernetes-ingress`, Traefik, Envoy, or a cloud LB controller is actually watching it and configuring the proxy (and note that community `kubernetes/ingress-nginx` was archived in March 2026, making migration even more urgent). Over time, because the core Ingress spec stayed minimal, every real production feature—timeouts, rewrites, CORS, header routing, canary weights—ended up jammed into vendor-specific annotations, and a single flat object mixed platform TLS concerns with app team path rules.\n\n**Gateway API** solves both problems cleanly with role-based separation. The infra layer defines a `GatewayClass` (Envoy Gateway, Cilium, GKE Gateway, AWS Lattice/ALB, Azure App Gateway for Containers). Platform ops owns the `Gateway`—controlling ports, cloud IPs, `cert-manager` TLS secrets, and listener hostname policies so squads can't hijack each other's domains. Then each of the 12 product squads owns its own `HTTPRoute` or `GRPCRoute` inside its namespace, with built-in weighted 90/10 canary splitting, header matching, and traffic mirroring without a single proprietary annotation. And whenever a route or listener needs to cross namespace boundaries, an explicit `ReferenceGrant` prevents unauthorized lateral access."
+    }
+  },
+  {
+    "id": "mock-s15-rp05",
+    "curriculumItemId": "s15-rp05",
+    "sectionId": 15,
+    "domain": "kubernetes",
+    "title": "Kubernetes Mock Interview - Part 5: Labels, Selectors, Namespaces & the Declarative Model",
+    "recommendedMinutes": 10,
+    "difficulty": "core",
+    "scenario": "After a chaotic migration, a cluster has everything dumped into `default`, teams fight over Service names and cluster CPU, someone ran `kubectl edit` on a prod Deployment causing drift against Git, and `annotations` are being misused inside Service selectors.",
+    "questions": [
+      {
+        "prompt": "What is the exact difference between **labels** and **annotations**, and why can't you select Pods using annotations?",
+        "hint": "Labels = indexed identifying key-value pairs used by selectors (`app`, `env`, `tier`, `version`), strict charset/63-char value limits. Annotations = non-identifying rich metadata (URLs, commit SHAs, controller hints, JSON blobs), not selectable/indexed."
+      },
+      {
+        "prompt": "What do Kubernetes **Namespaces** actually isolate—and what crucial things do they *not* isolate by default?",
+        "hint": "Isolate object names, RBAC scope, ResourceQuotas, LimitRanges, DNS prefix. They do NOT isolate pod-to-pod network traffic (need NetworkPolicy), host kernel, or node CPU/memory automatically."
+      },
+      {
+        "prompt": "Compare **imperative** (`kubectl run`, `kubectl edit`) vs **declarative** (`kubectl apply` + Server-Side Apply) workflows, and explain how Kubernetes resolves ownership conflicts.",
+        "hint": "Imperative commands mutate live objects without repeatable intent/Git audit. `kubectl apply` computes a 3-way merge (`last-applied-configuration` annotation) or Server-Side Apply tracks `managedFields` per field manager."
+      }
+    ],
+    "followUps": [
+      "What is a critical danger of changing `.spec.selector.matchLabels` on an existing `Deployment`?",
+      "If two teams share a cluster using Namespaces, what objects prevent Team A from starving Team B's memory or launching 500 Pods?"
+    ],
+    "rubric": [
+      "Contrasts labels (indexed, selectable, strict size rules) vs annotations (arbitrary metadata, non-selectable).",
+      "Correctly notes Namespaces provide logical/naming/RBAC/quota scoping—NOT network isolation by default (requires NetworkPolicy).",
+      "Explains declarative 3-way merge (`kubectl apply`) and Server-Side Apply (`managedFields`).",
+      "Highlights `ResourceQuota` and `LimitRange` for multi-tenant noisy-neighbor protection.",
+      "Knows Deployment `.spec.selector` is immutable after creation (and risks of overlapping selectors)."
+    ],
+    "modelAnswer": {
+      "summary": "Labels are indexed key-value tags used by selectors to wire objects together dynamically, whereas annotations attach non-identifying metadata for tooling and humans. Namespaces provide logical naming, RBAC, and quota boundaries (via `ResourceQuota`/`LimitRange`), *not* default network isolation. Managing everything declaratively with `kubectl apply` / Server-Side Apply keeps Git as the true state instead of drifted `kubectl edit` fixes.",
+      "keyPoints": [
+        "Labels vs annotations: labels are short (≤63-char values), indexed, and queried by Services, ReplicaSets, NetworkPolicies, and PDBs. Annotations hold longer arbitrary metadata (build SHAs, Prometheus scrape hints, ingress/controller config) and are never indexed for selectors.",
+        "Namespaces isolate names, DNS (`svc.<ns>.svc.cluster.local`), RBAC bindings, and quotas—they do *not* block cross-namespace Pod traffic (you must add `NetworkPolicy`) and don't isolate nodes or cluster-scoped objects (`ClusterRole`, `PV`, `CRD`, `Node`).",
+        "Noisy-neighbor guardrails: pair every team namespace with `ResourceQuota` (aggregate CPU/RAM/object caps) and `LimitRange` (default/min/max per-container requests & limits).",
+        "Declarative vs imperative: `kubectl edit` causes immediate drift and audit loss. Client-side `kubectl apply` uses the `last-applied-configuration` annotation for 3-way merge; **Server-Side Apply** moves conflict tracking into `metadata.managedFields` on the API server.",
+        "Deployment `spec.selector.matchLabels` is immutable after creation—so always use stable identity labels (e.g., `app.kubernetes.io/name`), not version tags, in selectors."
+      ],
+      "sampleResponse": "First, labels and annotations serve different jobs: labels are short, indexed, identifying tags—like `app`, `tier`, or `team`—that selectors use to bind Services, ReplicaSets, NetworkPolicies, and PDBs to Pods. Annotations aren't indexed or selectable; they carry arbitrary metadata like Git SHAs, owner Slack channels, or controller config. Also keep mutable values like image versions *out* of Deployment selectors, since `spec.selector.matchLabels` is immutable once created.\n\nSecond, dumping everything in `default` invites collisions. Put each team or app environment in its own Namespace for name isolation, RBAC scoping, and DNS separation—but remember Namespaces do **not** block network traffic by default. You still need `NetworkPolicy` for L3/L4 isolation, plus `ResourceQuota` and `LimitRange` so one team can't exhaust cluster CPU or forget memory requests. Finally, lock down direct `kubectl edit` in prod and manage state declaratively from Git. Classic `kubectl apply` performs a 3-way merge using the `last-applied-configuration` annotation, while modern Server-Side Apply tracks field ownership directly in `managedFields` on the API server so multiple controllers (like HPA + GitOps) don't silently clobber each other."
+    }
+  },
+  {
+    "id": "mock-s15-rp06",
+    "curriculumItemId": "s15-rp06",
+    "sectionId": 15,
+    "domain": "kubernetes",
+    "title": "Kubernetes Mock Interview - Part 6: Autoscaling",
+    "recommendedMinutes": 12,
+    "difficulty": "intermediate",
+    "scenario": "During a Black Friday flash sale, your checkout API hit 100% CPU while queue depth in SQS/PubSub jumped to 50,000 messages—yet HPA scaled too slowly, new Pods sat `Pending` for 6 minutes, and a batch worker got OOMKilled repeatedly because its memory request was guessed poorly.",
+    "questions": [
+      {
+        "prompt": "Compare **HPA**, **VPA**, **KEDA**, **Cluster Autoscaler**, and **Karpenter**—what layer does each scale and how do they interact?",
+        "hint": "Pod layer: HPA (replica count on CPU/mem/custom metrics), KEDA (event-driven scale-to-zero on queues/Kafka/Prometheus), VPA (CPU/mem requests/limits right-sizing). Node layer: Cluster Autoscaler (ASG/node pool size) vs Karpenter (direct right-sized node provisioning in seconds)."
+      },
+      {
+        "prompt": "Why did HPA fail to scale the queue worker effectively on CPU alone, and why is combining HPA and VPA on the *same* CPU/memory metric dangerous?",
+        "hint": "Queue workers are often I/O-bound (low CPU, huge queue backlog)—scale on queue depth/lag via KEDA/custom metrics. Running HPA + VPA on the same metric causes thrashing/fighting loops (use VPA in `Off`/recommendation mode or VPA on mem + HPA on RPS/CPU)."
+      },
+      {
+        "prompt": "Why did newly scaled Pods sit `Pending` for 6 minutes, and what levers cut scale-out latency during a flash sale?",
+        "hint": "Node provisioning lag (slow ASG/Cluster Autoscaler, big images, slow app boot). Fixes: Karpenter (fast bin-packing), warm buffer/overprovisioning Pods (low-priority pause Pods), slim images/image streaming, readiness tuning, pre-scale schedule."
+      }
+    ],
+    "followUps": [
+      "What happens if you create an HPA targeting `cpu: 70%`, but the Pods don't have `resources.requests.cpu` defined?",
+      "Why does HPA have a `scaleDown.stabilizationWindowSeconds` (default 5 min), and what happens if you set it to `0` during spiky traffic?"
+    ],
+    "rubric": [
+      "Clearly distinguishes Pod-layer autoscalers (HPA, VPA, KEDA) from node-layer autoscalers (Cluster Autoscaler, Karpenter).",
+      "Identifies missing `resources.requests` as a fatal HPA blocker (percentage cannot be computed).",
+      "Recommends event-driven scaling (KEDA / external queue metrics) for queue workers instead of CPU-only.",
+      "Explains HPA vs VPA conflict/thrashing and safe coexistence patterns (`Off` recommender mode or orthogonal metrics).",
+      "Addresses real-world scale-out latency fixes (Karpenter, low-priority overprovisioning Pods, smaller images, scheduled pre-scaling, stabilization windows)."
+    ],
+    "modelAnswer": {
+      "summary": "Kubernetes autoscaling operates at two coordinated layers: **Pod layer** (HPA for replicas on CPU/custom metrics, KEDA for event-driven queue/scale-to-zero, VPA for right-sizing requests) and **Node layer** (Cluster Autoscaler scaling node groups, or Karpenter provisioning right-sized nodes rapidly). Flash-sale lags happen when teams scale queue workers on CPU, omit `requests`, fight slow node provisioning, or leave large images uncached.",
+      "keyPoints": [
+        "HPA scales replica count based on `metrics-server` CPU/memory utilization (requires `resources.requests` to be set!) or custom/external metrics. `behavior.scaleDown.stabilizationWindowSeconds` (default 300s) prevents thrashing.",
+        "KEDA plugs into HPA to scale on external event sources—SQS depth, Azure Service Bus, GCP Pub/Sub, Kafka consumer lag, Redis, or Prometheus—including **scale-to-zero**.",
+        "VPA adjusts CPU/memory `requests` (and proportionally `limits`)—never point VPA and HPA at the *same* metric simultaneously or they fight endlessly. Run VPA in `Off` mode for recommendations, or pair VPA on memory with HPA on RPS/queue depth.",
+        "Node layer: Cluster Autoscaler reacts to `Pending` Pods by bumping cloud ASG/MIG/VMSS counts (rigid instance types, slower); **Karpenter** provisions right-sized on-demand/spot nodes directly via cloud APIs in ~30–60s and consolidates idle nodes.",
+        "Cutting 6-min `Pending` delays: switch to Karpenter, run low-priority `pause` buffer Pods to trigger node scale ahead of bursts, shrink container images (or enable image streaming), and schedule baseline warm capacity before known events like Black Friday."
+      ],
+      "sampleResponse": "Autoscaling in Kubernetes is a two-layer system: Pod autoscalers decide *how many* or *how big* Pods should be, and node autoscalers add machines when those Pods don't fit. On the Pod side, **HPA** scales replicas—always remembering it requires `resources.requests` to calculate utilization percentages—and tunes churn using `scaleDown.stabilizationWindowSeconds` (default 5 minutes so traffic dips don't flap replicas). For the queue backlog of 50,000 messages, CPU is the wrong signal because workers are usually I/O-bound; I'd deploy **KEDA** to scale directly on SQS/PubSub/Service Bus queue depth or Kafka lag, which also supports scale-to-zero.\n\nFor the OOMKilled batch worker, **VPA** fixes guessed requests—just never run VPA and HPA targeting the *same* metric (like CPU) simultaneously or they'll fight each other; run VPA in `Off` recommendation mode for HPA workloads. Finally, to kill that 6-minute `Pending` wait: replace rigid Cluster Autoscaler node groups with **Karpenter** (fast right-sized provisioning), keep lightweight low-priority 'buffer' pause Pods if burst speed is critical, shrink images for faster pulls, and pre-scale minimum replicas ahead of known flash sales."
+    }
+  },
+  {
+    "id": "mock-s15-rp07",
+    "curriculumItemId": "s15-rp07",
+    "sectionId": 15,
+    "domain": "kubernetes",
+    "title": "Kubernetes Mock Interview - Part 7: Storage & Volume Provisioning",
+    "recommendedMinutes": 11,
+    "difficulty": "intermediate",
+    "scenario": "A production Deployment using a cloud block volume (`ReadWriteOnce`) got stuck in `Multi-Attach error for volume` during a rolling update across two Availability Zones. Another team deleted a PVC by accident and panicked wondering if their database disk vanished.",
+    "questions": [
+      {
+        "prompt": "Explain the relationship between **PV**, **PVC**, **StorageClass**, and **CSI** in dynamic volume provisioning.",
+        "hint": "PVC = user's storage request (size/accessMode/class); StorageClass = template specifying CSI provisioner, parameters, reclaimPolicy, volumeBindingMode; PV = actual cluster-scoped storage object; CSI = plugin standard talking to EBS/Azure Disk/PD."
+      },
+      {
+        "prompt": "Why did `Multi-Attach error` happen during the rolling update, and how do `ReadWriteOnce` (RWO), `ReadWriteOncePod` (RWOP), `ReadWriteMany` (RWX), and `ReadOnlyMany` (ROX) differ?",
+        "hint": "RWO block disk (EBS/Azure Disk/PD) attaches to ONE node at a time. Rolling update with `maxSurge: 1` spawned the new Pod on a second node before old Pod detached! Fix: `Recreate` strategy (or RWX via EFS/Azure Files/Filestore, or StatefulSet, or object storage)."
+      },
+      {
+        "prompt": "What is the difference between `reclaimPolicy: Delete` vs `Retain`, and why should stateful `StorageClasses` use `volumeBindingMode: WaitForFirstConsumer`?",
+        "hint": "`Delete` destroys cloud disk when PVC is deleted (data loss risk!); `Retain` keeps PV/disk in `Released` state for manual recovery. `WaitForFirstConsumer` delays provisioning until Scheduler picks the Pod's AZ so disk & Pod land in the same zone!"
+      }
+    ],
+    "followUps": [
+      "What happens when you change `allowVolumeExpansion: true` and bump a PVC's size from `50Gi` to `100Gi`—can you also shrink it back to `50Gi`?",
+      "If a PV with `reclaimPolicy: Retain` is in `Released` state, why won't a brand-new PVC automatically rebind to it?"
+    ],
+    "rubric": [
+      "Explains PV, PVC, StorageClass, and CSI dynamic provisioning accurately.",
+      "Diagnoses the RWO `Multi-Attach` rolling-update collision across nodes/AZs and proposes concrete fixes.",
+      "Compares `RWO`, `RWOP`, `RWX`, `ROX` with matching cloud storage examples (AWS EBS/EFS, Azure Disk/Files, GCP PD/Filestore).",
+      "Explains `reclaimPolicy` (`Retain` vs `Delete`) and `volumeBindingMode: WaitForFirstConsumer` for AZ alignment.",
+      "Knows PVCs can only expand (never shrink directly) and `Released` PVs keep `claimRef` requiring manual cleanup before rebinding."
+    ],
+    "modelAnswer": {
+      "summary": "Dynamic Kubernetes storage relies on CSI drivers and `StorageClass` templates to automatically create PVs when Pods request PVCs. Block disks (`ReadWriteOnce`) attach to only one node at a time—causing `Multi-Attach` errors during rolling updates across nodes—while `WaitForFirstConsumer` prevents cross-AZ mismatches and `reclaimPolicy: Retain` protects stateful data from accidental PVC deletion.",
+      "keyPoints": [
+        "Object flow: developer submits a `PVC` (size, accessMode, StorageClass) -> CSI driver reads the `StorageClass` -> provisions real cloud disk -> creates `PV` and binds 1:1 to the `PVC`.",
+        "Access modes: `RWO` (block disk mounted on 1 node—EBS, Azure Disk, GCP PD), `RWOP` (single Pod only), `RWX` (shared network filesystem across nodes—EFS, Azure Files, GCP Filestore), `ROX` (read-only across nodes).",
+        "`Multi-Attach` fix: a Deployment's default `RollingUpdate` creates the new Pod before terminating the old one; if scheduled on a different node, the RWO disk can't attach twice. Use `strategy: Recreate` for single-replica RWO apps, switch to `RWX` for shared files, or better yet use object storage / managed DB.",
+        "`volumeBindingMode: WaitForFirstConsumer` waits for the Scheduler to place the Pod *before* creating the disk in the matching AZ (`Immediate` creates AZ deadlocks).",
+        "`reclaimPolicy: Delete` wipes the underlying disk on PVC deletion; use `Retain` for critical data (note a `Released` PV won't rebind until you clear `spec.claimRef`). PVC expansion works upward (`allowVolumeExpansion: true`), never downward."
+      ],
+      "sampleResponse": "In dynamic provisioning, developers only declare a `PersistentVolumeClaim` asking for size, access mode, and a `StorageClass`. The `StorageClass` points to a CSI driver—for AWS EBS, Azure Disk, or GCP Persistent Disk—which dynamically creates the cloud disk and binds a `PersistentVolume` to the claim. Always set `volumeBindingMode: WaitForFirstConsumer` on zoned block StorageClasses so Kubernetes waits to see which AZ the scheduler picks for the Pod before creating the disk; otherwise you hit unschedulable cross-AZ errors.\n\nThe `Multi-Attach` error happened because block storage is `ReadWriteOnce`—it attaches to **one node at a time**. A Deployment's default `RollingUpdate` spun up the replacement Pod on Node B while the old Pod still held the disk on Node A. You can fix that by switching single-writer Pods to `strategy: Recreate`, moving truly shared files to `ReadWriteMany` (AWS EFS, Azure Files, or GCP Filestore), or ideally pushing durable state out to object storage or a managed database. On the deleted-PVC panic: if the StorageClass had `reclaimPolicy: Delete`, the underlying cloud disk is gone (hope you have CSI snapshots or backups). For production state, always use `reclaimPolicy: Retain` so deleting the PVC only leaves the PV in `Released` state—safe for recovery, though you must clear `spec.claimRef` before another PVC can rebind."
+    }
+  }
+]
