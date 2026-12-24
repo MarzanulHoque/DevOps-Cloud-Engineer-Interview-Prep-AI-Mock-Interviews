@@ -574,6 +574,7 @@ export function render(container, ctx) {
       }
       const ownerSection = sections.find((s) => (s.items || []).some((i) => i.id === id));
       if (ownerSection) openSections.add(ownerSection.id);
+      expandedAnswers.delete(id);
       expandedReels.add(id);
       renderSections();
       requestAnimationFrame(() => {
@@ -630,7 +631,7 @@ export function render(container, ctx) {
   if (deepItemId) {
     expandedDescs.add(deepItemId);
     if (answersMap[deepItemId]) expandedAnswers.add(deepItemId);
-    if (reelsMap[deepItemId]) expandedReels.add(deepItemId);
+    else if (reelsMap[deepItemId]) expandedReels.add(deepItemId);
   }
 
   const toggleAllAnswersBtn = el(
@@ -642,6 +643,8 @@ export function render(container, ctx) {
       onClick: () => {
         showAllAnswers = !showAllAnswers;
         if (showAllAnswers) {
+          expandedReels.clear();
+          if (audioEl && !audioEl.paused) audioEl.pause();
           for (const s of sections) {
             openSections.add(s.id);
             for (const i of s.items || []) {
@@ -1052,8 +1055,64 @@ export function render(container, ctx) {
               reelNode = buildReelPlayerPanel(item, reel, reelPanelId, reelController);
             }
 
+            let answerNode = null;
+            if (hasAnswer && answerOpen) {
+              answerNode = buildAnswerPanel(item, ans, answerId);
+            }
+
             const isThisPlaying = Boolean(audioEl && activeReelId === item.id && !audioEl.paused);
-            const reelToggle = hasReel
+            let reelToggle = null;
+            let answerToggle = null;
+
+            const setReelOpen = (open) => {
+              if (!hasReel) return;
+              if (open) {
+                setAnswerOpen(false);
+                expandedReels.add(item.id);
+                if (!reelNode) {
+                  reelNode = buildReelPlayerPanel(item, reel, reelPanelId, reelController);
+                  bodyEl.appendChild(reelNode);
+                } else {
+                  reelNode.hidden = false;
+                }
+                reelToggle?.setAttribute('aria-expanded', 'true');
+                const ui = reelUIRefs.get(item.id);
+                if (activeReelId !== item.id || (audioEl && audioEl.paused)) {
+                  reelController.togglePlay(item.id, reel, ui);
+                }
+              } else {
+                expandedReels.delete(item.id);
+                if (reelNode) reelNode.hidden = true;
+                reelToggle?.setAttribute('aria-expanded', 'false');
+                if (activeReelId === item.id && audioEl && !audioEl.paused) {
+                  audioEl.pause();
+                }
+              }
+            };
+
+            const setAnswerOpen = (open) => {
+              if (!hasAnswer) return;
+              if (open) {
+                setReelOpen(false);
+                expandedAnswers.add(item.id);
+                if (!answerNode) {
+                  answerNode = buildAnswerPanel(item, ans, answerId);
+                  bodyEl.appendChild(answerNode);
+                } else {
+                  answerNode.hidden = false;
+                }
+              } else {
+                expandedAnswers.delete(item.id);
+                if (answerNode) answerNode.hidden = true;
+              }
+              if (answerToggle) {
+                answerToggle.className = `btn btn-sm syllabus-answer-btn ${open ? 'btn-primary' : 'btn-secondary'}`;
+                answerToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                answerToggle.textContent = open ? 'Hide Answer' : 'Answer';
+              }
+            };
+
+            reelToggle = hasReel
               ? el(
                   'button',
                   {
@@ -1061,31 +1120,7 @@ export function render(container, ctx) {
                     type: 'button',
                     'aria-expanded': reelOpen ? 'true' : 'false',
                     'aria-controls': reelPanelId,
-                    onClick: (e) => {
-                      const btn = e.currentTarget;
-                      const opening = !expandedReels.has(item.id);
-                      if (opening) {
-                        expandedReels.add(item.id);
-                        if (!reelNode) {
-                          reelNode = buildReelPlayerPanel(item, reel, reelPanelId, reelController);
-                          bodyEl.appendChild(reelNode);
-                        } else {
-                          reelNode.hidden = false;
-                        }
-                        btn.setAttribute('aria-expanded', 'true');
-                        const ui = reelUIRefs.get(item.id);
-                        if (activeReelId !== item.id) {
-                          reelController.togglePlay(item.id, reel, ui);
-                        }
-                      } else {
-                        expandedReels.delete(item.id);
-                        if (reelNode) reelNode.hidden = true;
-                        btn.setAttribute('aria-expanded', 'false');
-                        if (activeReelId === item.id && audioEl && !audioEl.paused) {
-                          audioEl.pause();
-                        }
-                      }
-                    },
+                    onClick: () => setReelOpen(!expandedReels.has(item.id)),
                   },
                   icon(isThisPlaying ? 'pause' : 'play', 11),
                   isThisPlaying ? 'Playing…' : 'Reel Voice'
@@ -1094,12 +1129,7 @@ export function render(container, ctx) {
 
             if (reelToggle) reelRowButtons.set(item.id, reelToggle);
 
-            let answerNode = null;
-            if (hasAnswer && answerOpen) {
-              answerNode = buildAnswerPanel(item, ans, answerId);
-            }
-
-            const answerToggle = hasAnswer
+            answerToggle = hasAnswer
               ? el(
                   'button',
                   {
@@ -1107,21 +1137,7 @@ export function render(container, ctx) {
                     type: 'button',
                     'aria-expanded': answerOpen ? 'true' : 'false',
                     'aria-controls': answerId,
-                    onClick: (e) => {
-                      const btn = e.currentTarget;
-                      const nextOpen = !expandedAnswers.has(item.id);
-                      if (nextOpen) expandedAnswers.add(item.id);
-                      else expandedAnswers.delete(item.id);
-                      if (nextOpen && !answerNode) {
-                        answerNode = buildAnswerPanel(item, ans, answerId);
-                        bodyEl.appendChild(answerNode);
-                      } else if (answerNode) {
-                        answerNode.hidden = !nextOpen;
-                      }
-                      btn.className = `btn btn-sm syllabus-answer-btn ${nextOpen ? 'btn-primary' : 'btn-secondary'}`;
-                      btn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
-                      btn.textContent = nextOpen ? 'Hide Answer' : 'Answer';
-                    },
+                    onClick: () => setAnswerOpen(!expandedAnswers.has(item.id)),
                   },
                   answerOpen ? 'Hide Answer' : 'Answer'
                 )
