@@ -1005,7 +1005,16 @@ export function render(container, ctx) {
         },
         el(
           'summary',
-          {},
+          {
+            // Accordion: opening one section by hand closes the others (search results stay all-open).
+            onClick: (e) => {
+              const current = e.currentTarget.parentElement;
+              if (terms.length > 0 || current.open) return;
+              for (const other of listHost.querySelectorAll('details.section-panel[open]')) {
+                if (other !== current) other.open = false;
+              }
+            },
+          },
           el('span', { className: 'section-chevron', style: { display: 'inline-flex' } }, icon('chevronDown', 18)),
           el(
             'div',
