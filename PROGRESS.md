@@ -38,7 +38,7 @@
 - [ ] `s02-l02` 01 DevOps Fundamentals *(1:29)*
 - [ ] `s02-l03` 01 01 What is DevOps? *(13:38)*
 - [ ] `s02-l04` 01 02 How Did We Evolve to DevOps? *(5:22)*
-- [ ] `s02-l05` 01 03 What is Continuous Integration (CI) and Continuous Deployment (CD)? *(6:26)*
+- [ ] `s02-l05` 01 03 What is Continuous Integration (CI), Continuous Delivery and Continuous Deployment (CD)? *(6:26)*
 - [ ] `s02-l06` 01 04 What is Infrastructure as Code? *(7:16)*
 - [ ] `s02-l07` 01 05 What is Standardization? How do Containers & Container Orchestration Help? *(8:31)*
 - [ ] `s02-l08` 01 06 What is Observability? *(7:32)*
@@ -147,7 +147,7 @@
 - [ ] `s07-l04` 01 02 Why is Kubernetes important for DevOps and Microservices? *(14:27)*
 - [ ] `s07-l05` 01 03 What Features does Kubernetes provide? *(8:58)*
 - [ ] `s07-rp01` `[Role Play]` [Role Play - What Features does Kubernetes provide?](study-guide/07-mock-interview-playbook.md#s07-rp01)
-- [ ] `s07-l06` 01 04 How can your run Kubernetes? *(6:34)*
+- [ ] `s07-l06` 01 04 How can you run Kubernetes? *(6:34)*
 - [ ] `s07-l07` 01 05 Give an overview of Cloud managed Kubernetes Options? *(5:43)*
 - [ ] `s07-rp02` `[Role Play]` [Role Play - Give an overview of Cloud-managed Kubernetes Options?](study-guide/07-mock-interview-playbook.md#s07-rp02)
 - [ ] `s07-l08` 01 06 How does Kubernetes Release Cycle work? *(3:07)*
@@ -221,7 +221,7 @@
 - [ ] `s09-l02` 06 Kubernetes Security *(1:36)*
 - [ ] `s09-l03` 06 01 Why Securing Kubernetes Is Challenging but Critical *(7:08)*
 - [ ] `s09-l04` 06 02 What is the need for Kubernetes Service Accounts? *(2:42)*
-- [ ] `s09-l05` 06 03 Practical Example? RBAC with Service Account *(6:03)*
+- [ ] `s09-l05` 06 03 Practical Example: RBAC with Service Account *(6:03)*
 - [ ] `s09-l06` 06 04 What is the need for ClusterRole and ClusterRoleBinding? *(3:35)*
 - [ ] `s09-l07` 06 05 What is the need for a Network Policy? *(2:23)*
 - [ ] `s09-l08` 06 06 Give a Practical Example of Network Policy *(3:52)*
@@ -251,7 +251,7 @@
 - [ ] `s09-l32` 08 05 How well is OpenTelemetry supported in Kubernetes? *(3:11)*
 - [ ] `s09-l33` 08 06 How does a Service Mesh Work? *(4:03)*
 - [ ] `s09-l34` 08 07 List a Few Observability Tools in Kubernetes *(3:58)*
-- [ ] `s09-l35` 08 08 What is need for Probes? *(7:37)*
+- [ ] `s09-l35` 08 08 Why do we need Probes? *(7:37)*
 - [ ] `s09-l36` 08 09 What is the need for a DaemonSet? *(2:56)*
 - [ ] `s09-l37` 09 More Kubernetes Essentials *(2:27)*
 - [ ] `s09-l38` 09 01 What is CRI? *(3:13)*
@@ -259,7 +259,7 @@
 - [ ] `s09-l40` 09 03 What is CSI? *(3:21)*
 - [ ] `s09-l41` 09 04 How do you setup Highly available Kubernetes cluster? *(4:47)*
 - [ ] `s09-l42` 09 05 List Some Important Controllers in Kubernetes *(3:57)*
-- [ ] `s09-l43` 09 06 What is a Operator? *(5:53)*
+- [ ] `s09-l43` 09 06 What is an Operator? *(5:53)*
 - [ ] `s09-l44` 09 07 Controllers vs Operators *(2:30)*
 - [ ] `s09-l45` 09 08 What is the need for Helm? *(7:36)*
 - [ ] `s09-l46` 09 09 What is Kustomize? *(5:47)*
@@ -272,7 +272,7 @@
 *Domain:* AWS, Azure & GCP Cloud · *Scope:* 24 lectures · 3hr 5min
 
 - [ ] `s10-l01` `[Meta]` Ready to Learn Cloud - [RESOURCES LINKED INSIDE] *(0:47)*
-- [ ] `s10-l02` 00 Getting Started with Cloud Interview AWS, Azure and Google Cloud Interview *(3:02)*
+- [ ] `s10-l02` 00 Getting Started with Cloud Interviews (AWS, Azure and Google Cloud) *(3:02)*
 - [ ] `s10-l03` 01 01 What is Cloud and What are its advantages *(4:12)*
 - [ ] `s10-l04` 01 02 Region vs Zones vs EdgeLocations *(13:22)*
 - [ ] `s10-l05` 01 03 On premise vs Hybrid Cloud vs Multi Cloud *(5:17)*
@@ -285,9 +285,9 @@
 - [ ] `s10-l12` 02 01 Compare Availability vs Durability vs Consistency *(14:49)*
 - [ ] `s10-l13` 02 02 Compare RTO vs RPO *(7:01)*
 - [ ] `s10-l14` 02 03 Compare Data Formats vs Data Stores *(4:39)*
-- [ ] `s10-l15` 02 04 Where is Structured Data stored OLAP vs OLTP *(13:05)*
-- [ ] `s10-l16` 02 05 Where is Semi Structured Data stored NoSQL Databases *(12:41)*
-- [ ] `s10-l17` 02 06 Where is Unstructured Data stored File, Block, or Object storage *(5:58)*
+- [ ] `s10-l15` 02 04 Where is Structured Data Stored? OLTP vs OLAP *(13:05)*
+- [ ] `s10-l16` 02 05 Where is Semi-Structured Data Stored? NoSQL Databases *(12:41)*
+- [ ] `s10-l17` 02 06 Where is Unstructured Data Stored? File, Block, or Object Storage *(5:58)*
 - [ ] `s10-l18` 02 07 What is Block Storage *(9:44)*
 - [ ] `s10-l19` 02 08 What is File Storage *(2:58)*
 - [ ] `s10-l20` 02 09 What is Object Storage *(10:30)*
@@ -373,7 +373,7 @@
 - [ ] `s12-l29` 03 08 What is the need for Data Source of Type Terraform Remote State? *(5:14)*
 - [ ] `s12-l30` 04 Terraform Best Practices *(1:15)*
 - [ ] `s12-l31` 04 01 What are the different file types used in Terraform? *(6:15)*
-- [ ] `s12-l32` 04 02 Can you recommended a Terraform Project File Structure? *(2:58)*
+- [ ] `s12-l32` 04 02 Can you recommend a Terraform Project File Structure? *(2:58)*
 - [ ] `s12-l33` 04 03 What are Terraform Modules? *(10:08)*
 - [ ] `s12-l34` 04 04 What is the need for Terraform Workspaces? *(2:59)*
 - [ ] `s12-l35` 04 05 Explain a Sample Step By Step Workflow of Using Two Workspaces *(3:24)*
@@ -403,7 +403,7 @@
 - [ ] `s13-l15` 02 02 Give Examples of Different Types of Branches with a Practical Example *(7:05)*
 - [ ] `s13-l16` 02 03 Fast Forward Merge vs Merge Commit vs Merge Conflict *(8:46)*
 - [ ] `s13-l17` 02 04 Compare Gitflow vs GitHub Flow vs Trunk Based Development *(10:29)*
-- [ ] `s13-l18` 02 05 What is a Forking? *(5:34)*
+- [ ] `s13-l18` 02 05 What is Forking? *(5:34)*
 - [ ] `s13-l19` 02 06 Forking vs Cloning *(3:23)*
 - [ ] `s13-l20` 02 07 What is Detached HEAD in Git? *(2:26)*
 - [ ] `s13-l21` 03 00 Git Other Features You Need To Know *(2:01)*
@@ -411,8 +411,8 @@
 - [ ] `s13-l23` 03 02 How Can You Mark Important Milestones in Your Project? *(3:52)*
 - [ ] `s13-l24` 03 03 How Can You Pause Your Work and Come Back Later Without Losing Anything? (Git Stash) *(4:30)*
 - [ ] `s13-l25` 03 04 How Can You Keep Unwanted Files Out of Your Git Repository? *(2:17)*
-- [ ] `s13-l26` 03 05 Scenario How to Quickly Find the Commit That Introduced a Bug in Git *(5:28)*
-- [ ] `s13-l27` 03 06 Scenario How Can You Create Git Shortcuts to Save Time and Type Less? *(2:23)*
+- [ ] `s13-l26` 03 05 Scenario: How to Quickly Find the Commit That Introduced a Bug in Git *(5:28)*
+- [ ] `s13-l27` 03 06 Scenario: How Can You Create Git Shortcuts to Save Time and Type Less? *(2:23)*
 - [ ] `s13-l28` 03 07 How Do You Enforce Commit Message Standards Using Git Hooks? *(3:35)*
 
 ### Section 14: Mock Interviews - Docker

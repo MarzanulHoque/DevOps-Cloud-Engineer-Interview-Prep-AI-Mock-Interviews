@@ -1,7 +1,7 @@
 {
   "courseTitle": "DevOps & Cloud Engineer Interview Prep (AI Mock Interviews)",
   "sourceUrl": "https://www.udemy.com/course/aws-azure-google-cloud-devops-interview/",
-  "generatedAt": "2026-12-23T15:37:24.794Z",
+  "generatedAt": "2026-12-29T11:36:48.331Z",
   "totals": {
     "sections": 19,
     "items": 371,
@@ -96,7 +96,7 @@
           "domain": "devops",
           "type": "lecture",
           "isMeta": false,
-          "title": "01 03 What is Continuous Integration (CI) and Continuous Deployment (CD)?",
+          "title": "01 03 What is Continuous Integration (CI), Continuous Delivery and Continuous Deployment (CD)?",
           "rawTitle": "01 03 What is Continuous Integration (CI) and Continuous Deployment (CD)?",
           "duration": "6:26",
           "isPreview": false,
@@ -351,7 +351,7 @@
           "rawTitle": "02 08 Is it possible to make changes to an existing Container image?",
           "duration": "3:31",
           "isPreview": false,
-          "description": "Understand that container images are immutable; modify a running container and commit a new image using docker run, docker exec, and docker commit."
+          "description": "Understand that container images are immutable: you change an image by updating the Dockerfile and building a new version. docker commit can snapshot a running container, but it is not used for real releases."
         },
         {
           "id": "s03-l17",
@@ -578,7 +578,7 @@
           "rawTitle": "04 06 Is it possible to share data between Multiple Containers?",
           "duration": "4:38",
           "isPreview": true,
-          "description": "Explore how to share data between multiple containers using Docker volumes, bind mounts, and volumes from, with practical steps to create, mount, and reuse shared data."
+          "description": "Explore how to share data between multiple containers using Docker volumes, bind mounts, and --volumes-from, with practical steps to create, mount, and reuse shared data."
         },
         {
           "id": "s04-l09",
@@ -805,7 +805,7 @@
           "rawTitle": "06 06 Explain Docker Content Trust (DCT) and how it enhances container security?",
           "duration": "3:42",
           "isPreview": false,
-          "description": "Enable docker content trust by setting the environment variable to 1 to pull only signed images, and use notary to verify image integrity, publisher identity, and the latest tag."
+          "description": "Enable docker content trust by setting the environment variable to 1 to pull only signed images, and use notary to verify image integrity, publisher identity, and the latest tag, and why teams now sign images with Sigstore Cosign, Notation or AWS Signer instead."
         },
         {
           "id": "s05-l09",
@@ -913,7 +913,7 @@
           "rawTitle": "07 05 What is the use of .env files in Docker Compose?",
           "duration": "3:49",
           "isPreview": false,
-          "description": "Learn how dot env files separate environment configurations from docker compose files and auto load variables like ports, image names, and volumes, and use dev.env with docker compose up."
+          "description": "Learn how dot env files separate environment configurations from docker compose files and auto load variables like ports, image names, and volumes, and use docker compose --env-file dev.env up."
         },
         {
           "id": "s05-l18",
@@ -1044,7 +1044,7 @@
           "rawTitle": "09 01 System Commands, Basic Commands, Common Options",
           "duration": "5:02",
           "isPreview": false,
-          "description": "Review docker system commands, docker system df, prune, and basic docker run usage, including ps, pull, build, and essential options like -d, -p, -v, -e, -network, and --rm."
+          "description": "Review docker system commands, docker system df, prune, and basic docker run usage, including ps, pull, build, and essential options like -d, -p, -v, -e, --network, and --rm."
         },
         {
           "id": "s06-l03",
@@ -1159,7 +1159,7 @@
           "domain": "kubernetes",
           "type": "lecture",
           "isMeta": false,
-          "title": "01 04 How can your run Kubernetes?",
+          "title": "01 04 How can you run Kubernetes?",
           "rawTitle": "01 04 How can your run Kubernetes?",
           "duration": "6:34",
           "isPreview": false,
@@ -1211,7 +1211,7 @@
           "rawTitle": "02 Kubernetes Fundamentals",
           "duration": "2:05",
           "isPreview": false,
-          "description": "Explore Kubernetes fundamentals, including the physical architecture with master and worker nodes, the deployment model with deployments, replica sets, pods, and services, and the background processes for deployments and upgrades."
+          "description": "Explore Kubernetes fundamentals, including the physical architecture with control plane and worker nodes, the deployment model with deployments, replica sets, pods, and services, and the background processes for deployments and upgrades."
         },
         {
           "id": "s07-l10",
@@ -1223,7 +1223,7 @@
           "rawTitle": "02 01 Explain Kubernetes Physical Architecture",
           "duration": "9:42",
           "isPreview": false,
-          "description": "Explore Kubernetes physical architecture, distinguishing master (control plane) and worker (data plane) nodes, and outline core components such as container runtime, kubelet, kube proxy, API server, scheduler, and etcd."
+          "description": "Explore Kubernetes physical architecture, distinguishing the control plane and worker nodes (data plane), and outline core components such as container runtime, kubelet, kube proxy, API server, scheduler, and etcd."
         },
         {
           "id": "s07-rp03",
@@ -1367,7 +1367,7 @@
           "rawTitle": "03 02 What are the different Types of Services?",
           "duration": "5:37",
           "isPreview": false,
-          "description": "Explore cluster ip, node port, and load balancer in Kubernetes to understand internal communication, external access via node ip, and public access via cloud load balancer."
+          "description": "Explore ClusterIP, NodePort, and LoadBalancer Services in Kubernetes to understand internal communication, external access via node ip, and public access via cloud load balancer."
         },
         {
           "id": "s07-rp07",
@@ -1403,7 +1403,7 @@
           "rawTitle": "03 04 What is the need for Fully Qualified Domain Name (FQDN)?",
           "duration": "4:06",
           "isPreview": false,
-          "description": "Explore the need for domain names (FQDN), how DNS resolves them, and how Kubernetes uses FQDNs like currency exchange dot default dot service dot cluster dot local for service discovery."
+          "description": "Explore the need for domain names (FQDN), how DNS resolves them, and how Kubernetes uses FQDNs like currency-exchange.default.svc.cluster.local for service discovery."
         },
         {
           "id": "s07-l21",
@@ -1571,7 +1571,7 @@
           "rawTitle": "04 08 Namespace Scenarios",
           "duration": "2:27",
           "isPreview": false,
-          "description": "Explore Kubernetes namespace behavior, including default namespace creation, cross-namespace service discovery with fully qualified domain names (service-name.namespace.sec.cluster.local), and kubectl namespace usage."
+          "description": "Explore Kubernetes namespace behavior, including default namespace creation, cross-namespace service discovery with fully qualified domain names (service-name.namespace.svc.cluster.local), and kubectl namespace usage."
         },
         {
           "id": "s07-l35",
@@ -1870,7 +1870,7 @@
           "rawTitle": "05 11 How is a Secret different from a ConfigMap",
           "duration": "6:10",
           "isPreview": false,
-          "description": "Mount secrets and config maps into pods to provide sensitive and non-sensitive data, using volumes or environment variables; secrets are base64 encoded, config maps store plain text configuration."
+          "description": "Mount secrets and config maps into pods to provide sensitive and non-sensitive data, using volumes or environment variables; config maps store plain-text settings, while secrets are only base64-encoded (encoding, not encryption), so enable encryption at rest."
         },
         {
           "id": "s08-l14",
@@ -1929,7 +1929,7 @@
           "rawTitle": "06 01 Why Securing Kubernetes Is Challenging but Critical",
           "duration": "7:08",
           "isPreview": false,
-          "description": "Secure Kubernetes by protecting cluster infrastructure, including API server and etcd, and master and worker nodes. Enforce authentication, encryption at rest, RBAC, MTLS, network policies, image scanning, and secret management."
+          "description": "Secure Kubernetes by protecting cluster infrastructure, including API server and etcd, and control plane and worker nodes. Enforce authentication, encryption at rest, RBAC, MTLS, network policies, image scanning, and secret management."
         },
         {
           "id": "s09-l04",
@@ -1949,7 +1949,7 @@
           "domain": "kubernetes",
           "type": "lecture",
           "isMeta": false,
-          "title": "06 03 Practical Example? RBAC with Service Account",
+          "title": "06 03 Practical Example: RBAC with Service Account",
           "rawTitle": "06 03 Practical Example? RBAC with Service Account",
           "duration": "6:03",
           "isPreview": false,
@@ -1977,7 +1977,7 @@
           "rawTitle": "06 05 What is the need for a Network Policy?",
           "duration": "2:23",
           "isPreview": false,
-          "description": "Explain why Kubernetes needs a network policy, since default port-to-port communication is allowed. Enforce least privilege and zero trust by restricting ingress and egress between pods to protect data."
+          "description": "Explain why Kubernetes needs a network policy, since default pod-to-pod communication is allowed. Enforce least privilege and zero trust by restricting ingress and egress between pods to protect data."
         },
         {
           "id": "s09-l08",
@@ -2037,7 +2037,7 @@
           "rawTitle": "06 10 List a few tools to enhance security posture of workloads in Kubernetes",
           "duration": "4:33",
           "isPreview": false,
-          "description": "Explore external tools to strengthen Kubernetes workload security, including vulnerability scanning with Trivy, Snyk, and Clare. Also cover threat detection with Falco and hardening with Seccomp, AppArmor, and SELinux."
+          "description": "Explore external tools to strengthen Kubernetes workload security, including vulnerability scanning with Trivy, Snyk, and Clair. Also cover threat detection with Falco and hardening with Seccomp, AppArmor, and SELinux."
         },
         {
           "id": "s09-l13",
@@ -2157,7 +2157,7 @@
           "rawTitle": "07 09 What are Taints and Tolerations?",
           "duration": "4:42",
           "isPreview": false,
-          "description": "Explore taints and tolerations to control pod scheduling, repel workloads from certain nodes, and allow certified pods to run on tainted nodes, including master taints for gpu attached nodes."
+          "description": "Explore taints and tolerations to control pod scheduling, repel workloads from certain nodes, and allow certified pods to run on tainted nodes, including control-plane taints and reserving GPU nodes."
         },
         {
           "id": "s09-l23",
@@ -2169,7 +2169,7 @@
           "rawTitle": "07 10 Practical Example Taints and Tolerations",
           "duration": "3:48",
           "isPreview": false,
-          "description": "Taint nodes using kubectl and define tolerations in pods to control scheduling on tainted nodes, including master nodes, by matching key value and no schedule effects."
+          "description": "Taint nodes using kubectl and define tolerations in pods to control scheduling on tainted nodes, including control plane nodes, by matching key value and no schedule effects."
         },
         {
           "id": "s09-l24",
@@ -2309,7 +2309,7 @@
           "domain": "kubernetes",
           "type": "lecture",
           "isMeta": false,
-          "title": "08 08 What is need for Probes?",
+          "title": "08 08 Why do we need Probes?",
           "rawTitle": "08 08 What is need for Probes?",
           "duration": "7:37",
           "isPreview": false,
@@ -2337,7 +2337,7 @@
           "rawTitle": "09 More Kubernetes Essentials",
           "duration": "2:27",
           "isPreview": false,
-          "description": "Explore Kubernetes essentials, including CRI, CNI, and CSI interfaces and implementations, deploy available clusters, use operators for MongoDB and Kafka, and implement GitOps with Argo CD using Helm and customize."
+          "description": "Explore Kubernetes essentials, including CRI, CNI, and CSI interfaces and implementations, deploy highly available clusters, use operators for MongoDB and Kafka, and implement GitOps with Argo CD using Helm and Kustomize."
         },
         {
           "id": "s09-l38",
@@ -2349,7 +2349,7 @@
           "rawTitle": "09 01 What is CRI?",
           "duration": "3:13",
           "isPreview": false,
-          "description": "Explore the container runtime interface (CRI) and how Kubernetes communicates with multiple runtimes—containerd, cri-o, and Docker—through a pluggable, runtime-flexible architecture."
+          "description": "Explore the container runtime interface (CRI) and how Kubernetes communicates with multiple runtimes—containerd and CRI-O (Docker Engine support via dockershim was removed in Kubernetes 1.24)—through a pluggable, runtime-flexible architecture."
         },
         {
           "id": "s09-l39",
@@ -2385,7 +2385,7 @@
           "rawTitle": "09 04 How do you setup Highly available Kubernetes cluster?",
           "duration": "4:47",
           "isPreview": false,
-          "description": "Deploy a highly available Kubernetes cluster with three or more master nodes across multiple availability zones and an external load balancer, ensuring etcd HA, multi-zone storage, TLS, monitoring, and backups."
+          "description": "Deploy a highly available Kubernetes cluster with three or more control plane nodes across multiple availability zones and an external load balancer, ensuring etcd HA, multi-zone storage, TLS, monitoring, and backups."
         },
         {
           "id": "s09-l42",
@@ -2405,7 +2405,7 @@
           "domain": "kubernetes",
           "type": "lecture",
           "isMeta": false,
-          "title": "09 06 What is a Operator?",
+          "title": "09 06 What is an Operator?",
           "rawTitle": "09 06 What is a Operator?",
           "duration": "5:53",
           "isPreview": false,
@@ -2445,7 +2445,7 @@
           "rawTitle": "09 09 What is Kustomize?",
           "duration": "5:47",
           "isPreview": false,
-          "description": "Explore customize, a built-in kubectl feature that customizes kubernetes yaml files using overlays and patch files. It reduces duplication across dev, QA, stage, and prod while applying environment-specific changes."
+          "description": "Explore Kustomize, a built-in kubectl feature that customizes kubernetes yaml files using overlays and patch files. It reduces duplication across dev, QA, stage, and prod while applying environment-specific changes."
         },
         {
           "id": "s09-l47",
@@ -2457,7 +2457,7 @@
           "rawTitle": "09 10 Compare Kustomize vs Helm",
           "duration": "2:27",
           "isPreview": false,
-          "description": "Compare kustomize and helm for Kubernetes: customize uses overlays and patches on base YAML for environment-specific edits, while helm packages apps as charts with Go templating and values."
+          "description": "Compare kustomize and helm for Kubernetes: Kustomize uses overlays and patches on base YAML for environment-specific edits, while helm packages apps as charts with Go templating and values."
         },
         {
           "id": "s09-l48",
@@ -2512,7 +2512,7 @@
           "domain": "cloud",
           "type": "lecture",
           "isMeta": false,
-          "title": "00 Getting Started with Cloud Interview AWS, Azure and Google Cloud Interview",
+          "title": "00 Getting Started with Cloud Interviews (AWS, Azure and Google Cloud)",
           "rawTitle": "00 Getting Started with Cloud Interview AWS, Azure and Google Cloud Interview",
           "duration": "3:02",
           "isPreview": false,
@@ -2668,7 +2668,7 @@
           "domain": "cloud",
           "type": "lecture",
           "isMeta": false,
-          "title": "02 04 Where is Structured Data stored OLAP vs OLTP",
+          "title": "02 04 Where is Structured Data Stored? OLTP vs OLAP",
           "rawTitle": "02 04 Where is Structured Data stored OLAP vs OLTP",
           "duration": "13:05",
           "isPreview": false,
@@ -2680,7 +2680,7 @@
           "domain": "cloud",
           "type": "lecture",
           "isMeta": false,
-          "title": "02 05 Where is Semi Structured Data stored NoSQL Databases",
+          "title": "02 05 Where is Semi-Structured Data Stored? NoSQL Databases",
           "rawTitle": "02 05 Where is Semi Structured Data stored NoSQL Databases",
           "duration": "12:41",
           "isPreview": false,
@@ -2692,7 +2692,7 @@
           "domain": "cloud",
           "type": "lecture",
           "isMeta": false,
-          "title": "02 06 Where is Unstructured Data stored File, Block, or Object storage",
+          "title": "02 06 Where is Unstructured Data Stored? File, Block, or Object Storage",
           "rawTitle": "02 06 Where is Unstructured Data stored File, Block, or Object storage",
           "duration": "5:58",
           "isPreview": false,
@@ -2744,7 +2744,7 @@
           "rawTitle": "02 10 What is Hybrid Storage",
           "duration": "3:04",
           "isPreview": false,
-          "description": "Explore hybrid storage that bridges on-premises and cloud storage, using AWS Storage Gateway, Azure File Sync, and Google Cloud Firestore with hybrid connectivity to balance cost, speed, and control."
+          "description": "Explore hybrid storage that bridges on-premises and cloud storage, using AWS Storage Gateway, Azure File Sync, and Google Cloud Filestore with hybrid connectivity to balance cost, speed, and control."
         },
         {
           "id": "s10-l22",
@@ -3486,7 +3486,7 @@
           "rawTitle": "02 08 How do you create an EC2 instance using Terraform?",
           "duration": "8:28",
           "isPreview": false,
-          "description": "Learn how to create an EC2 instance with Terraform in the default VPC, attach a security group, and provision an Apache web server using a provisioner."
+          "description": "Learn how to create an EC2 instance with Terraform in the default VPC, attach a security group, and install an Apache web server at boot (the course uses a provisioner; user_data is the preferred approach)."
         },
         {
           "id": "s12-l21",
@@ -3546,7 +3546,7 @@
           "rawTitle": "03 04 Practical Example Remote Backend State Management + Locking",
           "duration": "5:52",
           "isPreview": true,
-          "description": "Enable remote backend state management with terraform by storing the state in an s3 bucket with versioning and aes-256 encryption, and lock with dynamodb to prevent concurrent applies."
+          "description": "Enable remote backend state management with terraform by storing the state in an s3 bucket with versioning and aes-256 encryption, and lock it with S3 native locking (use_lockfile) to prevent concurrent applies; DynamoDB locking is the older method."
         },
         {
           "id": "s12-l26",
@@ -3558,7 +3558,7 @@
           "rawTitle": "03 05 Remote Backend FAQ",
           "duration": "3:53",
           "isPreview": false,
-          "description": "Discover the benefits of remote backends for Terraform, including secure encrypted state storage, automatic backups and versioning, CI/CD automation, and lock-based collaboration with DynamoDB."
+          "description": "Discover the benefits of remote backends for Terraform, including secure encrypted state storage, automatic backups and versioning, CI/CD automation, and lock-based collaboration with S3 native locking."
         },
         {
           "id": "s12-l27",
@@ -3582,7 +3582,7 @@
           "rawTitle": "03 07 How do you migrate a state file from a local backend to a remote backend?",
           "duration": "2:01",
           "isPreview": true,
-          "description": "Configure a remote Terraform backend with an S3 bucket, key, region, optional DynamoDB locking, and encryption, then run terraform init -migrate-state to migrate local state and verify with a plan."
+          "description": "Configure a remote Terraform backend with an S3 bucket, key, region, S3 native locking (use_lockfile), and encryption, then run terraform init -migrate-state to migrate local state and verify with a plan."
         },
         {
           "id": "s12-l29",
@@ -3626,11 +3626,11 @@
           "domain": "terraform",
           "type": "lecture",
           "isMeta": false,
-          "title": "04 02 Can you recommended a Terraform Project File Structure?",
+          "title": "04 02 Can you recommend a Terraform Project File Structure?",
           "rawTitle": "04 02 Can you recommended a Terraform Project File Structure?",
           "duration": "2:58",
           "isPreview": false,
-          "description": "Learn a recommended terraform project file structure that improves readability by splitting into main.tf, variables.tf, outputs.tf, provider.tf, and backend.tf. Use dev.tf and stage.tf with locals.tf and terraform.tfvars for environment-specific workflows."
+          "description": "Learn a recommended terraform project file structure that improves readability by splitting into main.tf, variables.tf, outputs.tf, provider.tf, and backend.tf. For multiple environments, give each one (dev, stage, prod) its own folder and terraform.tfvars, and keep reusable code in modules."
         },
         {
           "id": "s12-l33",
@@ -3654,7 +3654,7 @@
           "rawTitle": "04 04 What is the need for Terraform Workspaces?",
           "duration": "2:59",
           "isPreview": false,
-          "description": "Discover how Terraform workspaces manage isolated state across dev, QA, stage, and prod using the same code, enabling safe testing and multi-environment provisioning."
+          "description": "Discover how Terraform workspaces manage isolated state across dev, QA, stage, and prod using the same code, enabling safe testing and multi-environment provisioning. Workspaces suit identical test copies; for production, separate folders give stronger isolation."
         },
         {
           "id": "s12-l35",
@@ -3797,7 +3797,7 @@
           "rawTitle": "01 04 Give a Short History of Git",
           "duration": "5:17",
           "isPreview": false,
-          "description": "Trace git’s history from its 2005 linux kernel origins to its status as the golden standard, guided by speed, security, and decentralization, with GitHub enabling collaboration and CI/CD."
+          "description": "Trace git’s history from its 2005 linux kernel origins to its status as the gold standard, guided by speed, security, and decentralization, with GitHub enabling collaboration and CI/CD."
         },
         {
           "id": "s13-l07",
@@ -3937,7 +3937,7 @@
           "domain": "git",
           "type": "lecture",
           "isMeta": false,
-          "title": "02 05 What is a Forking?",
+          "title": "02 05 What is Forking?",
           "rawTitle": "02 05 What is a Forking?",
           "duration": "5:34",
           "isPreview": false,
@@ -4033,7 +4033,7 @@
           "domain": "git",
           "type": "lecture",
           "isMeta": false,
-          "title": "03 05 Scenario How to Quickly Find the Commit That Introduced a Bug in Git",
+          "title": "03 05 Scenario: How to Quickly Find the Commit That Introduced a Bug in Git",
           "rawTitle": "03 05 Scenario How to Quickly Find the Commit That Introduced a Bug in Git",
           "duration": "5:28",
           "isPreview": false,
@@ -4045,7 +4045,7 @@
           "domain": "git",
           "type": "lecture",
           "isMeta": false,
-          "title": "03 06 Scenario How Can You Create Git Shortcuts to Save Time and Type Less?",
+          "title": "03 06 Scenario: How Can You Create Git Shortcuts to Save Time and Type Less?",
           "rawTitle": "03 06 Scenario How Can You Create Git Shortcuts to Save Time and Type Less?",
           "duration": "2:23",
           "isPreview": false,
@@ -4061,7 +4061,7 @@
           "rawTitle": "03 07 How Do You Enforce Commit Message Standards Using Git Hooks?",
           "duration": "3:35",
           "isPreview": false,
-          "description": "Learn to enforce commit message standards with Git hooks, using a regex to require capital letters and minimum length, configured in .git/hooks/commit_message for team consistency and readable history."
+          "description": "Learn to enforce commit message standards with Git hooks, using a regex to require capital letters and minimum length, configured in .git/hooks/commit-msg for team consistency and readable history."
         }
       ]
     },

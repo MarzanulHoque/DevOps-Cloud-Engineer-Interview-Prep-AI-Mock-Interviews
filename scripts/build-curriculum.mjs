@@ -76,7 +76,126 @@ const TITLE_REPAIRS = new Map([
     '03 03 How Can You Pause Your Work and Come Back Later Without Losing Anything? (',
     '03 03 How Can You Pause Your Work and Come Back Later Without Losing Anything? (Git Stash)',
   ],
+  // Typo, grammar and clarity fixes.
+  [
+    '01 03 What is Continuous Integration (CI) and Continuous Deployment (CD)?',
+    '01 03 What is Continuous Integration (CI), Continuous Delivery and Continuous Deployment (CD)?',
+  ],
+  ['01 04 How can your run Kubernetes?', '01 04 How can you run Kubernetes?'],
+  ['09 06 What is a Operator?', '09 06 What is an Operator?'],
+  ['08 08 What is need for Probes?', '08 08 Why do we need Probes?'],
+  [
+    '04 02 Can you recommended a Terraform Project File Structure?',
+    '04 02 Can you recommend a Terraform Project File Structure?',
+  ],
+  ['02 05 What is a Forking?', '02 05 What is Forking?'],
+  ['06 03 Practical Example? RBAC with Service Account', '06 03 Practical Example: RBAC with Service Account'],
+  [
+    '03 05 Scenario How to Quickly Find the Commit That Introduced a Bug in Git',
+    '03 05 Scenario: How to Quickly Find the Commit That Introduced a Bug in Git',
+  ],
+  [
+    '03 06 Scenario How Can You Create Git Shortcuts to Save Time and Type Less?',
+    '03 06 Scenario: How Can You Create Git Shortcuts to Save Time and Type Less?',
+  ],
+  [
+    '00 Getting Started with Cloud Interview AWS, Azure and Google Cloud Interview',
+    '00 Getting Started with Cloud Interviews (AWS, Azure and Google Cloud)',
+  ],
+  ['02 04 Where is Structured Data stored OLAP vs OLTP', '02 04 Where is Structured Data Stored? OLTP vs OLAP'],
+  [
+    '02 05 Where is Semi Structured Data stored NoSQL Databases',
+    '02 05 Where is Semi-Structured Data Stored? NoSQL Databases',
+  ],
+  [
+    '02 06 Where is Unstructured Data stored File, Block, or Object storage',
+    '02 06 Where is Unstructured Data Stored? File, Block, or Object Storage',
+  ],
 ]);
+
+// Description fixes keyed by item id: transcription typos, outdated or wrong claims, and
+// wording that contradicts the interview answers. Each [from, to] must match exactly.
+const DESCRIPTION_REPAIRS = new Map([
+  ['s03-l16', [[
+    'Understand that container images are immutable; modify a running container and commit a new image using docker run, docker exec, and docker commit.',
+    'Understand that container images are immutable: you change an image by updating the Dockerfile and building a new version. docker commit can snapshot a running container, but it is not used for real releases.',
+  ]]],
+  ['s04-l08', [['and volumes from,', 'and --volumes-from,']]],
+  ['s05-l08', [[
+    'and the latest tag.',
+    'and the latest tag, and why teams now sign images with Sigstore Cosign, Notation or AWS Signer instead.',
+  ]]],
+  ['s05-l17', [['and use dev.env with docker compose up.', 'and use docker compose --env-file dev.env up.']]],
+  ['s06-l02', [[', -network,', ', --network,']]],
+  ['s07-l09', [['with master and worker nodes', 'with control plane and worker nodes']]],
+  ['s07-l10', [[
+    'distinguishing master (control plane) and worker (data plane) nodes',
+    'distinguishing the control plane and worker nodes (data plane)',
+  ]]],
+  ['s07-l18', [['Explore cluster ip, node port, and load balancer in Kubernetes', 'Explore ClusterIP, NodePort, and LoadBalancer Services in Kubernetes']]],
+  ['s07-l20', [[
+    'currency exchange dot default dot service dot cluster dot local',
+    'currency-exchange.default.svc.cluster.local',
+  ]]],
+  ['s07-l34', [['service-name.namespace.sec.cluster.local', 'service-name.namespace.svc.cluster.local']]],
+  ['s08-l13', [[
+    'secrets are base64 encoded, config maps store plain text configuration.',
+    'config maps store plain-text settings, while secrets are only base64-encoded (encoding, not encryption), so enable encryption at rest.',
+  ]]],
+  ['s09-l03', [['and master and worker nodes', 'and control plane and worker nodes']]],
+  ['s09-l07', [['port-to-port', 'pod-to-pod']]],
+  ['s09-l12', [['Clare', 'Clair']]],
+  ['s09-l22', [['including master taints for gpu attached nodes', 'including control-plane taints and reserving GPU nodes']]],
+  ['s09-l23', [['including master nodes', 'including control plane nodes']]],
+  ['s09-l37', [
+    ['deploy available clusters', 'deploy highly available clusters'],
+    ['Helm and customize', 'Helm and Kustomize'],
+  ]],
+  ['s09-l38', [[
+    'containerd, cri-o, and Docker',
+    'containerd and CRI-O (Docker Engine support via dockershim was removed in Kubernetes 1.24)',
+  ]]],
+  ['s09-l41', [['three or more master nodes', 'three or more control plane nodes']]],
+  ['s09-l46', [['Explore customize', 'Explore Kustomize']]],
+  ['s09-l47', [['customize uses overlays', 'Kustomize uses overlays']]],
+  ['s10-l21', [['Google Cloud Firestore', 'Google Cloud Filestore']]],
+  ['s12-l20', [[
+    'and provision an Apache web server using a provisioner.',
+    'and install an Apache web server at boot (the course uses a provisioner; user_data is the preferred approach).',
+  ]]],
+  ['s12-l25', [[
+    'and lock with dynamodb to prevent concurrent applies.',
+    'and lock it with S3 native locking (use_lockfile) to prevent concurrent applies; DynamoDB locking is the older method.',
+  ]]],
+  ['s12-l26', [['lock-based collaboration with DynamoDB.', 'lock-based collaboration with S3 native locking.']]],
+  ['s12-l28', [['optional DynamoDB locking, and encryption', 'S3 native locking (use_lockfile), and encryption']]],
+  ['s12-l32', [[
+    'Use dev.tf and stage.tf with locals.tf and terraform.tfvars for environment-specific workflows.',
+    'For multiple environments, give each one (dev, stage, prod) its own folder and terraform.tfvars, and keep reusable code in modules.',
+  ]]],
+  ['s12-l34', [[
+    'enabling safe testing and multi-environment provisioning.',
+    'enabling safe testing and multi-environment provisioning. Workspaces suit identical test copies; for production, separate folders give stronger isolation.',
+  ]]],
+  ['s13-l06', [['golden standard', 'gold standard']]],
+  ['s13-l28', [['.git/hooks/commit_message', '.git/hooks/commit-msg']]],
+]);
+
+const appliedDescRepairs = new Set();
+
+function repairDescription(itemId, description) {
+  const fixes = DESCRIPTION_REPAIRS.get(itemId);
+  if (!fixes) return description;
+  let out = description;
+  for (const [from, to] of fixes) {
+    if (!out.includes(from)) {
+      throw new Error(`DESCRIPTION_REPAIRS ${itemId}: text not found: ${JSON.stringify(from)}`);
+    }
+    out = out.replace(from, to);
+  }
+  appliedDescRepairs.add(itemId);
+  return out;
+}
 
 function pad2(num) {
   return String(num).padStart(2, '0');
@@ -159,7 +278,7 @@ function main() {
         rawTitle,
         duration: rawItem.duration ?? null,
         isPreview: Boolean(rawItem.isPreview),
-        description: typeof rawItem.description === 'string' ? rawItem.description : '',
+        description: repairDescription(itemId, typeof rawItem.description === 'string' ? rawItem.description : ''),
       };
     });
 
@@ -178,6 +297,10 @@ function main() {
   const unusedRepairs = [...TITLE_REPAIRS.keys()].filter((k) => !appliedRepairs.has(k));
   if (unusedRepairs.length > 0) {
     throw new Error(`Unused TITLE_REPAIRS entries: ${JSON.stringify(unusedRepairs)}`);
+  }
+  const unusedDescRepairs = [...DESCRIPTION_REPAIRS.keys()].filter((k) => !appliedDescRepairs.has(k));
+  if (unusedDescRepairs.length > 0) {
+    throw new Error(`Unused DESCRIPTION_REPAIRS entries: ${JSON.stringify(unusedDescRepairs)}`);
   }
 
   const output = {
