@@ -27,7 +27,7 @@ echo Starting DevOps ^& Cloud Interview Prep at %URL% (Python)...
 echo Press Ctrl+C or close this window to stop the server.
 echo.
 start "" "%URL%"
-python -m http.server %PORT% --bind 127.0.0.1 --directory app
+python "scripts\serve.py" %PORT%
 goto :end
 
 :use_py
@@ -35,7 +35,7 @@ echo Starting DevOps ^& Cloud Interview Prep at %URL% (Python Launcher)...
 echo Press Ctrl+C or close this window to stop the server.
 echo.
 start "" "%URL%"
-py -m http.server %PORT% --bind 127.0.0.1 --directory app
+py "scripts\serve.py" %PORT%
 goto :end
 
 :use_node
