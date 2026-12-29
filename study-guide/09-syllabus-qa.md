@@ -70,20 +70,20 @@ Picture a great restaurant where kitchen chefs and dining-room servers watch one
 
 ### 01 01 What is DevOps? (`13:38`)
 
-**Summary:** DevOps is a culture and engineering approach—guided by CALMS and measured by the four DORA metrics—where Dev and Ops collaborate with automation to ship reliable software fast.
+**Summary:** DevOps is a culture and engineering approach—guided by CALMS and measured by DORA's speed and stability metrics—where Dev and Ops collaborate with automation to ship reliable software fast.
 
 Imagine a relay team where nobody tosses the baton over a brick wall and walks away—everyone runs the whole lap together from code to production.
 
 • **Step 1 — Live the CALMS framework:** Teams practice **Culture** (shared ownership and blameless reviews), **Automation** (CI/CD and IaC), **Lean** (small batches and tight limits), **Measurement** (live SLO telemetry), and **Sharing** (open runbooks across squads).
 • **Step 2 — Automate the full path to production:** Every small pull request runs unit tests, security scans, immutable **Docker** image builds, and peer-reviewed **Terraform** updates with zero brittle console clicks.
-• **Step 3 — Track all 4 DORA metrics:** Measure speed with **Deployment Frequency** (elite: on-demand, multiple deploys daily) and **Lead Time for Changes** (commit to prod; elite: under one hour), balanced against stability via **Change Failure Rate** (deploys needing hotfix/rollback; elite: under 15%) and **Failed Deployment Recovery Time / MTTR** (elite: under one hour).
+• **Step 3 — Track the DORA metrics:** Measure speed with **Deployment Frequency** and **Lead Time for Changes** (commit to prod), balanced against stability via **Change Failure Rate** (deploys needing hotfix/rollback) and **Failed Deployment Recovery Time / MTTR**—DORA added **Rework Rate** (unplanned fix-up deploys) in 2024 and no longer ranks teams into fixed elite/low tiers.
 • **Step 4 — Concrete Example / Interview Follow-up:** Interviewers love hearing why DORA pairs speed with stability—if a team chases daily deploys by skipping CI tests, **Change Failure Rate** spikes right away. On **AWS**, **CloudWatch** alarms and **AWS X-Ray** verify rollouts automatically.
 
 **Key Takeaways:**
 
 - CALMS blends Culture, Automation, Lean, Measurement, and Sharing across Dev and Ops.
 - DORA pairs speed (Deploy Frequency, Lead Time) with stability (Failure Rate, MTTR).
-- Elite teams deploy small batches daily with fast CloudWatch-driven recovery.
+- High-performing teams deploy small batches daily with fast CloudWatch-driven recovery.
 
 ### 01 02 How Did We Evolve to DevOps? (`5:22`)
 
@@ -94,7 +94,7 @@ Think of it like a bakery: first they baked one giant wedding cake a year (Water
 • **Step 1 — Why Waterfall broke under change:** Requirements, coding, QA testing, and Ops handoffs marched in months-long phases, so users saw nothing until the end when fixing wrong assumptions cost a fortune.
 • **Step 2 — What Agile solved and missed:** Agile introduced two-week sprints and fast coding feedback, yet finished sprint code still stacked up behind manual QA and Ops ticket queues—creating "Agile dev, Waterfall ops."
 • **Step 3 — How DevOps cleared the bottleneck:** DevOps embedded automated tests, **IaC**, and **CI/CD** pipelines like **GitHub Actions** and **AWS CodePipeline** so small, verified changes ship smoothly on demand.
-• **Step 4 — Concrete Example / Interview Follow-up:** If asked why smaller releases actually reduce outages, explain **blast radius**: shipping a 20-line PR instead of 400 bundled commits makes **CloudWatch** anomaly detection clear and lets you roll back one **ECS** or **EKS** task in seconds.
+• **Step 4 — Concrete Example / Interview Follow-up:** If asked why smaller releases actually reduce outages, explain **blast radius**: shipping a 20-line PR instead of 400 bundled commits makes **CloudWatch** anomaly detection clear and lets you roll back the service to the previous **ECS** task definition or **EKS** Deployment revision in seconds.
 
 **Key Takeaways:**
 
@@ -102,7 +102,7 @@ Think of it like a bakery: first they baked one giant wedding cake a year (Water
 - DevOps automates testing, provisioning, and releases to remove deployment ticket queues.
 - Small, frequent batches shrink blast radius and make AWS rollbacks trivial.
 
-### 01 03 What is Continuous Integration (CI) and Continuous Deployment (CD)? (`6:26`)
+### 01 03 What is Continuous Integration (CI), Continuous Delivery and Continuous Deployment (CD)? (`6:26`)
 
 **Summary:** Continuous Integration tests and packages every commit automatically, Continuous Delivery keeps staging verified behind a human release button, and Continuous Deployment ships green builds straight to users.
 
@@ -136,7 +136,7 @@ Think of IaC like writing down a clear recipe card instead of cooking from memor
 • **Step 1 — Replace manual ClickOps with Git PRs:** Storing VPCs, security groups, and databases as code eliminates "snowflake" servers and **configuration drift**, because every change goes through pull requests, diffs, and `terraform plan` review.
 • **Step 2 — Separate provisioning from OS configuration:** Use declarative tools like **Terraform**, **OpenTofu**, **Pulumi**, or **AWS CloudFormation** (you state the desired end state) to create cloud infrastructure, and **Ansible** or **Packer** to configure software inside servers.
 • **Step 3 — Lock shared remote state on AWS:** Keep `terraform.tfstate` out of laptops and Git—store it inside an encrypted, versioned **Amazon S3** backend with state locking so concurrent pipeline runs never corrupt live state.
-• **Step 4 — Concrete Example / Interview Follow-up:** When someone clicks around the AWS Console and changes a firewall rule out of band, a scheduled `terraform plan` flags that **drift** immediately—and production pipelines authenticate via short-lived **IAM OIDC** roles instead of static keys.
+• **Step 4 — Concrete Example / Interview Follow-up:** When someone clicks around the AWS Console and changes a firewall rule out of band, a scheduled `terraform plan` flags that **drift** on its next run—and production pipelines authenticate via short-lived **IAM OIDC** roles instead of static keys.
 
 ```bash
 terraform {
@@ -180,8 +180,10 @@ Think of global shipping containers: once cargo sits inside a standard steel box
 
 ```bash
 # Build once, tag with Git SHA, and promote the same immutable digest
-docker build -t 123456789012.dkr.ecr.us-east-1.amazonaws.com/orders:1.8.0 .
-docker push 123456789012.dkr.ecr.us-east-1.amazonaws.com/orders:1.8.0
+IMAGE=123456789012.dkr.ecr.us-east-1.amazonaws.com/orders:$(git rev-parse --short HEAD)
+docker build -t "$IMAGE" .
+docker push "$IMAGE"
+docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE"   # orders@sha256:...
 # Deploy exact digest to staging and prod; swap config via env vars or Secrets Manager
 ```
 
@@ -199,7 +201,7 @@ Think of a car's dashboard check-engine light versus a live diagnostic scanner: 
 
 • **Step 1 — Watch Metrics for fast symptoms:** Track numeric time-series—especially the four golden signals (**latency** p95/p99, **traffic**, **errors**, and **saturation**)—in **Amazon CloudWatch Metrics** or **Prometheus** for dashboards and SLO alarms.
 • **Step 2 — Emit structured JSON Logs for details:** Write machine-readable **JSON** logs containing `service`, `level`, `status`, and `trace_id` so **CloudWatch Logs Insights** filters millions of events cleanly instead of grepping raw text.
-• **Step 3 — Connect Distributed Traces across hops:** Instrument microservices with **OpenTelemetry** (passing W3C `traceparent` headers across HTTP, **SQS**, and **RDS**) into **AWS X-Ray** or **Grafana Tempo** to spot which downstream hop stalled.
+• **Step 3 — Connect Distributed Traces across hops:** Instrument microservices with **OpenTelemetry** (passing W3C `traceparent` context across HTTP calls and **SQS** messages; **RDS** calls show up as client spans) into **AWS X-Ray** or **Grafana Tempo** to spot which downstream hop stalled.
 • **Step 4 — Concrete Example / Incident Correlation:** During an outage, follow one linked chain: a **CloudWatch** p99 latency alarm fires -> open slow **AWS X-Ray** traces for `/checkout` -> copy the failing `trace_id` -> query **CloudWatch Logs** to read the exact timeout payload in seconds.
 
 ```bash
@@ -207,8 +209,8 @@ Think of a car's dashboard check-engine light versus a live diagnostic scanner: 
   "timestamp": "2026-12-24T08:15:02Z",
   "level": "ERROR",
   "service": "checkout-api",
-  "trace_id": "1-676a6b16-4f8c9a12b3d4e5f6",
-  "span_id": "9c2e11ab4d",
+  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+  "span_id": "00f067aa0ba902b7",
   "duration_ms": 2410,
   "msg": "RDS connection pool exhausted"
 }
@@ -290,6 +292,7 @@ Imagine writing a cake recipe, baking and inspecting the cake in a central kitch
 docker build -t registry.example.com/team/orders:1.4.2-a1b2c3d .
 trivy image --severity HIGH,CRITICAL --exit-code 1 registry.example.com/team/orders:1.4.2-a1b2c3d
 docker push registry.example.com/team/orders:1.4.2-a1b2c3d
+cosign sign --yes registry.example.com/team/orders@sha256:<digest>
 docker run -d --name orders -p 8080:8080 registry.example.com/team/orders:1.4.2-a1b2c3d
 ```
 
@@ -308,13 +311,13 @@ Think of VMs like separate houses on a street—each house has its own roof, plu
 • **Step 1 — Type 1 hypervisor + guest OS kernel (VMs):** A bare-metal **Type 1 hypervisor** (like KVM or AWS Nitro) virtualizes CPUs, memory, and disks so each VM boots a full **guest OS kernel**. That lets you run Windows and Linux VMs side by side, yet adds gigabytes of footprint and minute-long boots.
 • **Step 2 — Shared host Linux kernel (Containers):** Containers skip the guest OS completely and run directly on the **shared host Linux kernel**, keeping images in tens of megabytes and booting in milliseconds.
 • **Step 3 — Namespaces + cgroups mechanics:** Linux **namespaces** isolate what a container sees—`PID` (process tree), `NET` (NICs/ports), `MNT` (filesystems), `UTS` (hostname), `IPC` (shared memory), and `USER` (UID mapping)—while **cgroups** enforce strict **CPU and RAM limits** so one runaway container cannot starve neighbors.
-• **Step 4 — Security boundary & AWS hybrid design:** Sharing one kernel means a kernel bug affects every container on that host, so AWS combines both layers: **Amazon EKS** runs containers inside EC2 VMs, and **Amazon ECS on Fargate** isolates every task inside a dedicated Firecracker microVM.
+• **Step 4 — Security boundary & AWS hybrid design:** Sharing one kernel means a kernel bug affects every container on that host, so AWS combines both layers: **Amazon EKS** runs containers inside EC2 VMs, and **Amazon ECS on Fargate** runs each task in its own isolated VM boundary (no kernel shared with other tasks).
 
 **Key Takeaways:**
 
 - Type 1 hypervisors give VMs full guest OS kernels; containers share one Linux kernel.
 - Namespaces isolate PID, NET, MNT, UTS, IPC, USER; cgroups cap CPU and RAM.
-- AWS runs EKS in EC2 VMs and Fargate tasks in Firecracker microVMs.
+- AWS runs EKS in EC2 VMs and gives each Fargate task its own isolated VM boundary.
 
 ### 01 04 Explain Important Components in Container Architecture (`9:19`)
 
@@ -449,7 +452,7 @@ Think of `ENTRYPOINT` as a blender's Power button and `CMD` as the default fruit
 
 • **Step 1 — How they work together:** When both are defined, `ENTRYPOINT` fixes the main executable and `CMD` feeds its default arguments (without `ENTRYPOINT`, `CMD` simply runs as the whole default command).
 • **Step 2 — Overriding at `docker run`:** Anything typed after the image name in `docker run my-ping -c 1 8.8.8.8` replaces **`CMD` only** and appends to `ENTRYPOINT`; changing `ENTRYPOINT` itself requires passing `--entrypoint sh` explicitly.
-• **Step 3 — Exec form vs. shell form (the PID 1 trap):** Always write JSON exec form (`["ping"]`) instead of shell form (`ping`). Shell form wraps your app inside `/bin/sh -c`, which silently ignores `CMD` arguments and often swallows `SIGTERM`—forcing Docker to wait 10 seconds and `SIGKILL` your process.
+• **Step 3 — Exec form vs. shell form (the PID 1 trap):** Always write JSON exec form (`["ping"]`) instead of shell form (`ping`). Shell form wraps your app inside `/bin/sh -c`, so `sh` becomes PID 1 and often swallows `SIGTERM`, forcing Docker to wait 10 seconds and `SIGKILL` your process; a shell-form `ENTRYPOINT` also ignores `CMD` and `docker run` arguments.
 • **Step 4 — Graceful draining on AWS:** During **Amazon ECS on Fargate** or **Amazon EKS** rolling updates, clean exec-form `ENTRYPOINT`/`CMD` delivers `SIGTERM` straight to PID 1 so active requests finish gracefully without dropping users.
 
 ```dockerfile
@@ -469,7 +472,7 @@ docker run --rm -it --entrypoint sh my-ping
 
 - Trailing docker run args replace CMD and append onto ENTRYPOINT.
 - Always use JSON exec form so PID 1 receives SIGTERM cleanly.
-- Shell form wraps /bin/sh -c, ignores CMD, and delays ECS/EKS shutdowns.
+- Shell form makes sh PID 1 (delaying ECS/EKS shutdowns); shell-form ENTRYPOINT ignores CMD.
 
 ### 02 04 Difference between ADD and COPY in a Dockerfile (`1:26`)
 
@@ -678,7 +681,7 @@ Think of OCI like the standard width and corner locks on ocean freight container
 
 • **Step 1 — Three core standards:** The **image-spec** defines layered tarballs, manifests, and config JSON; the **runtime-spec** defines how low-level engines unpack a bundle and start processes; and the **distribution-spec** standardizes HTTP registry push/pull APIs.
 • **Step 2 — Universal tool interoperability:** Because everyone speaks the same OCI specs, an image built by **Docker**, **Podman**, or **Buildah** pushes straight into **Amazon ECR**, gets scanned by Trivy, and runs unchanged on **`containerd`**, **CRI-O**, **`runc`**, or **`crun`**.
-• **Step 3 — Why Kubernetes dropped `dockershim` seamlessly:** Relying on OCI meant **Amazon EKS** could talk straight to `containerd` instead of `dockerd` without forcing teams to rewrite a single `Dockerfile` or CI pipeline.
+• **Step 3 — Why Kubernetes dropped `dockershim` seamlessly:** The kubelet's **Container Runtime Interface (CRI)** let **Amazon EKS** talk straight to `containerd` instead of `dockerd`, and because Docker-built images are OCI images, they kept running unchanged—no `Dockerfile` or CI pipeline rewrites.
 • **Step 4 — Beyond containers on AWS:** OCI registries now hold more than app images—**Amazon ECR** implements the OCI Distribution Spec natively so teams also push Helm charts, SBOMs, and Sigstore Cosign signatures right alongside images for **Amazon EKS** and **Amazon ECS on Fargate**.
 
 **Key Takeaways:**
@@ -695,7 +698,7 @@ Imagine managing a busy fleet of food trucks: you inspect engines before launch,
 
 • **Step 1 — Launch with clean defaults:** Start detached services with explicit `--name`, port mappings (`-p`), environment config, and `--restart unless-stopped`, while adding `--rm` on short-lived helper runs.
 • **Step 2 — Inspect and debug live:** Reach first for `docker ps -a`, `docker logs -f`, and `docker inspect` to read exit codes and settings, reserving `docker exec -it` for live troubleshooting inside a running process.
-• **Step 3 — Guard resources and lifecycle:** Cap RAM, CPU, and PIDs so one buggy app cannot trigger host OOM crashes (`137`), respect graceful `SIGTERM` stops (`docker stop`), and watch `events`, `stats`, and `system df`.
+• **Step 3 — Guard resources and lifecycle:** Cap RAM, CPU, and PIDs so a buggy app gets OOM-killed itself (exit `137`) instead of starving the host, respect graceful `SIGTERM` stops (`docker stop`), and watch `events`, `stats`, and `system df`.
 • **Step 4 — AWS day-2 handoff:** Remember single-host container logs vanish when a container is removed—on **Amazon ECS on Fargate** and **Amazon EKS**, ship logs to **CloudWatch** and monitor cgroups centrally.
 
 **Key Takeaways:**
@@ -845,7 +848,7 @@ Imagine borrowing a school laptop that gets wiped clean every night: you save re
 • **Step 1 — Why `overlay2` container disks fall short:** Every image stacks read-only layers beneath one thin writable container layer via **`overlay2` copy-on-write**—when a container is deleted, that writable layer vanishes, and heavy random writes pay copy-up overhead.
 • **Step 2 — Compare the three external mounts:** Use **named volumes** for durable databases and app state, **bind mounts** to link an explicit host folder (great for local code hot-reload or read-only configs), and **`tmpfs`** for ultra-fast, RAM-only temporary scratch files or tokens.
 • **Step 3 — Empty-mount rule to remember:** Mounting an empty named volume copies starter image files into the volume, while mounting an empty host bind mount hides what was inside the image path.
-• **Step 4 — Multi-node reality & AWS tie-in:** Local volumes stay tied to one server, so multi-node production clusters on **Amazon EKS** and **Amazon ECS on Fargate** attach **Amazon EBS** block storage, **Amazon EFS** shared files, or offload state to **Amazon RDS**.
+• **Step 4 — Multi-node reality & AWS tie-in:** Local volumes stay tied to one server, so multi-node production clusters on **Amazon EKS** and **Amazon ECS on Fargate** attach **Amazon EBS** block storage, **Amazon EFS** shared files, or offload state to **Amazon RDS** and objects to **Amazon S3**.
 
 **Key Takeaways:**
 
@@ -878,7 +881,7 @@ Think of a Docker volume like an external SSD plugged into your computer: even i
 
 • **Step 1 — Managed outside `overlay2`:** Docker manages volumes under `/var/lib/docker/volumes/<name>/_data` on Linux, bypassing copy-on-write overhead and surviving `docker rm` cleanly.
 • **Step 2 — Named vs. anonymous volumes:** Always name volumes explicitly (`pgdata`) using `--mount type=volume,source=pgdata,target=/var/lib/postgresql/data`; anonymous volumes (`-v /data` with no source name) get random hashes and easily become forgotten orphans.
-• **Step 3 — Why `--mount` beats `-v`:** `--mount` is self-documenting key=value syntax and fails loudly on missing source paths or typos instead of silently creating unwanted folders.
+• **Step 3 — Why `--mount` beats `-v`:** `--mount` is self-documenting key=value syntax, and with `type=bind` it fails loudly on a missing host path instead of silently creating an empty folder like `-v` does—though with `type=volume` a typo in `source` still silently creates a new empty volume.
 • **Step 4 — Empty-volume initialization & AWS parity:** Mounting a brand-new empty named volume onto a populated image path copies the image's starter files into the volume on first run! On AWS, **Amazon EBS** on **Amazon EKS** and **Amazon EFS** on **Amazon ECS on Fargate** give that same persistence cluster-wide.
 
 ```bash
@@ -1279,13 +1282,13 @@ Picture a shared office kitchen where every team cooks on the same stove and plu
 • **Step 1 — Contain the shared-kernel blast radius:** Running as `root`, passing `--privileged`, or mounting `/var/run/docker.sock` lets anyone inside a breached container control the Docker daemon and spin up a privileged container over `/`.
 • **Step 2 — Guard your software supply chain:** Pulling unverified public images or leaving stale base layers unpatched quietly drags critical CVEs or malicious binaries straight into production.
 • **Step 3 — Stop secret leaks and lateral movement:** Keys placed in `ENV` or `ARG` stay readable via `docker history`, while flat networks and wide IAM policies let attackers pivot to databases.
-• **Step 4 — Concrete Example & AWS Isolation:** Even if an app bug allows remote code execution, pairing `--user 10001`, `--cap-drop=ALL`, and `--read-only` with **Amazon ECS on Fargate** (dedicated Firecracker microVM per task) or **Amazon EKS** plus tight IAM roles and **AWS Secrets Manager** stops the blast radius cold.
+• **Step 4 — Concrete Example & AWS Isolation:** Even if an app bug allows remote code execution, pairing `--user 10001`, `--cap-drop=ALL`, and `--read-only` with **Amazon ECS on Fargate** (each task runs in its own isolated VM boundary, no kernel shared with other tasks) or **Amazon EKS** plus tight IAM roles and **AWS Secrets Manager** stops the blast radius cold.
 
 **Key Takeaways:**
 
 - Containers share the host kernel, making privilege escapes far riskier than app bugs.
 - Mounting `docker.sock` or running `--privileged` hands attackers root control over the host.
-- Use ECS Fargate microVM isolation, tight IAM roles, and AWS Secrets Manager.
+- Use ECS Fargate per-task VM isolation, tight IAM roles, and AWS Secrets Manager.
 
 ### 06 02 What are the Best Practices with Securing Containers? (`4:44`)
 
@@ -1321,7 +1324,7 @@ docker run -d --name api \
 Think of giving a hotel guest a keycard that only opens their own room rather than the master maintenance key. Running as a dedicated non-root user like `10001` ensures that even if an attacker compromises your app process, they have zero admin privileges inside the container.
 
 • **Step 1 — Create the user and copy cleanly:** Run `addgroup` and `adduser` with an explicit numeric ID (`10001`), then use `COPY --chown=10001:10001` instead of a follow-up `chown -R` layer so you don't duplicate files and bloat image size.
-• **Step 2 — Switch with `USER` and pick a high port:** Place `USER 10001:10001` before `CMD`, and bind port `8080` or `3000` because unprivileged users cannot open ports below `1024`.
+• **Step 2 — Switch with `USER` and pick a high port:** Place `USER 10001:10001` before `CMD`, and bind port `8080` or `3000`—plain Docker 20.10+ lets non-root users open ports below `1024`, but Kubernetes/**Amazon EKS** clusters often don't, so a high port behaves the same everywhere.
 • **Step 3 — Enforce numeric UIDs in AWS:** On **Amazon EKS**, `runAsNonRoot: true` rejects named users like `USER appuser` because Kubernetes won't read `/etc/passwd` before launch—numeric `USER 10001:10001` passes **EKS** Pod Security Standards and **ECS on Fargate** audits cleanly.
 • **Step 4 — Production Gotcha (Read-only code, writable `/tmp`):** If your app never writes inside `/app`, you can leave files owned by `root:root` (`0555`/`0444`) and pair `--read-only` with a writable `tmpfs` `/tmp`; when mounting **Amazon EFS** or host directories, match the directory UID to `10001` so writes don't fail with `EACCES`.
 
@@ -1350,9 +1353,9 @@ CMD ["node", "dist/server.js"]
 Linux breaks `root` authority into roughly 40 distinct kernel capabilities, and Docker hands containers about 14 of them by default—like raw network sockets and file-ownership overrides. Most web apps need zero capabilities, so dropping them all eliminates entire exploit paths with one flag.
 
 • **Step 1 — Start with zero capabilities:** Pass `--cap-drop=ALL` in `docker run` (or `cap_drop: [ALL]` in Compose) so the container loses all privileged kernel powers immediately.
-• **Step 2 — Add back only proven requirements:** Only grant a narrow permission like `--cap-add=NET_BIND_SERVICE` if a legacy process truly must bind port `< 1024` inside the container, and never grant `CAP_SYS_ADMIN` (nearly equivalent to `--privileged`) or `CAP_NET_ADMIN`.
+• **Step 2 — Add back only proven requirements:** Only grant a narrow permission like `--cap-add=NET_BIND_SERVICE` when a non-root process truly must bind port `< 1024`—plain Docker 20.10+ already allows that (it sets `net.ipv4.ip_unprivileged_port_start=0` in containers), but Kubernetes/**Amazon EKS** clusters often don't—and never grant `CAP_SYS_ADMIN` (nearly equivalent to `--privileged`) or `CAP_NET_ADMIN`.
 • **Step 3 — Block privilege re-escalation on AWS:** Pair `--cap-drop=ALL` with `--security-opt=no-new-privileges:true` so `setuid` binaries can't regain privileges, and mirror `drop: ["ALL"]` in **Amazon ECS on Fargate** task definitions and **Amazon EKS** `securityContext`.
-• **Step 4 — Production Gotcha (You rarely need `NET_BIND_SERVICE`):** Don't add `NET_BIND_SERVICE` just to serve public port `80` or `443`—listen on `8080` inside the container (`-p 80:8080` locally, or behind an AWS Application Load Balancer) and run with zero capabilities and non-root `USER 10001`.
+• **Step 4 — Production Gotcha (You rarely need `NET_BIND_SERVICE`):** Don't add `NET_BIND_SERVICE` just to serve public port `80` or `443`—listen on `8080` inside the container (`-p 80:8080` locally, or behind an AWS Application Load Balancer) and run with zero capabilities and non-root `USER 10001` so the same image behaves identically on Docker and EKS.
 
 ```bash
 # Best practice: non-root on 8080 with ZERO capabilities
@@ -1362,11 +1365,12 @@ docker run -d --name api \
   --security-opt=no-new-privileges:true \
   -p 80:8080 my-api:1.4.2
 
-# Only if a legacy binary must bind port 80 inside the container:
-docker run -d --name legacy-proxy \
-  --cap-drop=ALL --cap-add=NET_BIND_SERVICE \
+# Even nginx runs with ZERO capabilities via the unprivileged image on 8080
+# (stock nginx:alpine starts as root and would also need CHOWN, SETUID, SETGID)
+docker run -d --name proxy \
+  --cap-drop=ALL \
   --security-opt=no-new-privileges:true \
-  -p 80:80 nginx:alpine
+  -p 80:8080 nginxinc/nginx-unprivileged:alpine
 ```
 
 **Key Takeaways:**
@@ -1384,7 +1388,7 @@ Seeing an "Open" sign in a café window doesn't guarantee the espresso machine w
 • **Step 1 — Exit codes and timing flags:** `HEALTHCHECK` runs your probe every `--interval` (default `30s`), fails if it exceeds `--timeout`, ignores errors during the `--start-period` warmup window, and reads exit code `0` (healthy) or `1` (unhealthy).
 • **Step 2 — Read `(healthy)` vs `(unhealthy)` state:** After `(health: starting)`, `docker ps` shows `(healthy)` on exit `0` or `(unhealthy)` after `--retries` consecutive failures; inspect probe logs via `docker inspect --format '{{json .State.Health}}' api` or `docker events`.
 • **Step 3 — Keep probes tiny and shallow:** Use your existing runtime (`node`, `python`) instead of installing `curl` in slim images, and test process responsiveness rather than heavy DB queries.
-• **Step 4 — Production Gotcha (Docker won't auto-restart it):** Standalone Docker Engine **never restarts** an `(unhealthy)` container—`--restart=unless-stopped` only fires on container *exit*! An orchestrator like Swarm, Compose (`service_healthy`), **Amazon ECS on Fargate**, **AWS App Runner**, or **Amazon EKS** (`livenessProbe`) must replace failed containers.
+• **Step 4 — Production Gotcha (Docker won't auto-restart it):** Standalone Docker Engine **never restarts** an `(unhealthy)` container—`--restart=unless-stopped` only fires on container *exit*! Swarm acts on the Dockerfile `HEALTHCHECK` and replaces failed tasks, while Compose `depends_on: condition: service_healthy` only gates startup order. **Amazon ECS on Fargate** and **Amazon EKS** ignore the Dockerfile `HEALTHCHECK`—define `healthCheck` in the ECS task definition or `livenessProbe`/`readinessProbe` on EKS so they replace failed containers.
 
 ```bash
 HEALTHCHECK --interval=30s --timeout=3s --start-period=15s --retries=3 \
@@ -1398,7 +1402,7 @@ docker inspect --format '{{json .State.Health}}' api
 **Key Takeaways:**
 
 - `HEALTHCHECK` returns `0` (healthy) or `1` (unhealthy) after `--retries` failed probes.
-- Docker only flags `(unhealthy)`; Swarm, ECS, or EKS must restart failed containers.
+- Docker only flags `(unhealthy)`; ECS needs a task-definition `healthCheck`, EKS needs probes.
 - Use `--start-period` for slow warmups and probe with your built-in app runtime.
 
 ### 06 06 Explain Docker Content Trust (DCT) and how it enhances container security? (`3:42`)
@@ -1410,7 +1414,7 @@ Think of image signing like a tamper-proof wax seal on a parcel—it proves the 
 • **Step 1 — How classic DCT worked:** Exporting `DOCKER_CONTENT_TRUST=1` forced Docker to check Notary v1 / TUF signatures before pushing or pulling tags, blocking unsigned or altered layers.
 • **Step 2 — Why Cosign & Notation replaced DCT:** DCT relied on clunky offline keys and Notary v1 servers, struggled with multi-arch images, and Docker Hub retired its Notary v1 service—so **Sigstore Cosign** and CNCF **Notation** (Notary v2) now store signatures directly as OCI artifacts.
 • **Step 3 — Signing vs. CVE scanning:** Signing verifies *provenance and integrity* (who built it), NOT *vulnerability safety*—a signed image can still ship buggy packages! Pair OCI signing with **Trivy** in CI and **Amazon ECR** Enhanced Scanning (**Amazon Inspector**).
-• **Step 4 — Production Gotcha & AWS Enforcement:** Always sign immutable `@sha256:` digests rather than mutable `:tags`, keep signatures in **Amazon ECR**, and block unsigned pods via **Kyverno** or **OPA Gatekeeper** on **Amazon EKS**.
+• **Step 4 — Production Gotcha & AWS Enforcement:** Always sign immutable `@sha256:` digests rather than mutable `:tags`, keep signatures in **Amazon ECR** (or use **AWS Signer**, the AWS-native Notation-based option, to sign ECR images for ECS/EKS deployments), and block unsigned pods via **Kyverno** or **OPA Gatekeeper** on **Amazon EKS**.
 
 ```bash
 # Legacy DCT (deprecated pattern — know for interviews)
@@ -1506,7 +1510,7 @@ Imagine opening a café where one switch powers up the espresso bar, register, a
 
 • **Step 1 — Define the stack in `compose.yaml`:** List `services`, published `ports`, `volumes`, isolated `networks`, and `healthcheck` gates in one file—modern Compose V2 uses `compose.yaml` by default and omits the obsolete top-level `version:` key.
 • **Step 2 — Use the built-in V2 CLI:** Run space-separated `docker compose up -d`, `ps`, `logs -f`, `exec`, and `down` (which ships as a Docker CLI plugin, replacing the retired Python `docker-compose` V1 binary).
-• **Step 3 — Know where Compose stops and AWS begins:** Compose excels on a single machine for local development and CI integration tests, while multi-node scaling and high availability belong on **Amazon ECS on Fargate**, **AWS App Runner**, or **Amazon EKS**.
+• **Step 3 — Know where Compose stops and AWS begins:** Compose excels on a single machine for local development and CI integration tests, while multi-node scaling and high availability belong on **Amazon ECS on Fargate**, **Amazon ECS Express Mode**, or **Amazon EKS**.
 • **Step 4 — Production Gotcha (Single-host ceiling):** Beware of running `docker compose up` on one standalone EC2 instance for real user traffic—a single host crash or `up -d` container swap causes downtime unless you migrate those container images to **Amazon ECS on Fargate** or **Amazon EKS**.
 
 **Key Takeaways:**
@@ -1541,7 +1545,7 @@ Picture running a single food truck versus coordinating a regional delivery flee
 • **Step 1 — Docker Compose (Single-host orchestration):** Built for one machine—great for local dev and CI suites—with zero cluster manager, no cross-server scheduling, and no multi-node failover.
 • **Step 2 — Docker Swarm (Built-in Raft scheduling):** Embedded inside Docker Engine (`docker swarm init`), manager nodes use a **Raft** consensus store to schedule replicas across VXLAN overlay networks with rolling updates—easy to learn, yet limited in autoscaling, RBAC, and ecosystem depth.
 • **Step 3 — Kubernetes & Amazon EKS (CRD & ecosystem scale):** Separates `kube-apiserver` and `etcd` to drive self-healing, `HPA`/`Karpenter` autoscaling, RBAC, NetworkPolicies, and **CRDs** powering GitOps (Argo CD) and operators across **Amazon EKS**.
-• **Step 4 — Production Decision Triggers:** Keep **Compose** on laptops/CI; skip **Swarm** for new builds; pick **AWS App Runner** or **Amazon ECS on Fargate** for lean AWS microservices; choose **Amazon EKS** when you need K8s CRDs, operators, or portability.
+• **Step 4 — Production Decision Triggers:** Keep **Compose** on laptops/CI; skip **Swarm** for new builds; pick **Amazon ECS on Fargate** (or **ECS Express Mode** for a single web app) for lean AWS microservices; choose **Amazon EKS** when you need K8s CRDs, operators, or portability.
 
 **Key Takeaways:**
 
@@ -1615,7 +1619,7 @@ Using Docker Compose feels like a master remote control for your entire stack: o
 • **Step 1 — Launch and rebuild safely:** Run `docker compose up -d --build` to rebuild changed images, create networks and volumes, and run detached; add `--wait` in CI so the command blocks until every `healthcheck` reports green.
 • **Step 2 — Inspect and update one service:** Check health with `docker compose ps`, stream output via `docker compose logs -f api`, open a shell with `docker compose exec api sh`, or rebuild just one service with `up -d --no-deps --build api`.
 • **Step 3 — Tear down cleanly vs. full reset:** `docker compose down --remove-orphans` stops and removes containers and networks while preserving named volumes; only pass `-v` when you want to wipe database volumes in ephemeral CI before deploying to **Amazon ECS on Fargate** with **CloudWatch**.
-• **Step 4 — Production Gotcha (`stop` vs. `down` vs. `down -v`):** Confusing `stop` (pauses containers while keeping writable layers), `down` (removes containers/networks, keeps named volumes), and `down -v` (permanently deletes named volumes!) is a top cause of wiped local databases—always double-check before adding `-v`.
+• **Step 4 — Production Gotcha (`stop` vs. `down` vs. `down -v`):** Confusing `stop` (stops containers but keeps them and their writable layers), `down` (removes containers/networks, keeps named volumes), and `down -v` (permanently deletes named volumes!) is a top cause of wiped local databases—always double-check before adding `-v`.
 
 ```bash
 # Launch detached, rebuild changed images, wait for healthchecks
@@ -1684,7 +1688,7 @@ Think of this FAQ as a rapid-fire check to verify you've actually run Compose in
 
 • **Step 1 — Startup order and env precedence:** Plain `depends_on` only waits for container start, so add `condition: service_healthy`; also remember host shell variables override `.env`, and inline `environment:` overrides `env_file:`.
 • **Step 2 — Overrides, profiles, and storage:** Layer `compose.override.yaml` automatically in dev or pass `-f compose.yaml -f compose.prod.yaml`, tag optional admin tools with `profiles: [debug]`, and use bind mounts (`./src`) for live code versus named volumes (`pgdata`) for DB state.
-• **Step 3 — Scaling locally and moving to AWS:** Run `docker compose up -d --scale worker=3` cleanly for stateless workers, and promote production workloads onto **Amazon ECS on Fargate**, **AWS App Runner**, or **Amazon EKS** for multi-AZ resilience.
+• **Step 3 — Scaling locally and moving to AWS:** Run `docker compose up -d --scale worker=3` cleanly for stateless workers, and promote production workloads onto **Amazon ECS on Fargate**, **Amazon ECS Express Mode**, or **Amazon EKS** for multi-AZ resilience.
 • **Step 4 — Production Gotcha (`--scale` port clashes & DB reconnects):** Scaling `api` with `--scale api=3` crashes immediately if `api` binds a fixed host port (`8080:8080`)—omit fixed host ports behind a proxy service locally (just like an ALB handles **ECS on Fargate** tasks)—and always code retry logic because `depends_on` only runs on initial boot, not later DB restarts.
 
 **Key Takeaways:**
@@ -1701,7 +1705,7 @@ Once you move past basic `docker run` flags, senior interviews test how the engi
 
 • **Step 1 — Kernel isolation primitives:** Linux **namespaces** isolate visibility (`pid`, `net`, `mnt`, `user`, `uts`, `ipc`, `cgroup`), while **cgroups v2** cap CPU, memory, I/O, and PIDs.
 • **Step 2 — Minimal base-image trade-offs:** Pick deliberately between `scratch`, distroless/Chainguard, `alpine` (`musl` libc), and Debian `slim` (`glibc`) based on binary compatibility, size, CVEs, and debug needs.
-• **Step 3 — Calm triage and AWS runtimes:** Debug failures using exit codes (`137`, `127`, `143`), `docker inspect`, `docker logs`, and `--entrypoint sh`, then deploy scanned **Amazon ECR** images to **AWS App Runner**, **Amazon ECS on Fargate/EC2**, or **Amazon EKS**.
+• **Step 3 — Calm triage and AWS runtimes:** Debug failures using exit codes (`137`, `127`, `143`), `docker inspect`, `docker logs`, and `--entrypoint sh`, then deploy scanned **Amazon ECR** images to **Amazon ECS Express Mode**, **Amazon ECS on Fargate/EC2**, or **Amazon EKS**.
 • **Step 4 — Production Walkthrough (Connecting the dots):** When a task loops with exit `137` on **ECS on Fargate**, all four layers connect: cgroups enforced `memory.max` (`OOMKilled`), **CloudWatch** Logs show pre-crash spikes, slim bases speed up **Amazon ECR** recovery pulls, and task memory gets right-sized.
 
 **Key Takeaways:**
@@ -1750,7 +1754,8 @@ COPY package*.json ./
 RUN npm ci --omit=dev
 COPY dist ./dist
 
-FROM cgr.dev/chainguard/node:latest AS runtime
+# Free Chainguard images only publish :latest, so pin by digest
+FROM cgr.dev/chainguard/node:latest@sha256:<digest> AS runtime
 WORKDIR /app
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
@@ -1810,7 +1815,7 @@ Think of an apartment building where namespaces are the soundproof walls keeping
 
 • **Step 1 — Namespaces isolate visibility:** Seven Linux namespaces isolate each container's process tree (`pid`), NICs and ports (`net`), filesystem mounts (`mnt`), hostname (`uts`), shared memory (`ipc`), UID mapping (`user`), and cgroup hierarchy (`cgroup`).
 • **Step 2 — Control groups (cgroups v2) cap resources:** The kernel enforces `memory.max` (triggers OOM kill at exit `137`), `cpu.max` (throttles CPU quota), `io.max`, and `pids.max` (stops fork bombs) directly inside `/sys/fs/cgroup`.
-• **Step 3 — Layer syscall guards and AWS boundaries:** Docker pairs namespaces and cgroups with `--cap-drop=ALL`, seccomp, and AppArmor, while **Amazon ECS on Fargate** adds a dedicated AWS Firecracker microVM kernel boundary around every task.
+• **Step 3 — Layer syscall guards and AWS boundaries:** Docker pairs namespaces and cgroups with `--cap-drop=ALL`, seccomp, and AppArmor, while **Amazon ECS on Fargate** runs each task in its own isolated VM boundary, so no kernel is shared with other tasks.
 • **Step 4 — Production Gotcha (Host `/proc` vs. cgroup limits):** Inside a container, `/proc/meminfo` still displays total *host* RAM unless your app runtime reads cgroup limits (`memory.max`)—and without `user` namespace remapping, container `UID 0` equals host `UID 0` if a kernel bug permits an escape.
 
 ```bash
@@ -1828,23 +1833,23 @@ docker exec worker cat /sys/fs/cgroup/memory.max
 
 - Namespaces isolate kernel visibility (`pid`, `net`, `mnt`); cgroups cap CPU, RAM, and PIDs.
 - A container is an isolated Linux host process, not a separate guest OS.
-- Fargate adds Firecracker microVM kernel isolation over Linux namespaces and cgroups.
+- Fargate adds per-task VM isolation (no shared kernel) over namespaces and cgroups.
 
 ### 08 05 How can you run Containers in the Cloud? (`6:40`)
 
-**Summary:** Push scanned images to Amazon ECR, then pick AWS App Runner for 1 web app, Amazon ECS on Fargate for AWS microservices, ECS on EC2 for GPU/Spot density, or Amazon EKS for full Kubernetes.
+**Summary:** Push scanned images to Amazon ECR, then pick Amazon ECS Express Mode for 1 web app, Amazon ECS on Fargate for AWS microservices, ECS on EC2 for GPU/Spot density, or Amazon EKS for full Kubernetes.
 
 Moving containers to AWS is like picking a kitchen: rent a turn-key pop-up booth, hire serverless kitchen space, tune your own stoves, or run a commercial hub. Everything starts in **Amazon ECR**, then matches compute to your control vs. ops budget.
 
 • **Step 1 — Store and secure images in Amazon ECR:** Push multi-arch (`amd64`/`arm64`) images to **Amazon ECR** with tag immutability and **Amazon Inspector** scanning, and load secrets from **AWS Secrets Manager** or **Parameter Store**.
-• **Step 2 — Contrast the four AWS runtimes:** **AWS App Runner** runs one web API straight from ECR with built-in TLS and autoscaling; **Amazon ECS on Fargate** runs serverless multi-service tasks on isolated microVMs; **Amazon ECS on EC2** places tasks onto EC2 fleets you tune for GPUs, custom AMIs, or deep Spot/Savings Plans density; and **Amazon EKS** runs managed multi-AZ Kubernetes.
-• **Step 3 — Clear decision triggers:** **1 web app -> AWS App Runner**; **AWS-native microservices -> Amazon ECS on Fargate** (or **ECS on EC2** for GPUs/steady high-density Spot); **full Kubernetes CRDs and portability -> Amazon EKS**.
+• **Step 2 — Contrast the four AWS runtimes:** **Amazon ECS Express Mode** runs one web API straight from ECR with the load balancer, TLS and autoscaling set up for you (it replaced AWS App Runner, which closed to new customers in 2026); **Amazon ECS on Fargate** runs serverless multi-service tasks, each in its own isolated VM boundary; **Amazon ECS on EC2** places tasks onto EC2 fleets you tune for GPUs, custom AMIs, or deep Spot/Savings Plans density; and **Amazon EKS** runs managed multi-AZ Kubernetes.
+• **Step 3 — Clear decision triggers:** **1 web app -> Amazon ECS Express Mode**; **AWS-native microservices -> Amazon ECS on Fargate** (or **ECS on EC2** for GPUs/steady high-density Spot); **full Kubernetes CRDs and portability -> Amazon EKS**.
 • **Step 4 — Production Gotcha (NAT costs & slow startups):** Pulling big images over NAT Gateways spikes bills—use slim images plus **ECR VPC Endpoints**, stream logs to **CloudWatch**, and tune ECS `healthCheckGracePeriodSeconds` for slow startups.
 
 **Key Takeaways:**
 
 - Push scanned images to Amazon ECR first, with tag immutability and VPC endpoints.
-- 1 app -> App Runner; AWS microservices -> ECS Fargate; GPU/Spot -> ECS EC2.
+- 1 app -> ECS Express Mode; AWS microservices -> ECS Fargate; GPU/Spot -> ECS EC2.
 - Choose Amazon EKS when you need Kubernetes CRDs, Helm/Argo CD, or portability.
 
 <a id="section-6"></a>
@@ -1931,7 +1936,7 @@ Think of Compose and registries as the bridge from your laptop to AWS: Compose v
 
 • **Step 1 — Daily `docker compose` V2 commands:** Validate `.env` substitution and overrides with `docker compose config`, launch cleanly using `up -d --build --wait`, debug via `logs -f` and `exec`, and clean up with `down` (keeps volumes) or `down -v` (wipes volumes).
 • **Step 2 — Docker Hub and Amazon ECR authentication:** Authenticate to Docker Hub with `docker login` or fetch short-lived **Amazon ECR** tokens via `aws ecr get-login-password`, tag builds with semantic version plus Git SHA (`1.0-a1b2c3d`), and never deploy `:latest`.
-• **Step 3 — Secure the release pipeline into AWS:** Scan builds with Trivy, sign immutable `@sha256:` digests with Sigstore Cosign or Notation, and deploy from **Amazon ECR** to **AWS App Runner**, **Amazon ECS on Fargate**, or **Amazon EKS**.
+• **Step 3 — Secure the release pipeline into AWS:** Scan builds with Trivy, sign immutable `@sha256:` digests with Sigstore Cosign or Notation, and deploy from **Amazon ECR** to **Amazon ECS Express Mode**, **Amazon ECS on Fargate**, or **Amazon EKS**.
 • **Step 4 — Production Gotcha (Docker Hub rate limits & ECR tokens):** Unauthenticated Docker Hub pulls hit `429 Too Many Requests` rate limits fast in CI and multi-node clusters—use **Amazon ECR Pull Through Cache** rules with tag immutability enabled, and remember `aws ecr get-login-password` tokens expire every 12 hours.
 
 ```bash
@@ -1982,7 +1987,7 @@ Imagine commercial shipping before standard cargo containers: every port needed 
 Moving from a monolith to microservices is like turning one food truck into twenty specialized kitchen stations. You gain speed, yet someone still has to coordinate orders, deliveries, and broken ovens.
 
 • **Step 1 — Dynamic scaling and shifting IPs:** Each service scales at its own pace and boots with brand-new Pod IP addresses, so hardcoding hostnames or resizing servers by hand falls apart quickly.
-• **Step 2 — Surviving network failures:** Function calls that used to stay inside memory now cross the network, meaning one slow or crashed dependency triggers cascading timeouts without `readinessProbe`s, timeouts, and retries.
+• **Step 2 — Surviving network failures:** Function calls that used to stay inside memory now cross the network, meaning one slow or crashed dependency triggers cascading timeouts without client timeouts, retries with backoff, and circuit breakers.
 • **Step 3 — Releases, secrets, and observability:** Dozens of teams deploy daily with separate configs and credentials, requiring zero-downtime rollouts, encrypted workload identity, and correlated logs, metrics, and traces.
 • **Step 4 — AWS EKS tie-in:** Running microservices on **Amazon EKS** pairs Kubernetes orchestration with **EKS Pod Identity** (IAM), **AWS Secrets Manager**, and centralized **OpenTelemetry** / CloudWatch tracing instead of brittle DIY glue scripts.
 
@@ -2000,7 +2005,7 @@ Picture Kubernetes as an orchestra conductor: every microservice plays its own i
 
 • **Step 1 — Declarative Git-tracked operations:** Teams describe desired state in Git-tracked manifests (`Deployment`, `Service`, `ConfigMap`) rather than fragile deploy scripts, enabling PR reviews, `kubectl diff`, and GitOps drift repair.
 • **Step 2 — Built-in microservice primitives:** CoreDNS service discovery, load balancing, rolling updates, instant `kubectl rollout undo` rollbacks, health probes, and config mounts all come standard out of the box.
-• **Step 3 — Clean Dev and Ops contract:** Developers focus on container images, ports, and `requests`, while platform engineers wire ingress, storage classes, and node autoscaling underneath through standard CRDs.
+• **Step 3 — Clean Dev and Ops contract:** Developers focus on container images, ports, and `requests`, while platform engineers wire ingress, storage classes, and node autoscaling underneath through standard Kubernetes APIs.
 • **Step 4 — Watch-out / AWS EKS tie-in:** Fast self-service without guardrails causes noisy-neighbor outages and runaway EC2 spend, so on **Amazon EKS** pair YAML with Namespaces, RBAC, `ResourceQuota`, `NetworkPolicy`, and **EKS Pod Identity**.
 
 **Key Takeaways:**
@@ -2028,7 +2033,7 @@ A helpful way to picture Kubernetes is as a smart building manager. It replaces 
 
 - **[Role Play]** Role Play - What Features does Kubernetes provide? — [Open Mock Round](07-mock-interview-playbook.md#s07-rp01)
 
-### 01 04 How can your run Kubernetes? (`6:34`)
+### 01 04 How can you run Kubernetes? (`6:34`)
 
 **Summary:** You can run Kubernetes locally on a laptop for fast testing, self-manage on VMs for full control, or run Amazon EKS in production.
 
@@ -2193,7 +2198,7 @@ Scaling a `Deployment` is like turning up a thermostat. You change one target nu
 
 • **Step 1 — Patch desired count:** `kubectl scale deployment orders-api --replicas=16` (or an HPA tick) writes the new `spec.replicas` through `kube-apiserver` into `etcd`, and the Deployment controller updates the active `ReplicaSet`.
 • **Step 2 — Pod & EC2 node elasticity:** The `ReplicaSet` controller creates `Pending` Pods, `kube-scheduler` places them where capacity exists, and if nodes are full on **Amazon EKS**, **Karpenter** or **Cluster Autoscaler** provisions new EC2 instances.
-• **Step 3 — Graceful traffic join and drain:** Ready Pods enter `EndpointSlice`s and `kube-proxy`/ALB target groups; on scale-down, endpoint removal runs concurrently with `SIGTERM` -> `preStop` hook -> `terminationGracePeriodSeconds` so active requests finish.
+• **Step 3 — Graceful traffic join and drain:** Ready Pods enter `EndpointSlice`s and `kube-proxy`/ALB target groups; on scale-down, the `preStop` hook runs first, then `SIGTERM`, all within `terminationGracePeriodSeconds` (endpoint removal happens in parallel) so active requests finish.
 • **Step 4 — Watch-out with HPA & GitOps:** Manual `kubectl scale` edits are only temporary whenever an **HPA** manages `spec.replicas` or **Argo CD** / **Flux** auto-syncs from Git—commit baseline counts or pause auto-sync during incidents.
 
 ```bash
@@ -2216,7 +2221,7 @@ A rolling update is like changing tires on a moving bus one wheel at a time whil
 
 • **Step 1 — New template hash & `v2` ReplicaSet:** Changing the container image alters `spec.template`, generating a new `pod-template-hash` and prompting the Deployment controller to create a fresh `v2` `ReplicaSet` alongside `v1`.
 • **Step 2 — `maxSurge` and `maxUnavailable` pacing:** Using `strategy.rollingUpdate` (`25%` `maxSurge` and `25%` `maxUnavailable` by default), Kubernetes caps total extra Pods above `replicas` while throttling how many `v1` Pods may stop before `v2` turns ready.
-• **Step 3 — Health gate & `kubectl rollout undo`:** Broken `v2` Pods failing `readinessProbe` pause the rollout before killing `v1`, and because old `ReplicaSet`s stay preserved at zero (`revisionHistoryLimit: 10`), `kubectl rollout undo` reverts cleanly in seconds.
+• **Step 3 — Health gate & `kubectl rollout undo`:** Broken `v2` Pods failing `readinessProbe` stall the rollout (with default `25%` `maxUnavailable`, some `v1` Pods are already gone); after `progressDeadlineSeconds` it is marked failed but does **not** auto-rollback, so you run `kubectl rollout undo`—old `ReplicaSet`s stay preserved at zero (`revisionHistoryLimit: 10`), so it reverts cleanly in seconds.
 • **Step 4 — AWS ALB zero-downtime watch-out:** When fronted by an **AWS ALB** in `ip` target mode on **Amazon EKS**, add a `readinessProbe` plus a `preStop` sleep (`10–15s`) so `kubelet` waits for AWS target deregistration before killing `v1` sockets.
 
 ```bash
@@ -2240,14 +2245,14 @@ kubectl rollout undo deployment/orders-api
 Picture a company's steady reception extension: employees swap desks and shifts all day, yet callers always dial the same number and reach someone on duty. That's what a `Service` does for Pods.
 
 • **Step 1 — Stabilizing shifting Pod IPs:** Pods crash, autoscale, and reschedule onto different EC2 nodes with new IPs; a `Service` provides an unchanging `ClusterIP`, a CoreDNS record, and live `EndpointSlice` tracking.
-• **Step 2 — Node packet forwarding (`kube-proxy` / eBPF):** Every worker node runs `kube-proxy` (`iptables` or `IPVS` mode) or kube-proxy-less **Cilium eBPF** to translate requests hitting the `ClusterIP` straight to healthy Pod IPs.
+• **Step 2 — Node packet forwarding (`kube-proxy` / eBPF):** Every worker node runs `kube-proxy` (`iptables` by default, or the modern `nftables` mode, GA since v1.33) or kube-proxy-less **Cilium eBPF** to translate requests hitting the `ClusterIP` straight to healthy Pod IPs.
 • **Step 3 — Four core Service types + Headless:** Pick `ClusterIP` (or Headless `clusterIP: None`) internally, `NodePort` (`30000–32767`) for static node ports, `LoadBalancer` for cloud L4 traffic, and `ExternalName` for DNS `CNAME` aliases.
 • **Step 4 — AWS EKS cost watch-out:** Giving 20 HTTP microservices `type: LoadBalancer` spins up 20 billable **AWS NLBs**—keep apps `ClusterIP` and share one **AWS ALB** through `Ingress` or **Gateway API** via **AWS Load Balancer Controller**.
 
 **Key Takeaways:**
 
 - Never hardcode Pod IPs; always call a `Service` name or FQDN.
-- `kube-proxy` (`iptables`/`IPVS`) or Cilium eBPF load-balances across ready Pods.
+- `kube-proxy` (`iptables`/`nftables`) or Cilium eBPF load-balances across ready Pods.
 - Keep HTTP services `ClusterIP` behind shared Ingress or Gateway API on EKS.
 
 ### 03 01 Why do we need a Kubernetes Service? (`2:10`)
@@ -2307,7 +2312,7 @@ Picking a Service type is like choosing how to route mail: inter-office memos st
 
 ### 03 04 What is the need for Fully Qualified Domain Name (FQDN)? (`4:06`)
 
-**Summary:** A Kubernetes FQDN (`<service>.<namespace>.svc.cluster.local`) gives every Service a globally unique cluster DNS name and avoids cross-namespace collisions or lookup surprises.
+**Summary:** A Kubernetes FQDN (`<service>.<namespace>.svc.cluster.local`) gives every Service a DNS name unique within the cluster and avoids cross-namespace collisions or lookup surprises.
 
 An FQDN works like writing a complete street address with city and zip code. Saying 'Main Street' works inside your own neighborhood (`default` namespace), while mailing across town needs the full address.
 
@@ -2324,30 +2329,30 @@ An FQDN works like writing a complete street address with city and zip code. Say
 
 ### 03 05 How does a Service help with Service Discovery? (`4:28`)
 
-**Summary:** A `Service` powers discovery via automatic CoreDNS records and ready-only `EndpointSlice`s, forwarded on each node by `kube-proxy` (`iptables`/`IPVS`) or Cilium eBPF.
+**Summary:** A `Service` powers discovery via automatic CoreDNS records and ready-only `EndpointSlice`s, forwarded on each node by `kube-proxy` (`iptables`/`nftables`) or Cilium eBPF.
 
 Kubernetes service discovery works like a company speed dial wired to a live shift roster: you dial one name, and the switchboard only rings extensions whose owners are clocked in and passing health checks.
 
 • **Step 1 — Zero-setup CoreDNS registration:** Creating a `Service` immediately allocates a `ClusterIP` and publishes an `A` record (plus `SRV` records for named ports) in **CoreDNS**—no external Consul or Eureka registry needed.
 • **Step 2 — Health-filtered `EndpointSlice`s:** The EndpointSlice controller continuously watches `spec.selector` and `readinessProbe` status, distributing compact lists of healthy Pod IPs across worker nodes cleanly at large scale.
-• **Step 3 — Data plane (`iptables` vs `IPVS` vs `eBPF`):** By default `kube-proxy` writes sequential `iptables` DNAT rules; `IPVS` scales better via `O(1)` kernel hash tables and schedulers; **Cilium** in **kube-proxy-less eBPF** mode replaces `kube-proxy` altogether for faster in-kernel VIP routing.
+• **Step 3 — Data plane (`iptables` vs `nftables` vs `eBPF`):** By default `kube-proxy` writes sequential `iptables` DNAT rules; `nftables` mode (GA since v1.33) is the modern successor, while `IPVS` mode is deprecated as of v1.35; **Cilium** in **kube-proxy-less eBPF** mode replaces `kube-proxy` altogether for faster in-kernel VIP routing.
 • **Step 4 — AWS EKS cross-cluster boundary:** Built-in CoreDNS discovery stops at a single **Amazon EKS** cluster—for cross-cluster or cross-VPC discovery, pair EKS with **AWS VPC Lattice** (Gateway API) or **AWS Cloud Map**.
 
 **Key Takeaways:**
 
 - CoreDNS maps Service names to `ClusterIP`; `EndpointSlice`s track ready Pods.
-- `kube-proxy` uses `iptables` or `IPVS`, while Cilium eBPF enables kube-proxy-less routing.
+- `kube-proxy` uses `iptables` or `nftables`, while Cilium eBPF enables kube-proxy-less routing.
 - Built-in DNS is single-cluster; use AWS VPC Lattice or Cloud Map across clusters.
 
 ### 03 06 Give a Practical Example of Service Discovery (`11:42`)
 
-**Summary:** When `currency-conversion` calls `http://currency-exchange:8000`, CoreDNS resolves the `ClusterIP`, and node `kube-proxy` (`iptables`/`IPVS`) or eBPF delivers it to a ready Pod.
+**Summary:** When `currency-conversion` calls `http://currency-exchange:8000`, CoreDNS resolves the `ClusterIP`, and node `kube-proxy` (`iptables`/`nftables`) or eBPF delivers it to a ready Pod.
 
-Picture asking the office operator (`CoreDNS`) for 'Currency Exchange', getting back extension `10.96.45.20`, and having the node's phone switch (`kube-proxy`) connect you straight to whichever healthy agent is free.
+Picture asking the office operator (`CoreDNS`) for 'Currency Exchange', getting back extension `10.100.45.20`, and having the node's phone switch (`kube-proxy`) connect you straight to whichever healthy agent is free.
 
-• **Step 1 — Ready Pods populate `EndpointSlice`:** Two `currency-exchange` Pods boot at `10.244.1.12` and `10.244.2.19`; once `readinessProbe` succeeds, Kubernetes adds both IPs to the Service's `EndpointSlice` behind `ClusterIP` `10.96.45.20`.
-• **Step 2 — CoreDNS resolves and steps aside:** `currency-conversion` queries CoreDNS for `currency-exchange.default.svc.cluster.local`, receives `10.96.45.20`, and opens the TCP socket directly—CoreDNS never proxies app packets.
-• **Step 3 — Node forwarding & AWS VPC CNI:** On the caller's EC2 node, `kube-proxy` (`iptables`/`IPVS`) or **Cilium eBPF** DNATs `10.96.45.20:8000` to `10.244.2.19:8000`, and **Amazon EKS VPC CNI** routes packets natively across VPC ENIs.
+• **Step 1 — Ready Pods populate `EndpointSlice`:** Two `currency-exchange` Pods boot at `192.168.34.12` and `192.168.71.19`; once `readinessProbe` succeeds, Kubernetes adds both IPs to the Service's `EndpointSlice` behind `ClusterIP` `10.100.45.20`.
+• **Step 2 — CoreDNS resolves and steps aside:** `currency-conversion` queries CoreDNS for `currency-exchange.default.svc.cluster.local`, receives `10.100.45.20`, and opens the TCP socket directly—CoreDNS never proxies app packets.
+• **Step 3 — Node forwarding & AWS VPC CNI:** On the caller's EC2 node, `kube-proxy` (`iptables`/`nftables`) or **Cilium eBPF** DNATs `10.100.45.20:8000` to `192.168.71.19:8000`, and **Amazon EKS VPC CNI** routes packets natively across VPC ENIs.
 • **Step 4 — Debugging empty endpoints & gRPC watch-out:** Empty `EndpointSlice`s (`kubectl get endpointslices -l kubernetes.io/service-name=currency-exchange`) mean a selector typo or failing `readinessProbe`—and long-lived HTTP/2 or gRPC TCP connections stay pinned to one Pod unless using L7 load balancing.
 
 ```bash
@@ -2409,7 +2414,7 @@ Writing an `Ingress` YAML without an Ingress Controller is like sticking 'Delive
 
 • **Step 1 — Passive YAML vs active loop:** `kind: Ingress` only persists desired host and path rules in `etcd`; without a running controller, it never receives an external `ADDRESS` or routes a single packet.
 • **Step 2 — `IngressClass` binds controller to Ingress:** Setting `spec.ingressClassName: alb` matches an `IngressClass` resource in the cluster, ensuring the right controller reconciles your routes when multiple controllers coexist.
-• **Step 3 — AWS Load Balancer Controller & `TargetGroupBinding`:** On **Amazon EKS**, the **AWS Load Balancer Controller** creates/updates an **AWS ALB** listener rule and generates a `TargetGroupBinding` CRD that keeps healthy `EndpointSlice` Pod IPs registered in AWS Target Groups in `ip` mode.
+• **Step 3 — AWS Load Balancer Controller & `TargetGroupBinding`:** On **Amazon EKS**, the **AWS Load Balancer Controller** creates/updates an **AWS ALB** listener rule and creates a `TargetGroupBinding` object (a custom resource) that keeps healthy `EndpointSlice` Pod IPs registered in AWS Target Groups in `ip` mode.
 • **Step 4 — Watch-out on retired community `ingress-nginx`:** Never install the archived community `kubernetes/ingress-nginx` project (retired March 2026); on EKS use **AWS Load Balancer Controller** for managed ALBs, or actively maintained proxies like **F5 `nginxinc/kubernetes-ingress`**, **Traefik**, or **Envoy Gateway**.
 
 ```bash
@@ -2468,7 +2473,7 @@ Labels work like color-coded badges at a conference. When an organizer calls 'ev
 • **Step 1 — Dynamic controller & Service wiring:** `Deployment`s, `ReplicaSet`s, `Service`s, `PodDisruptionBudget`s, and `NetworkPolicy` rules rely on label selectors to find target Pods continuously as IPs come and go.
 • **Step 2 — Operations, canaries & AWS FinOps:** Standard labels (`app.kubernetes.io/name`, `app.kubernetes.io/version`, `team`, `env`) speed up `kubectl` filtering, isolate `v1`/`v2` Pods, and feed **AWS Split Cost Allocation Data** on **Amazon EKS**.
 • **Step 3 — Labels vs Annotations:** Keep **labels** concise (values <= 63 chars) and indexed strictly for selection; store long non-selector strings like Git commit SHAs, ALB rules, or `eks.amazonaws.com/role-arn` inside **annotations**.
-• **Step 4 — Watch-out for instant quarantine:** Never edit a selector label on a live Pod casually—changing `app` immediately detaches that Pod from its `Service` `EndpointSlice` while leaving the container running for forensic debugging.
+• **Step 4 — Watch-out for instant quarantine:** Never edit a selector label on a live Pod casually—changing `app` immediately detaches that Pod from its `Service` `EndpointSlice` and orphans it from its `ReplicaSet`, which instantly creates a replacement; the old container keeps running, useful for forensic debugging on purpose, dangerous by accident.
 
 ```bash
 # Filter Pods across all namespaces by multiple labels
@@ -2538,7 +2543,7 @@ Writing a `Service` YAML is like configuring a store phone line: `metadata.name`
 • **Step 1 — Name & `spec.type`:** `apiVersion: v1` and `kind: Service` register `currency-exchange` in CoreDNS, while `spec.type: LoadBalancer` requests an external LB (keep the default `ClusterIP` when fronted by Ingress or Gateway).
 • **Step 2 — `spec.selector` applies strict AND matching:** Listing both `app: currency-exchange` and `version: v1` targets **only** Pods carrying both labels; removing `version` lets one Service spread traffic across `v1` and `v2`.
 • **Step 3 — Port mapping (`port` vs `targetPort`):** Callers hit `port: 8000` on the Service VIP, `kube-proxy` forwards to `targetPort: 8000` (or a named container port like `http`), and `LoadBalancer`/`NodePort` also open a node port (`30000–32767`).
-• **Step 4 — AWS EKS watch-out:** On **Amazon EKS**, add **AWS Load Balancer Controller** annotations (`aws-load-balancer-type: external`, `aws-load-balancer-nlb-target-type: ip`) so `LoadBalancer` creates a fast **AWS NLB** targeting Pod IPs directly—and if `EndpointSlice` is empty, verify selector labels and `readinessProbe`s.
+• **Step 4 — AWS EKS watch-out:** On **Amazon EKS**, add **AWS Load Balancer Controller** annotations (`aws-load-balancer-type: external`, `aws-load-balancer-nlb-target-type: ip`) so `LoadBalancer` creates a fast **AWS NLB** targeting Pod IPs directly (it is internal by default, so add `aws-load-balancer-scheme: internet-facing` for public traffic)—and if `EndpointSlice` is empty, verify selector labels and `readinessProbe`s.
 
 ```yaml
 apiVersion: v1
@@ -2548,6 +2553,7 @@ metadata:
   annotations:
     service.beta.kubernetes.io/aws-load-balancer-type: external
     service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: ip
+    service.beta.kubernetes.io/aws-load-balancer-scheme: internet-facing
 spec:
   type: LoadBalancer
   selector:
@@ -2600,7 +2606,7 @@ selector:
 Declarative config is like typing a destination into a GPS instead of shouting 'turn left, go two blocks, turn right'. If a road closes (`Pod` crashes), the GPS automatically reroutes until reality matches the destination.
 
 • **Step 1 — Desired state vs imperative commands:** Imperative commands (`kubectl create`, `kubectl scale`) execute one-time actions that fail on re-runs or drift; declarative YAML defines the target end state so Kubernetes converges there safely.
-• **Step 2 — Classic `kubectl apply` 3-way merge:** Client-side `kubectl apply` compares three versions—your local YAML, the live `etcd` object, and the `kubectl.kubernetes.io/last-applied-configuration` annotation—so controller-owned fields like HPA `spec.replicas` aren't clobbered accidentally.
+• **Step 2 — Classic `kubectl apply` 3-way merge:** Client-side `kubectl apply` compares three versions—your local YAML, the live `etcd` object, and the `kubectl.kubernetes.io/last-applied-configuration` annotation—so controller-owned fields like HPA `spec.replicas` aren't clobbered—provided you omit `replicas` from your YAML.
 • **Step 3 — Modern Server-Side Apply (`--server-side`):** Server-Side Apply moves diffing into `kube-apiserver` using `managedFields` per field manager, avoiding the 262 KB annotation size cap and flagging cross-tool field conflicts explicitly.
 • **Step 4 — GitOps & AWS EKS tie-in:** Committing declarative YAML to Git lets **Argo CD** or **Flux** continuously reconcile **Amazon EKS** clusters and repair manual drift back to Git automatically.
 
@@ -2624,7 +2630,7 @@ Working declaratively is like building from stamped architectural blueprints ins
 
 • **Step 1 — Idempotent & self-healing:** Running `kubectl apply` once or ten times with identical YAML produces the exact same cluster state without `AlreadyExists` script failures, while controllers repair accidental Pod deletions.
 • **Step 2 — PR reviews & policy validation:** Every change flows through Git pull requests with peer review, `kubectl diff` previews, and admission checks (**Kyverno** / **OPA Gatekeeper**) before reaching production.
-• **Step 3 — Multi-resource rollbacks:** Unlike `kubectl rollout undo` (which only reverts Pod templates), `git revert` cleanly rolls back `Deployment`s, `ConfigMap`s, `Service`s, and `HTTPRoute`s together as one atomic unit.
+• **Step 3 — Multi-resource rollbacks:** Unlike `kubectl rollout undo` (which only reverts Pod templates), `git revert` rolls back the `Deployment`s, `ConfigMap`s, `Service`s, and `HTTPRoute`s together in one commit.
 • **Step 4 — Environment parity on AWS EKS:** Layer **Kustomize** overlays or **Helm** value files over declarative bases so `dev`, `staging`, and `prod` **Amazon EKS** clusters stay aligned—and lock down direct `kubectl edit` access in prod RBAC.
 
 **Key Takeaways:**
@@ -2639,7 +2645,7 @@ Working declaratively is like building from stamped architectural blueprints ins
 
 Namespaces work like separate suites inside one office building. Everyone shares the building's elevators and power (control plane and EC2 nodes), yet each team gets its own mailbox, keycards, and electricity cap.
 
-• **Step 1 — Built-in namespaces & scope:** Clusters initialize `default`, `kube-system` (CoreDNS, `kube-proxy`, AWS VPC CNI), `kube-public`, and `kube-node-lease`—and nearly all workload resources are namespaced, while `Node`, `PersistentVolume`, `StorageClass`, and `Namespace` are cluster-wide.
+• **Step 1 — Built-in namespaces & scope:** Clusters initialize `default`, `kube-system` (CoreDNS, `kube-proxy`, AWS VPC CNI), `kube-public`, and `kube-node-lease` (never run your apps in `kube-system`)—and nearly all workload resources are namespaced, while `Node`, `PersistentVolume`, `StorageClass`, and `Namespace` are cluster-wide.
 • **Step 2 — Naming, RBAC & resource limits:** Namespaces prevent collisions (`orders-api` in `dev` vs `prod`), bind `Role`/`RoleBinding` permissions per team, and cap CPU, memory, and PVC usage via `ResourceQuota` and `LimitRange`.
 • **Step 3 — Network & lifecycle boundaries:** `NetworkPolicy` rules target Pods within namespace scopes, and deleting one ephemeral preview namespace (`kubectl delete ns pr-42`) cleans up every resource inside it.
 • **Step 4 — Watch-out / AWS EKS soft multi-tenancy:** Namespaces offer **soft** isolation—cross-namespace traffic is open until blocked by `NetworkPolicy`, and Pods share the host Linux kernel—so for strict compliance on **Amazon EKS**, use separate EKS clusters, dedicated node groups, or **EKS on Fargate**.
@@ -2676,20 +2682,20 @@ kubectl get svc -A
 
 ### 04 09 What is the need for Gateway API? (`2:55`)
 
-**Summary:** Gateway API replaces legacy `Ingress` with role-separated `GatewayClass -> Gateway -> HTTPRoute` resources, native traffic splitting, multi-protocol support, and AWS VPC Lattice.
+**Summary:** Gateway API is the successor to `Ingress` (Ingress is frozen, not removed) with role-separated `GatewayClass -> Gateway -> HTTPRoute` resources, native traffic splitting, and multi-protocol support.
 
 If `Ingress` was one crowded whiteboard where both building ops and every app team scribbled sticky notes, **Gateway API** separates the building blueprint (`Gateway`) cleanly from individual tenant signs (`HTTPRoute`).
 
 • **Step 1 — Eliminating `Ingress` annotation sprawl:** `Ingress` modeled only basic HTTP host/path rules, forcing teams to stack non-portable controller annotations for canary weights, header rewrites, timeouts, and gRPC.
 • **Step 2 — Three-tier role separation:** Infrastructure providers define `GatewayClass`, platform teams own shared `Gateway` objects (ports, TLS keys, load balancers), and app developers manage `HTTPRoute` or `GRPCRoute` in their own namespaces.
 • **Step 3 — Native canary weights & multi-protocol:** Standard-channel `HTTPRoute`/`GRPCRoute` build in weighted traffic splits (`90`/`10`), header matching, and mirroring—while experimental `TCPRoute`, `TLSRoute`, and `UDPRoute` extend to Layer 4.
-• **Step 4 — Multi-tenancy & AWS EKS options:** `allowedRoutes` and `ReferenceGrant` make cross-namespace sharing explicit, running cleanly on **Amazon EKS** via **AWS Gateway API Controller (AWS VPC Lattice)**, **Envoy Gateway**, or **F5 NGINX Gateway Fabric**.
+• **Step 4 — Multi-tenancy & AWS EKS options:** `allowedRoutes` and `ReferenceGrant` make cross-namespace sharing explicit, running cleanly on **Amazon EKS** via **AWS Load Balancer Controller** (ALB/NLB), **Envoy Gateway**, or **NGINX Gateway Fabric**—with **AWS VPC Lattice** (AWS Gateway API Controller) reserved for service-to-service and cross-cluster traffic.
 
 **Key Takeaways:**
 
-- Replaces brittle Ingress annotations with typed, portable routing specs.
+- Succeeds frozen Ingress, swapping brittle annotations for typed, portable routing specs.
 - Splits ownership cleanly: `GatewayClass` (infra), `Gateway` (platform), `HTTPRoute` (apps).
-- Supports weighted canary splits, gRPC, and AWS VPC Lattice on Amazon EKS.
+- Supports weighted canary splits and gRPC via AWS LBC, Envoy Gateway, or NGINX on EKS.
 
 ### 04 10 Can you show a Gateway Multi tenant Traffic Routing example? (`6:04`)
 
@@ -2697,10 +2703,10 @@ If `Ingress` was one crowded whiteboard where both building ops and every app te
 
 Picture one shared airport security checkpoint (`Gateway` in `infra`) operated by airport ops, while each airline (`team-orders`, `team-billing`) controls its own boarding gate (`HTTPRoute`) and canary boarding lanes without touching TLS keys.
 
-• **Step 1 — Infra defines `GatewayClass`:** Setting `gatewayClassName: amazon-vpc-lattice` (or `nginx` / `envoy`) binds the shared `Gateway` to the chosen Gateway controller.
-• **Step 2 — Platform team owns the shared `Gateway`:** In `infra`, platform ops creates `shared-gw` holding port `443`, TLS certs, and `allowedRoutes.namespaces.from: Selector` (`gateway-access: "true"`)—sharing one AWS LB while locking TLS keys away from app teams.
+• **Step 1 — Infra defines `GatewayClass`:** Setting `gatewayClassName: nginx` (or an internet-facing **AWS Load Balancer Controller** / `envoy` class) binds the shared `Gateway` to the chosen Gateway controller.
+• **Step 2 — Platform team owns the shared `Gateway`:** In `infra`, platform ops creates `shared-gw` holding port `443`, TLS termination (`certificateRefs: orders-tls`), and `allowedRoutes.namespaces.from: Selector`—so each team namespace must carry the `gateway-access: "true"` label—sharing one AWS LB while locking TLS keys away from app teams.
 • **Step 3 — App team owns `HTTPRoute` & canary weights:** `team-orders` creates an `HTTPRoute` in its own namespace pointing `parentRefs` -> `shared-gw` in `infra`, using typed `weight: 90` / `weight: 10` across `orders-svc-v1` and `orders-svc-v2`.
-• **Step 4 — Cross-namespace safety & AWS VPC Lattice:** Routing an `HTTPRoute` to a backend `Service` in **another** namespace requires an explicit `ReferenceGrant` there—and with the **AWS Gateway API Controller**, **AWS VPC Lattice** routes `HTTPRoute`s across multiple **Amazon EKS** clusters and VPCs.
+• **Step 4 — Cross-namespace safety & AWS side note:** Routing an `HTTPRoute` to a backend `Service` in **another** namespace requires an explicit `ReferenceGrant` there—and for internal service-to-service traffic (not public ingress), the **AWS Gateway API Controller** can map `HTTPRoute`s onto **AWS VPC Lattice** across multiple **Amazon EKS** clusters and VPCs.
 
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1
@@ -2709,11 +2715,15 @@ metadata:
   name: shared-gw
   namespace: infra
 spec:
-  gatewayClassName: amazon-vpc-lattice
+  gatewayClassName: nginx
   listeners:
     - name: https
       protocol: HTTPS
       port: 443
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: orders-tls
       allowedRoutes:
         namespaces:
           from: Selector
@@ -2744,7 +2754,7 @@ spec:
 
 - One shared `Gateway` in `infra` cuts AWS LB costs while teams own `HTTPRoute`s.
 - `allowedRoutes` limits attachment; `ReferenceGrant` permits cross-namespace backends.
-- `HTTPRoute` handles `90`/`10` canary weights natively and integrates with AWS VPC Lattice.
+- `HTTPRoute` handles `90`/`10` canary weights natively; VPC Lattice suits service-to-service only.
 
 ### 04 11 How is Gateway different from Ingress? (`2:13`)
 
@@ -2755,13 +2765,13 @@ Upgrading from `Ingress` to Gateway API is like moving from one crowded switchbo
 • **Step 1 — Role separation vs single object:** `Ingress` mixes LB config, TLS secrets, and app URL rules in one namespace-bound file; Gateway API separates `GatewayClass` (infra), `Gateway` (platform), and `HTTPRoute` / `GRPCRoute` (apps) across namespaces.
 • **Step 2 — Typed features vs controller annotations:** Canary `weight` splits (`90`/`10`), header/method matching, request mirroring, and redirects are standard typed API fields rather than brittle vendor annotations (like retired `nginx.ingress.kubernetes.io/*`).
 • **Step 3 — Multi-protocol & safe sharing:** `Ingress` is HTTP/S only, whereas Gateway API supports `GRPCRoute` plus experimental `TCPRoute`/`TLSRoute`/`UDPRoute`, guarded cleanly by `allowedRoutes` and `ReferenceGrant`.
-• **Step 4 — Diagnostics & AWS EKS migration:** Rich `status.conditions` (`Accepted`, `ResolvedRefs`) pinpoint broken refs fast, and on **Amazon EKS** you can run **AWS Gateway API Controller (VPC Lattice)**, **Envoy Gateway**, or **F5 NGINX Gateway Fabric** alongside existing **AWS ALB** Ingresses.
+• **Step 4 — Diagnostics & AWS EKS migration:** Rich `status.conditions` (`Accepted`, `ResolvedRefs`) pinpoint broken refs fast, and on **Amazon EKS** you can run **AWS Load Balancer Controller** (ALB/NLB), **Envoy Gateway**, or **NGINX Gateway Fabric** alongside existing **AWS ALB** Ingresses—using **AWS VPC Lattice** for service-to-service and cross-cluster traffic.
 
 **Key Takeaways:**
 
 - `Ingress` is frozen and annotation-heavy; Gateway API splits infra from app routes.
 - Typed `HTTPRoute` canary weights and header rules prevent controller lock-in.
-- Clear `status.conditions` and AWS VPC Lattice simplify EKS multi-cluster routing.
+- Clear `status.conditions` speed debugging; VPC Lattice covers EKS service-to-service routing.
 
 ### 04 12 What are the scaling options in Kubernetes? (`4:37`)
 
@@ -2810,6 +2820,10 @@ spec:
     - type: Resource
       resource:
         name: cpu
+        target: { type: Utilization, averageUtilization: 50 }
+    - type: Resource
+      resource:
+        name: memory
         target: { type: Utilization, averageUtilization: 50 }
 ```
 
@@ -2997,7 +3011,7 @@ kubectl describe pvc postgres-data
 
 Think of a container's own disk like a personal scratchpad that gets shredded if the worker blinks, while a Volume is a shared desk drawer inside the pod's cubicle. Even if one container crashes and restarts on that node, the drawer stays intact and teammates can open it too.
 
-• **Step 1 — Survive container crashes (`emptyDir` vs. PVs):** When a container crashes and restarts on the same `hostNode`, an `emptyDir` volume preserves its files—yet pod deletion wipes `emptyDir`, so data outliving the pod must use a **PVC**-backed persistent PV.
+• **Step 1 — Survive container crashes (`emptyDir` vs. PVs):** When a container crashes and restarts on the same node, an `emptyDir` volume preserves its files—yet pod deletion wipes `emptyDir`, so data outliving the pod must use a **PVC**-backed persistent PV.
 • **Step 2 — Share across containers:** Init containers (fetching schemas or config bundles) and sidecars (like Fluent Bit log shippers or Envoy proxies) read and write the exact same `volumeMounts` path alongside your main container.
 • **Step 3 — Inject configs safely:** Mount **ConfigMaps** and **Secrets** (stored in node RAM via `tmpfs`) with `readOnly: true` so apps cannot alter certs or configs—and avoid `subPath` unless you accept losing live file refreshes.
 • **Step 4 — AWS EKS guardrails:** On **Amazon EKS**, set `emptyDir.sizeLimit` so noisy scratch logs cannot fill your EC2 node's root disk and trigger eviction, while keeping durable app state on **Amazon EBS** or **EFS** PVCs.
@@ -3020,7 +3034,7 @@ volumeMounts:
 
 **Key Takeaways:**
 
-- emptyDir survives container crashes on the same hostNode but vanishes on pod delete.
+- emptyDir survives container crashes on the same node but vanishes on pod delete.
 - Init containers, main containers, and sidecars share files through pod Volumes.
 - Set readOnly: true on config mounts and sizeLimit on emptyDir scratch space.
 
@@ -3030,7 +3044,7 @@ volumeMounts:
 
 You wouldn't write your passport details on a sticky note or lock daily scratch paper in a bank vault. Picking a Kubernetes volume works the same way—you match the volume type to how long files survive, who reads them, and how updates arrive.
 
-• **Step 1 — Short-lived scratch (`emptyDir`):** Created on the worker node when a pod starts, `emptyDir` survives container restarts on that same `hostNode` yet vanishes permanently on pod deletion (set `medium: Memory` for `tmpfs` and `sizeLimit` for node safety).
+• **Step 1 — Short-lived scratch (`emptyDir`):** Created on the worker node when a pod starts, `emptyDir` survives container restarts on that same node yet vanishes permanently on pod deletion (set `medium: Memory` for `tmpfs` and `sizeLimit` for node safety).
 • **Step 2 — Settings & secret traps (`configMap`, `secret`, `projected`):** Default `Secret` objects are only **`base64`-encoded—not encrypted**—so turn on **AWS KMS** etcd encryption or mount live secrets from **AWS Secrets Manager** via the **Secrets Store CSI Driver**, and remember `subPath` disables automatic reload.
 • **Step 3 — Node mounts (`hostPath` warning):** `hostPath` exposes a raw node directory directly to a container—save it strictly for trusted node DaemonSets (like log collectors) since Pod Security `Baseline` and `Restricted` reject it.
 • **Step 4 — Durable AWS EKS storage (`persistentVolumeClaim`):** Pods claim portable durable disks via a **PVC**, mapped on **Amazon EKS** to the **Amazon EBS CSI driver** for single-node `gp3` disks or **Amazon EFS CSI** for multi-pod `ReadWriteMany` shares.
@@ -3050,7 +3064,7 @@ volumes:
 
 **Key Takeaways:**
 
-- emptyDir survives container restarts on one hostNode yet deletes when the pod deletes.
+- emptyDir survives container restarts on the same node yet deletes when the pod deletes.
 - Secret base64 is not encryption; pair AWS KMS etcd encryption with Secrets Manager CSI.
 - Use PVCs backed by Amazon EBS or EFS and avoid hostPath for normal workloads.
 
@@ -3079,6 +3093,13 @@ spec:
   csi:
     driver: ebs.csi.aws.com
     volumeHandle: vol-0abc123def456
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: topology.kubernetes.io/zone
+              operator: In
+              values: ["us-east-1a"]
 ```
 
 **Key Takeaways:**
@@ -3156,7 +3177,7 @@ If a PVC is a storage voucher, a **StorageClass** is the automated storage build
 • **Step 1 — Wire CSI provisioner & AWS flags:** `provisioner` picks the driver (`ebs.csi.aws.com` or `efs.csi.aws.com` on **Amazon EKS**), while `parameters` tune disk type (`gp3`), IOPS, throughput, and **AWS KMS** encryption (`encrypted: "true"`, `kmsKeyId`).
 • **Step 2 — Control AZ binding & cleanup:** `volumeBindingMode: WaitForFirstConsumer` prevents AWS EBS AZ-mismatch `FailedScheduling` failures by waiting for pod placement, while `reclaimPolicy` governs whether PVC deletion triggers `Delete` or `Retain` on the cloud volume.
 • **Step 3 — Online resize & immutability gotcha:** Set `allowVolumeExpansion: true` to let teams resize volumes in place—and remember `provisioner`, `parameters`, and `reclaimPolicy` are **immutable**, so create a new `StorageClass` rather than editing an existing one.
-• **Step 4 — Default class on Amazon EKS:** Annotate one class with `is-default-class: "true"` for PVCs omitting `storageClassName`—on EKS, teams commonly switch the default annotation from legacy `gp2` to a `WaitForFirstConsumer` `gp3-enc` class.
+• **Step 4 — Default class on Amazon EKS:** Annotate one class with `is-default-class: "true"` for PVCs omitting `storageClassName`—on EKS 1.30+ clusters, `gp2` is no longer annotated default, so no default exists until you annotate your own `WaitForFirstConsumer` `gp3-enc` class—otherwise such PVCs stay `Pending`.
 
 ```bash
 kubectl get sc
@@ -3203,7 +3224,7 @@ Think of Deployment pods like yellow taxi cabs—any random cab grabs the next f
 • **Step 1 — Fixed ordinals & personal PVCs:** Deployments share one PVC definition (causing `ReadWriteOnce` `Multi-Attach` failures on **Amazon EBS**), whereas StatefulSets assign ordinals (`0`, `1`, `2`) and stamp one dedicated PVC per broker (`data-kafka-0`, `data-kafka-1`) via `volumeClaimTemplates`.
 • **Step 2 — Predictable per-broker DNS:** Paired with a **headless Service** (`clusterIP: None`), every broker receives a permanent hostname—`kafka-0.kafka-hl.messaging.svc.cluster.local`—so clients, ISR replicas, and KRaft controllers always reach exact partition leaders.
 • **Step 3 — Ordinal guarantees & canary rollouts:** `OrderedReady` (default) boots `0 -> 1 -> 2` and tears down/updates in reverse (`2 -> 1 -> 0`) to protect quorum (vs. `Parallel` launching all at once); use `RollingUpdate` `partition: 2` to canary-test `kafka-2` first, or `OnDelete` for manual updates.
-• **Step 4 — Safe PVC retention & AWS EKS tie-in:** Scaling down or deleting a StatefulSet **does not auto-delete PVCs** by default so broker logs survive mistakes, and on **Amazon EKS** teams pair multi-AZ `gp3` storage with the **Strimzi** operator.
+• **Step 4 — Safe PVC retention & AWS EKS tie-in:** Scaling down or deleting a StatefulSet **does not auto-delete PVCs** by default so broker logs survive mistakes, and on **Amazon EKS** teams spread brokers across AZs—each with its own single-AZ `gp3` EBS volume—using the **Strimzi** operator.
 
 ```bash
 kubectl get sts,pod,pvc -l app=kafka -o wide
@@ -3381,7 +3402,7 @@ If engineers wear their own employee badges to enter a building, a **ServiceAcco
 ```bash
 spec:
   serviceAccountName: order-reader
-  automountServiceAccountToken: false
+  # automountServiceAccountToken: false  # only for pods that never call the API
 ```
 
 **Key Takeaways:**
@@ -3390,7 +3411,7 @@ spec:
 - Modern Kubernetes injects short-lived, auto-rotating projected JWT tokens automatically.
 - Prefer EKS Pod Identity (or IRSA) for passwordless IAM credentials on Amazon EKS.
 
-### 06 03 Practical Example? RBAC with Service Account (`6:03`)
+### 06 03 Practical Example: RBAC with Service Account (`6:03`)
 
 **Summary:** Namespaced RBAC pairs a `ServiceAccount`, a least-privilege `Role` (`get`/`list`/`watch`), and a `RoleBinding`—verified afterward using `kubectl auth can-i`.
 
@@ -3524,14 +3545,14 @@ spec:
 
 ### 06 06 Give a Practical Example of Network Policy (`3:52`)
 
-**Summary:** A tiered `NetworkPolicy` locks down inbound traffic (`podSelector: {}`), opens `frontend -> backend` (`8080`) and `backend -> db` (`5432`), and permits DNS port 53 on egress.
+**Summary:** A tiered `NetworkPolicy` locks down inbound traffic (`podSelector: {}`), opens `frontend -> backend` (`8080`) and `backend -> db` (`5432`), and a default-deny egress policy re-allows only DNS port 53 plus those same two tier hops.
 
 Building tiered NetworkPolicies works like running a VIP guest list: first lock every door (`default-deny-ingress`), then hand out two exact passes—web pods reach the API on `8080`, and API pods reach Postgres on `5432`. Direct web-to-database shortcuts get dropped immediately.
 
 • **Step 1 — Default-deny baseline (`podSelector: {}`):** An empty `podSelector: {}` selects every pod in `shop`, blocking all inbound traffic by default when `policyTypes: ["Ingress"]` has no allow rules.
 • **Step 2 — Open exact tier-to-tier paths:** `allow-fe-to-be` admits TCP `8080` only from `tier: frontend` to `tier: backend`, while `allow-be-to-db` admits TCP `5432` only from `tier: backend` to `tier: db`.
-• **Step 3 — Remember DNS port 53 & Ingress traffic:** If you also lock `Egress`, always allow **UDP and TCP port `53`** to `k8s-app: kube-dns` in `kube-system` so CoreDNS works—and add an ingress rule so your **AWS ALB** target traffic reaches `frontend`.
-• **Step 4 — AWS VPC CNI (`eBPF`) & verification:** Enable **AWS VPC CNI Network Policy** on **Amazon EKS** so kernel **eBPF** enforces rules at line rate, then verify with `kubectl exec` (`nc -vz` succeeds from `backend`, times out from `frontend`).
+• **Step 3 — Remember DNS port 53 & Ingress traffic:** Selecting all pods with `policyTypes: ["Egress"]` turns on default-deny egress, so re-allow **UDP and TCP port `53`** to `k8s-app: kube-dns` in `kube-system` so CoreDNS works, plus egress `frontend -> backend:8080` and `backend -> db:5432` (otherwise the ingress allows never get used)—and add an ingress rule so your **AWS ALB** target traffic reaches `frontend`.
+• **Step 4 — AWS VPC CNI (`eBPF`) & verification:** Enable **AWS VPC CNI Network Policy** on **Amazon EKS** so kernel **eBPF** enforces rules at line rate, then verify with `kubectl exec` (`nc -vz db 5432` succeeds from `backend`, times out from `frontend`).
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -3583,6 +3604,7 @@ metadata:
   name: allow-dns-egress
   namespace: shop
 spec:
+  # Selecting all pods for Egress = default-deny egress; re-allow DNS + tier hops
   podSelector: {}
   policyTypes: ["Egress"]
   egress:
@@ -3596,12 +3618,46 @@ spec:
           port: 53
         - protocol: TCP
           port: 53
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-fe-egress-to-be
+  namespace: shop
+spec:
+  podSelector:
+    matchLabels: { tier: frontend }
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { tier: backend }
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-be-egress-to-db
+  namespace: shop
+spec:
+  podSelector:
+    matchLabels: { tier: backend }
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { tier: db }
+      ports:
+        - protocol: TCP
+          port: 5432
 ```
 
 **Key Takeaways:**
 
 - Start with podSelector: {} default-deny, then layer additive tier allow rules.
-- Always allow UDP and TCP port 53 to kube-dns whenever restricting egress.
+- When restricting egress, allow UDP/TCP 53 to kube-dns plus matching egress for each tier hop.
 - Enable AWS VPC CNI eBPF Network Policy on EKS and test connectivity with nc.
 
 ### 06 07 When do you use Pod Security Admission? (`3:03`)
@@ -3618,7 +3674,7 @@ Think of **Pod Security Admission (PSA)** as the automated bouncer at each names
 ```bash
 kubectl label ns payments \
   pod-security.kubernetes.io/enforce=restricted \
-  pod-security.kubernetes.io/enforce-version=v1.30 \
+  pod-security.kubernetes.io/enforce-version=v1.33 \
   pod-security.kubernetes.io/warn=restricted
 ```
 
@@ -3637,7 +3693,7 @@ Picture a restaurant health code: **Pod Security Standards (PSS)** is the writte
 • **Step 1 — The three PSS profiles:** `Privileged` allows everything (infra only); `Baseline` blocks host escapes (`privileged: true`, `hostNetwork`, `hostPID`, `hostPath`); `Restricted` additionally enforces `runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `capabilities.drop: ["ALL"]`, and `seccompProfile: RuntimeDefault`.
 • **Step 2 — PSA namespace modes (`enforce`, `audit`, `warn`):** `enforce` rejects non-compliant Pods at admission, `audit` logs policy violations to API audit logs, and `warn` prints CLI warnings—evaluated on new Pods only, never killing already-running Pods.
 • **Step 3 — The Deployment admission gotcha:** `enforce` blocks **Pods** rather than Deployments, so `kubectl apply` on a bad Deployment can return `OK` while its `ReplicaSet` fails to create Pods (`kubectl describe rs` reveals why)—always keep `warn` on too!
-• **Step 4 — Version pinning on Amazon EKS:** Always set explicit `-version` labels like `v1.30` instead of `latest` so an **Amazon EKS** minor Kubernetes upgrade never tightens `Restricted` rules unexpectedly mid-release.
+• **Step 4 — Version pinning on Amazon EKS:** Always set explicit `-version` labels like `v1.33` instead of `latest` so an **Amazon EKS** minor Kubernetes upgrade never tightens `Restricted` rules unexpectedly mid-release.
 
 ```yaml
 apiVersion: v1
@@ -3646,7 +3702,7 @@ metadata:
   name: payments
   labels:
     pod-security.kubernetes.io/enforce: restricted
-    pod-security.kubernetes.io/enforce-version: v1.30
+    pod-security.kubernetes.io/enforce-version: v1.33  # pin to your cluster version
     pod-security.kubernetes.io/audit: restricted
     pod-security.kubernetes.io/warn: restricted
 ```
@@ -3804,7 +3860,7 @@ Think of `nodeSelector` as a plain yes/no checkbox—'give me a high-memory node
 nodeSelector:
   node-type: high-mem
 
-# Equivalent expressive affinity (adds soft preference/OR/NotIn support):
+# Softer, more flexible version (prefers, doesn't require):
 affinity:
   nodeAffinity:
     preferredDuringSchedulingIgnoredDuringExecution:
@@ -3939,14 +3995,14 @@ Think of choosing an apartment: node affinity is picking a building with an elev
 
 Think of a taint as a VIP velvet rope on a node, and a toleration as the matching VIP pass on a pod. Any pod without that pass gets steered elsewhere so specialized nodes stay clean.
 
-• **Step 1 — Repel workloads with node taints:** You attach `key=value:Effect` to nodes—like reserving expensive GPU machines, isolating **EC2 Spot** pools, or cordoning off a degraded host.
-• **Step 2 — Contrast all three taint effects cleanly:** `NoSchedule` blocks new pods lacking a matching toleration; `PreferNoSchedule` asks the scheduler to avoid the node unless space runs out; and `NoExecute` blocks new pods *plus* immediately evicts running ones without the toleration (unless delayed by `tolerationSeconds`).
+• **Step 1 — Repel workloads with node taints:** You attach `key=value:Effect` to nodes—like reserving expensive GPU machines, isolating **EC2 Spot** pools, or cordoning off a degraded host. kubeadm control-plane nodes carry `node-role.kubernetes.io/control-plane:NoSchedule` (on EKS the control plane is hidden from you).
+• **Step 2 — Contrast all three taint effects cleanly:** `NoSchedule` blocks new pods lacking a matching toleration; `PreferNoSchedule` asks the scheduler to avoid the node unless space runs out; and `NoExecute` blocks new pods *plus* immediately evicts running ones without a matching toleration—pods that tolerate it stay forever, or only for `tolerationSeconds` if set.
 • **Step 3 — Dodge the classic toleration trap:** Adding a toleration only *allows* a pod onto a tainted node—it never *forces* it there! To guarantee a workload lands exclusively on that node pool, combine the toleration with a `required` `nodeAffinity` rule.
 • **Step 4 — AWS EKS reality & system DaemonSets:** On **Amazon EKS**, teams taint dedicated GPU or Spot node groups while critical DaemonSets like `aws-node` (AWS VPC CNI) and `kube-proxy` carry `Exists` tolerations so networking keeps running on every node.
 
 **Key Takeaways:**
 
-- Contrast NoSchedule, PreferNoSchedule, and NoExecute (with optional eviction grace via tolerationSeconds).
+- Contrast NoSchedule, PreferNoSchedule, and NoExecute (tolerating pods stay, or leave after tolerationSeconds).
 - Tolerations only permit tainted nodes; pair with required nodeAffinity to force placement.
 - AWS EKS DaemonSets like aws-node and kube-proxy tolerate taints so nodes stay healthy.
 
@@ -3958,14 +4014,15 @@ Imagine putting a "GPU Jobs Only" lock on an expensive server and handing the ma
 
 • **Step 1 — Apply or remove the node taint:** Run `kubectl taint nodes gpu-node-1 gpu=true:NoSchedule` (or define taints on an **Amazon EKS** Managed Node Group or **Karpenter** `NodePool`), and append a trailing `-` to remove that taint later.
 • **Step 2 — Match with `Equal` or `Exists` tolerations:** Use `operator: "Equal"` to require an exact `key`, `value`, and `effect`, or `operator: "Exists"` (with no `value`) to match any taint using that key—or omit `key` with `Exists` to tolerate everything.
-• **Step 3 — Control live evictions with `NoExecute` and `tolerationSeconds`:** Unlike `NoSchedule` and `PreferNoSchedule`, a `NoExecute` taint evicts already-running pods right away unless they specify `tolerationSeconds` (say `300`) to finish work gracefully before termination.
+• **Step 3 — Control live evictions with `NoExecute` and `tolerationSeconds`:** Unlike `NoSchedule` and `PreferNoSchedule`, a `NoExecute` taint evicts already-running pods without a matching toleration right away; pods that tolerate it stay forever, or only for `tolerationSeconds` (say `300`) if set.
 • **Step 4 — Force exclusive EKS placement & check system pods:** Because a toleration merely *permits* `gpu-node-1` (the ML pod could still land on cheap web nodes), add `required` `nodeAffinity` as shown below—while EKS DaemonSets (`aws-node`, `kube-proxy`) keep `Exists` tolerations to run everywhere.
 
 ```bash
 # Taint (remove with trailing '-') and label the node:
 kubectl taint nodes gpu-node-1 gpu=true:NoSchedule
 kubectl label nodes gpu-node-1 gpu=true
-kubectl taint nodes gpu-node-1 gpu=true:NoSchedule-
+# Remove later (trailing '-'); don't run right after tainting:
+# kubectl taint nodes gpu-node-1 gpu=true:NoSchedule-
 
 # Permit tainted node AND force placement exclusively onto GPU nodes:
 spec:
@@ -3987,7 +4044,7 @@ spec:
 **Key Takeaways:**
 
 - Use Equal for exact key-value matches or Exists to tolerate any value.
-- NoExecute evicts running pods immediately unless tolerationSeconds grants a grace window.
+- NoExecute evicts non-tolerating pods immediately; tolerating pods stay, or leave after tolerationSeconds.
 - Pair tolerations with required nodeAffinity to dedicate EKS GPU pools exclusively.
 
 ### 07 11 What is a Pod Disruption Budget? (`4:07`)
@@ -3999,7 +4056,7 @@ Think of a PodDisruptionBudget (PDB) like a firehouse rule saying you can never 
 • **Step 1 — Voluntary vs. involuntary disruptions:** PDBs guard against *voluntary* evictions—`kubectl drain`, **Amazon EKS Managed Node Group** rolling upgrades, and **Karpenter** consolidation—whereas *involuntary* crashes (EC2 hardware loss, OOMKill, kernel panic) bypass PDBs entirely.
 • **Step 2 — Set `minAvailable` OR `maxUnavailable`:** Pick either `minAvailable` (healthy pods that must stay up, like `2` or `50%`) or `maxUnavailable` (how many can go down at once, like `1` or `25%`)—never specify both in the same PDB.
 • **Step 3 — How `kubectl drain` and EKS upgrades respect PDBs:** During an upgrade, the Eviction API checks `disruptionsAllowed`. If evicting another pod would break the budget, eviction returns `429` and waits politely until replacement pods pass readiness on fresh nodes.
-• **Step 4 — Production gotcha (deadlocked node upgrades!):** Never set `minAvailable: 100%`, `maxUnavailable: 0`, or `minAvailable: 1` on a single-replica Deployment—zero allowed disruptions hang `kubectl drain` and EKS node group upgrades indefinitely until an admin deletes or relaxes the PDB.
+• **Step 4 — Production gotcha (deadlocked node upgrades!):** Never set `minAvailable: 100%`, `maxUnavailable: 0`, or `minAvailable: 1` on a single-replica Deployment—zero allowed disruptions make plain `kubectl drain` retry indefinitely, while EKS Managed Node Group upgrades fail with `PodEvictionFailure` after about 15 minutes, until an admin relaxes the PDB.
 
 ```yaml
 apiVersion: policy/v1
@@ -4017,7 +4074,7 @@ spec:
 
 - PDBs protect voluntary drains and EKS upgrades, not sudden EC2 hardware crashes.
 - Define either minAvailable or maxUnavailable, never both on the same PDB.
-- Setting minAvailable to 100% or maxUnavailable to 0 blocks EKS upgrades indefinitely.
+- minAvailable 100% or maxUnavailable 0 hangs kubectl drain and fails EKS upgrades (PodEvictionFailure).
 
 ### 07 12 Cordon vs Drain (`2:19`)
 
@@ -4051,7 +4108,7 @@ Think of pod troubleshooting like checking why a car won't start: first verify i
 
 • **Step 1 — Diagnose `Pending` via Events:** Run `kubectl describe pod <pod>` first—`Pending` usually points to tight CPU/memory, taint or affinity mismatches, or an unbound **Amazon EBS** PVC stuck on `WaitForFirstConsumer` or an Availability Zone mismatch.
 • **Step 2 — Fix `ImagePullBackOff` and `CreateContainerConfigError`:** Image pull errors signal a bad tag, missing `imagePullSecrets`, or missing **Amazon ECR** pull permissions on the EC2 node role, while `CreateContainerConfigError` means a referenced ConfigMap, Secret, or key does not exist.
-• **Step 3 — Inspect `CrashLoopBackOff` and exit codes cleanly:** Look for exit code `137` (`OOMKilled`) or `1` (app error) in `describe`, fetch the crashed container's output with `kubectl logs <pod> --previous`, and stream live logs separately with `kubectl logs -f <pod>` (never combine `-f` and `--previous`).
+• **Step 3 — Inspect `CrashLoopBackOff` and exit codes cleanly:** Look for exit code `137` (`OOMKilled`) or `1` (app error) in `describe`, fetch the crashed container's output with `kubectl logs <pod> --previous`—`OOMKilled` (`137`) means raise the memory limit, while exit `1` means read the `--previous` logs for the app error.
 • **Step 4 — Debug distroless images & EKS node networking:** When a slim image lacks a shell, attach an ephemeral container using `kubectl debug -it <pod> --image=busybox --target=<container>`, and check `kubectl get events --sort-by=.lastTimestamp` or AWS VPC CNI `aws-node` logs if pods stall in `ContainerCreating`.
 
 ```bash
@@ -4059,9 +4116,9 @@ kubectl get pods -o wide
 kubectl describe pod <pod>
 kubectl get events --sort-by=.lastTimestamp
 
-# Crashed container logs (never combine --previous with -f):
+# Read exit reason: OOMKilled (137) -> raise memory limit; exit 1 -> read --previous logs
 kubectl logs <pod> --previous
-# Stream live container logs separately:
+# Stream live container logs:
 kubectl logs -f <pod>
 
 # Attach ephemeral debugger to a running pod:
@@ -4071,7 +4128,7 @@ kubectl debug -it <pod> --image=busybox --target=<container>
 **Key Takeaways:**
 
 - Check kubectl describe pod Events first for Pending, ECR, or PVC errors.
-- Keep kubectl logs --previous and kubectl logs -f as separate commands.
+- Read the exit reason: OOMKilled (137) → raise memory limit; exit 1 → read --previous logs.
 - Use kubectl debug to inspect minimal or distroless containers lacking a shell.
 
 ### 08 Kubernetes Observability (`1:07`)
@@ -4083,7 +4140,7 @@ Imagine running a busy airport without flight boards, security cameras, or bagga
 • **Step 1 — Connect the three telemetry pillars:** Pair **metrics** (time-series gauges for known alerts), **logs** (structured event records), and **distributed traces** (hop-by-hop request timelines linked across services with a shared `trace_id`).
 • **Step 2 — Compare pull vs. push collection pipelines:** **Prometheus** periodically *pulls* (`/metrics`) from discovered pods, while **OpenTelemetry (OTel)** Collectors—run as **DaemonSet** node agents and **Deployment** gateways—standardize *push* pipelines (`Receivers -> Processors -> Exporters`).
 • **Step 3 — Protect traffic & monitor every EC2 worker:** Kubernetes **probes** (`startupProbe`, `readinessProbe`, `livenessProbe`) keep unready pods out of Service Endpoints, while DaemonSets place Fluent Bit or OTel agents automatically onto every node.
-• **Step 4 — Wire into AWS EKS cleanly:** Deploy **AWS Distro for OpenTelemetry (ADOT)** as an EKS add-on to ship OTLP telemetry straight to **AWS Managed Service for Prometheus**, **Amazon CloudWatch**, **AWS X-Ray**, and **Amazon Managed Grafana** with zero vendor lock-in.
+• **Step 4 — Wire into AWS EKS cleanly:** Deploy **AWS Distro for OpenTelemetry (ADOT)** as an EKS add-on to ship OTLP telemetry straight to **Amazon Managed Service for Prometheus (AMP)**, **Amazon CloudWatch**, **AWS X-Ray**, and **Amazon Managed Grafana**—OTLP keeps your instrumentation portable even when the backend is AWS-native.
 
 **Key Takeaways:**
 
@@ -4117,7 +4174,7 @@ Think of monitoring as a smoke alarm, and observability as a full security camer
 • **Step 1 — Unite the three pillars around questions:** **Metrics** reveal *that* checkout p99 jumped at 2:00 PM, **distributed traces** pinpoint *which* microservice call stalled, and **structured JSON logs** record *why* (such as a specific database deadlock).
 • **Step 2 — Correlate everything with a `trace_id`:** Propagate W3C `traceparent` headers between pods and inject `trace_id` into both JSON logs and metric exemplars so you jump from a red Grafana chart straight to the slow span and matching log line.
 • **Step 3 — Slice high-cardinality fields live:** Because you attach rich attributes (release SHA, tenant tier, pod name, AWS Availability Zone), engineers debug brand-new failure modes interactively without shipping extra debug code.
-• **Step 4 — Concrete AWS EKS setup:** Instrument services with **OpenTelemetry** (or **ADOT**) so correlated telemetry lands cleanly in **AWS X-Ray**, **Amazon CloudWatch**, **AWS Managed Service for Prometheus**, and **Amazon Managed Grafana**, slashing Mean Time to Resolution.
+• **Step 4 — Concrete AWS EKS setup:** Instrument services with **OpenTelemetry** (or **ADOT**) so correlated telemetry lands cleanly in **AWS X-Ray**, **Amazon CloudWatch**, **Amazon Managed Service for Prometheus (AMP)**, and **Amazon Managed Grafana**, slashing Mean Time to Resolution.
 
 **Key Takeaways:**
 
@@ -4133,8 +4190,8 @@ Here is the cleanest way to frame them together: monitoring is a smoke detector 
 
 • **Step 1 — Monitoring covers known unknowns:** You define thresholds upfront—"alert if 5xx exceeds 1%" or "alert when node memory tops 85%"—using **Prometheus** scrape rules or **Amazon CloudWatch** Alarms for fast detection and SLO tracking.
 • **Step 2 — Observability covers unknown unknowns:** When a new deploy slows down only one checkout path in `us-east-1a`, you explore high-cardinality dimensions (`release`, `az`, `customer_tier`) interactively without redeploying debug logs.
-• **Step 3 — Collection & correlation mechanics:** Monitoring relies heavily on pull-scraped numeric counters, whereas observability adds push-based OTLP trace spans and `trace_id`-tagged logs so you connect *when* trouble started directly to *why* it happened.
-• **Step 4 — Run both together on Amazon EKS:** Let **AWS Managed Service for Prometheus** Alertmanager or **CloudWatch** wake you up quickly, then follow the `trace_id` inside **ADOT**-fed **AWS X-Ray**, CloudWatch Logs, or Grafana Tempo to isolate the broken hop.
+• **Step 3 — Predefined vs. new questions:** Monitoring answers questions you defined in advance (dashboards, alert rules), whereas observability lets you ask new ones by correlating metrics, trace spans, and `trace_id`-tagged logs so you connect *when* trouble started directly to *why* it happened.
+• **Step 4 — Run both together on Amazon EKS:** Let **Amazon Managed Service for Prometheus (AMP)** Alertmanager or **CloudWatch** wake you up quickly, then follow the `trace_id` inside **ADOT**-fed **AWS X-Ray**, CloudWatch Logs, or Grafana Tempo to isolate the broken hop.
 
 **Key Takeaways:**
 
@@ -4151,10 +4208,12 @@ Think of OpenTelemetry (OTel) like USB-C for telemetry: instead of maintaining d
 • **Step 1 — Instrument once with unified SDKs & OTLP:** OTel gives Go, Java, Python, Node.js, and .NET apps standard APIs and zero-code auto-instrumentation that emit traces, metrics, and logs over **OTLP** with shared `trace_id` and `span_id` correlation.
 • **Step 2 — Understand the Collector pipeline (`Receivers -> Processors -> Exporters`):** **Receivers** accept OTLP or scrape `/metrics`, **Processors** cap memory, scrub PII, enrich metadata, and batch records, and **Exporters** fan out to multiple destinations.
 • **Step 3 — Avoid vendor lock-in cleanly:** You can dual-write or swap observability backends (say moving from self-hosted Jaeger to managed services) purely by editing the Collector YAML—zero application code edits or redeploys.
-• **Step 4 — Ship AWS telemetry with ADOT on Amazon EKS:** **AWS Distro for OpenTelemetry (ADOT)** is AWS's production-tested Collector add-on for EKS that exports OTLP streams straight to **AWS Managed Service for Prometheus**, **Amazon CloudWatch**, and **AWS X-Ray**.
+• **Step 4 — Ship AWS telemetry with ADOT on Amazon EKS:** **AWS Distro for OpenTelemetry (ADOT)** is AWS's production-tested Collector add-on for EKS that exports OTLP streams straight to **Amazon Managed Service for Prometheus (AMP)**, **Amazon CloudWatch**, and **AWS X-Ray**.
 
 ```bash
 # ADOT / OTel Collector pipeline (Receivers -> Processors -> Exporters):
+extensions:
+  sigv4auth: { region: us-east-1 }
 receivers:
   otlp:
     protocols: { grpc: {}, http: {} }
@@ -4164,11 +4223,13 @@ processors:
 exporters:
   prometheusremotewrite:
     endpoint: https://aps-workspaces.us-east-1.amazonaws.com/workspaces/ws-123/api/v1/remote_write
+    auth: { authenticator: sigv4auth }
   awsxray: {}
   awscloudwatchlogs:
     log_group_name: /eks/prod/app
     log_stream_name: otel
 service:
+  extensions: [sigv4auth]
   pipelines:
     traces:  { receivers: [otlp], processors: [memory_limiter, batch], exporters: [awsxray] }
     metrics: { receivers: [otlp], processors: [memory_limiter, batch], exporters: [prometheusremotewrite] }
@@ -4214,7 +4275,7 @@ service:
 
 Think of a service mesh like giving every diplomat an identical interpreter and bodyguard: your app containers just talk normally, while the proxies verify IDs, encrypt every call, and measure request latency.
 
-• **Step 1 — Separate control plane from data plane:** Lightweight L7 proxies (Envoy in **Istio**, `linkerd2-proxy` in **Linkerd**) run as sidecars in each pod—or per node as `ztunnel` in **Istio Ambient Mode**—while the control plane distributes routing policies and short-lived X.509 certificates.
+• **Step 1 — Separate control plane from data plane:** Lightweight L7 proxies (Envoy in **Istio**, `linkerd2-proxy` in **Linkerd**) run as sidecars in each pod—or in **Istio Ambient Mode** as a per-node `ztunnel` (L4/mTLS only) plus optional waypoint proxies for L7—while the control plane distributes routing policies and short-lived X.509 certificates.
 • **Step 2 — Intercept traffic transparently:** An init container or CNI plugin programs node `iptables` or eBPF rules so inbound and outbound pod calls flow through the proxy without rewriting application networking code.
 • **Step 3 — Unlock mTLS, resilience & L7 observability:** Every service call gets mutual TLS encryption (SPIFFE identities), canary weight splits, timeouts, retries, circuit breaking, and uniform HTTP/gRPC golden signals.
 • **Step 4 — Weigh operational & resource cost on Amazon EKS:** Sidecars consume extra CPU/RAM per pod, add small latency hops, and complicate job shutdowns unless configured carefully—so on **Amazon EKS**, adopt Istio/Linkerd (or **Amazon VPC Lattice**) only when strict zero-trust mTLS or advanced L7 canary routing pays off.
@@ -4234,7 +4295,7 @@ Building an observability stack is like setting up home security: you don't forc
 • **Step 1 — Standardize collection & log shipping:** Use **OpenTelemetry** (or **ADOT**) to unify traces, metrics, and logs over OTLP, paired with **Fluent Bit** or **Vector** DaemonSets tailing container logs from every worker node.
 • **Step 2 — Pick open-source storage pillars (LGTM / CNCF):** Combine **Prometheus** (plus **Thanos**, **Mimir**, or **VictoriaMetrics** for long-term retention) and **Alertmanager** for metrics, **Grafana Loki** or **OpenSearch** for logs, **Grafana Tempo** or **Jaeger** for traces, and **Grafana** for unified correlation.
 • **Step 3 — Add Kubernetes & eBPF network visibility:** Include **kube-state-metrics** and **Metrics Server** for object states and HPA scaling, **Cilium Hubble** for eBPF L3/L4/L7 flow visibility, or **Istio / Linkerd** for mesh L7 telemetry.
-• **Step 4 — Offload operations on Amazon EKS:** Skip running stateful storage tiers yourself by routing ADOT and Fluent Bit into **AWS Managed Service for Prometheus**, **Amazon Managed Grafana**, **Amazon CloudWatch**, **Amazon OpenSearch Service**, and **AWS X-Ray** (or SaaS like Datadog/Honeycomb).
+• **Step 4 — Offload operations on Amazon EKS:** Skip running stateful storage tiers yourself by routing ADOT and Fluent Bit into **Amazon Managed Service for Prometheus (AMP)**, **Amazon Managed Grafana**, **Amazon CloudWatch**, **Amazon OpenSearch Service**, and **AWS X-Ray** (or SaaS like Datadog/Honeycomb).
 
 **Key Takeaways:**
 
@@ -4242,14 +4303,14 @@ Building an observability stack is like setting up home security: you don't forc
 - Add kube-state-metrics and Cilium Hubble for cluster object and eBPF network insight.
 - Managed AWS EKS backends include AMP, Managed Grafana, CloudWatch, OpenSearch, and X-Ray.
 
-### 08 08 What is need for Probes? (`7:37`)
+### 08 08 Why do we need Probes? (`7:37`)
 
 **Summary:** Probes are `kubelet` health checks that give slow containers boot grace (`startupProbe`), pull unready pods from Service traffic (`readinessProbe`), and restart frozen apps (`livenessProbe`).
 
 Imagine opening a coffee shop: **startup** is warming up the espresso boiler, **readiness** is flipping the door sign to "Open," and **liveness** is checking that the barista hasn't passed out behind the counter. Each probe triggers a totally different Kubernetes action.
 
 • **Step 1 — Protect slow boots with `startupProbe`:** Pauses both readiness and liveness checks until a heavy app (like a JVM service or cache loader) finishes booting—avoiding premature `CrashLoopBackOff` kills without needing huge delays everywhere.
-• **Step 2 — Gate live traffic with `readinessProbe`:** When readiness fails, `kubelet` marks the pod `NotReady` and strips its IP from **Service Endpoints / EndpointSlices** (and **AWS Load Balancer Controller** target groups) *without restarting* the container.
+• **Step 2 — Gate live traffic with `readinessProbe`:** When readiness fails, `kubelet` marks the pod `NotReady` and the EndpointSlice controller removes its IP from **Service Endpoints / EndpointSlices** (and **AWS Load Balancer Controller** target groups) *without restarting* the container.
 • **Step 3 — Recover deadlocks with `livenessProbe`:** If liveness fails `failureThreshold` consecutive checks (`httpGet`, `tcpSocket`, or `exec`), `kubelet` kills and **restarts** the container to break deadlocks.
 • **Step 4 — Production gotcha (never check external DBs in liveness!):** Keep `livenessProbe` strictly focused on the local process; probing **Amazon RDS** or downstream APIs inside liveness turns a brief database hiccup into a simultaneous fleet-wide restart storm.
 
@@ -4334,7 +4395,7 @@ Think of CRI like a universal wall outlet: `kubelet` doesn't care which brand of
 • **Step 1 — How `kubelet` calls the runtime:** `kubelet` sends `RuntimeService` (pods/containers) and `ImageService` (pull/inspect) gRPC requests over a Unix socket to a CRI runtime such as **containerd** or **CRI-O**.
 • **Step 2 — Hand off to an OCI low-level runtime:** That CRI runtime unpacks layers and hands container creation off to an **OCI** runtime (typically `runc`) to configure Linux namespaces, cgroups, and seccomp profiles.
 • **Step 3 — Clear up the `dockershim` v1.24 myth:** Kubernetes removed `dockershim` in **v1.24** because Docker Engine didn't implement CRI natively—yet images built locally with `docker build` follow the **OCI** format and run identically on `containerd`.
-• **Step 4 — Debug directly on Amazon EKS worker nodes:** Modern EKS Bottlerocket and AL2023/AL2 AMIs run `containerd` out of the box with no Docker daemon, so when connecting via AWS SSM use `crictl` (`crictl pods`, `crictl ps`, `crictl logs`) instead of `docker ps`.
+• **Step 4 — Debug directly on Amazon EKS worker nodes:** Modern EKS Bottlerocket and AL2023 AMIs run `containerd` out of the box with no Docker daemon, so when connecting via AWS SSM use `crictl` (`crictl pods`, `crictl ps`, `crictl logs`) instead of `docker ps`.
 
 ```bash
 # Inspect pods and containers on an EKS node running containerd:
@@ -4426,7 +4487,7 @@ Think of controllers like smart thermostats scattered throughout a building: eac
 - Built-in controllers handle Nodes, Deployments, StatefulSets, Jobs, EndpointSlices, and HPA.
 - AWS Load Balancer Controller reconciles Ingress and Gateway API into ALBs and NLBs.
 
-### 09 06 What is a Operator? (`5:53`)
+### 09 06 What is an Operator? (`5:53`)
 
 **Summary:** An Operator combines Custom Resource Definitions with a custom domain controller so Kubernetes automates Day-2 stateful tasks like upgrades, failovers, and backups like an SRE in code.
 
@@ -4580,7 +4641,7 @@ spec:
 
 ## Section 10: AWS, Azure & GCP Cloud Core - Compute, Storage & Databases
 
-### 00 Getting Started with Cloud Interview AWS, Azure and Google Cloud Interview (`3:02`)
+### 00 Getting Started with Cloud Interviews (AWS, Azure and Google Cloud) (`3:02`)
 
 **Summary:** AWS interviews aren't a memory test—interviewers want to see how calmly you match requirements like uptime, traffic shape, and budget to the right AWS building blocks.
 
@@ -4621,14 +4682,14 @@ Picture electricity at home: you wouldn't build a private power plant in your ba
 Picture a national coffee chain: a Region is a whole city, an Availability Zone is a neighborhood store with its own separate power grid, and an Edge Location is an express pickup counter right outside the subway station. Each layer protects or speeds up your app differently.
 
 • **Step 1 — Separate what each layer solves:** Regions satisfy data residency rules and keep traffic near a continent, Availability Zones isolate workloads against single-building outages, and Edge Locations shrink wait times for users worldwide.
-• **Step 2 — How AWS wires them together:** Inside a Region like `us-east-1`, AWS links three or more Availability Zones (each with independent power, cooling, and security) over sub-2ms encrypted fiber for synchronous `RDS` replication, while `CloudFront` and `Route 53` run across hundreds of Edge Locations.
+• **Step 2 — How AWS wires them together:** Inside a Region like `us-east-1`, AWS links three or more Availability Zones (each with independent power, cooling, and security) over low-latency (single-digit ms) private fiber links for synchronous `RDS` replication, while `CloudFront` and `Route 53` run across hundreds of Edge Locations.
 • **Step 3 — Pick Multi-AZ vs. Multi-Region:** Spread `EC2` and `RDS` across multiple Availability Zones inside one Region for simple high availability; add a second AWS Region only for strict cross-state disaster survival or global low-latency writes.
 • **Step 4 — Concrete Scoping & Cross-AZ Nuances:** Remember subnets and `EBS` disks stay locked to one Availability Zone while `VPC` and `S3` span a Region (`IAM` is global), and factor cross-AZ data transfer fees into chatty architectures.
 
 **Key Takeaways:**
 
 - Regions provide geography, Availability Zones isolate facility faults, Edge Locations cut latency.
-- Sub-2ms fiber links Availability Zones inside a Region for synchronous Multi-AZ replication.
+- Low-latency (single-digit ms) private fiber links Availability Zones inside a Region for synchronous Multi-AZ replication.
 - Know zonal vs. regional scope and watch cross-AZ data transfer fees.
 
 ### 01 03 On premise vs Hybrid Cloud vs Multi Cloud (`5:17`)
@@ -4655,13 +4716,13 @@ Think of where you live: on-premises is owning and fixing your own house, hybrid
 Think of getting around town: IaaS is leasing a car where you still handle oil changes, PaaS is riding in a taxi, Serverless is unlocking an electric scooter only for the minutes you ride, and SaaS is taking a finished commuter train.
 
 • **Step 1 — Trade low-level knobs for less toil:** Climbing from IaaS up through PaaS, Serverless, and SaaS shifts OS patching, runtime updates, capacity guessing, and idle hardware upkeep from your engineers onto AWS.
-• **Step 2 — How AWS maps every rung:** `EC2`, `EBS`, and `VPC` give you IaaS OS control; `AWS App Runner` and `Elastic Beanstalk` give you PaaS app hosting; `AWS Lambda`, `ECS on Fargate`, and `DynamoDB` deliver Serverless scaling; and turnkey SaaS apps need only configuration.
-• **Step 3 — Climb as high as workloads allow:** Start new APIs on `Lambda` or `App Runner` so nobody patches Linux servers at 2 a.m.; step down to `ECS on Fargate` or `EKS` for custom containers, and keep `EC2` only for kernel drivers or legacy licenses.
+• **Step 2 — How AWS maps every rung:** `EC2`, `EBS`, and `VPC` give you IaaS OS control; `Elastic Beanstalk` and `Amazon ECS Express Mode` give you PaaS app hosting; `AWS Lambda`, `ECS on Fargate`, and `DynamoDB` deliver Serverless scaling; and turnkey SaaS apps need only configuration.
+• **Step 3 — Climb as high as workloads allow:** Start new APIs on `Lambda` or `ECS Express Mode` so nobody patches Linux servers at 2 a.m.; step down to `ECS on Fargate` or `EKS` for custom containers, and keep `EC2` only for kernel drivers or legacy licenses.
 • **Step 4 — Concrete Serverless Follow-up Trap:** `Lambda` eliminates idle server bills yet caps execution at 15 minutes and can hit cold starts on spiky traffic—mitigate latency with `Provisioned Concurrency` or move long jobs to `ECS on Fargate`.
 
 **Key Takeaways:**
 
-- Climb from EC2 IaaS toward App Runner and Lambda to cut OS patching.
+- Climb from EC2 IaaS toward ECS Express Mode and Lambda to cut OS patching.
 - Serverless AWS tools eliminate idle server billing and scale automatically with traffic.
 - Watch Lambda's 15-minute limit and cold starts; use Fargate for longer jobs.
 
@@ -4738,18 +4799,18 @@ Think of running a delivery fleet: you pick the right size truck for the load, p
 
 ### 01 08 What are the Compute Options in Cloud (`7:10`)
 
-**Summary:** AWS compute spans full `EC2` VMs, managed `EKS` Kubernetes, serverless `ECS on Fargate` or `App Runner` containers, and `Lambda` functions—climb toward serverless first.
+**Summary:** AWS compute spans full `EC2` VMs, managed `EKS` Kubernetes, serverless `ECS on Fargate` containers, and `Lambda` functions—climb toward serverless first.
 
-Choosing AWS compute is like picking a kitchen: `EC2` is renting an empty building and installing every stove yourself, `EKS` is coordinating a bustling restaurant brigade, `ECS on Fargate` or `App Runner` is a ready-to-cook shared kitchen, and `Lambda` is cooking only when a guest walks in.
+Choosing AWS compute is like picking a kitchen: `EC2` is renting an empty building and installing every stove yourself, `EKS` is coordinating a bustling restaurant brigade, `ECS on Fargate` (or its `ECS Express Mode` shortcut) is a ready-to-cook shared kitchen, and `Lambda` is cooking only when a guest walks in.
 
 • **Step 1 — Understand the control-versus-effort trade-off:** Moving from VMs to containers and serverless functions trades low-level OS and kernel knobs for zero host patching, rapid scaling, and lower idle overhead.
-• **Step 2 — How AWS groups compute services:** `EC2` runs customizable VMs, `EKS` runs managed Kubernetes clusters, `ECS on Fargate` and `AWS App Runner` run serverless containers with zero server patching, and `Lambda` runs event-driven code billed per millisecond up to 15 minutes.
-• **Step 3 — Worked Architecture Mapping:** Pick `Lambda` for spiky webhooks and `SQS` workers; choose `ECS on Fargate` or `App Runner` for steady web APIs or jobs past 15 minutes; adopt `EKS` for multi-team Kubernetes standardization; and reserve `EC2` (or `AWS Batch`) for GPUs or custom OS requirements.
+• **Step 2 — How AWS groups compute services:** `EC2` runs customizable VMs, `EKS` runs managed Kubernetes clusters, `ECS on Fargate` (including simplified `ECS Express Mode`) runs serverless containers with zero server patching, and `Lambda` runs event-driven code billed per millisecond up to 15 minutes.
+• **Step 3 — Worked Architecture Mapping:** Pick `Lambda` for spiky webhooks and `SQS` workers; choose `ECS on Fargate` (or `ECS Express Mode`) for steady web APIs or jobs past 15 minutes; adopt `EKS` for multi-team Kubernetes standardization; and reserve `EC2` (or `AWS Batch`) for GPUs or custom OS requirements.
 • **Step 4 — Concrete Over-Engineering Trap:** Avoid launching `EKS` for two small microservices—control plane charges and cluster add-on upgrades add heavy ops toil when `Lambda` or `ECS on Fargate` ships twice as fast.
 
 **Key Takeaways:**
 
-- AWS compute spans EC2 VMs, EKS Kubernetes, Fargate or App Runner, and Lambda.
+- AWS compute spans EC2 VMs, EKS Kubernetes, ECS on Fargate, and Lambda.
 - Reach for Lambda or ECS on Fargate first to eliminate host OS patching.
 - Reserve EKS for multi-team Kubernetes scale and EC2 for custom OS or GPU control.
 
@@ -4777,13 +4838,13 @@ Think of organizing a kitchen: you wouldn't toss frozen peas, dry pasta, and pap
 Imagine storing your passport in a bank safe-deposit box: durability means it won't burn or disappear over twenty years, availability means the bank doors are open at midnight when you need it, and consistency means updating your address at one branch updates every teller immediately.
 
 • **Step 1 — Keep the three guarantees distinct:** **Durability** measures protection against losing bytes over a year, **Availability** measures whether requests succeed right now, and **Consistency** governs when readers see the newest write.
-• **Step 2 — Anchor with concrete AWS numbers:** `Amazon S3 Standard` delivers **11 nines** (`99.999999999%`) **durability** across 3+ Availability Zones and a **99.99% availability** SLA (`~52 min` max downtime/year), while `S3 Glacier Deep Archive` keeps **11-nines durability** yet restores take **12–48 hours**.
+• **Step 2 — Anchor with concrete AWS numbers:** `Amazon S3 Standard` delivers **11 nines** (`99.999999999%`) **durability** across 3+ Availability Zones and is designed for **99.99% availability** (`~52 min` downtime/year) backed by a **99.9% availability SLA**, while `S3 Glacier Deep Archive` keeps **11-nines durability** yet restores take **12–48 hours**.
 • **Step 3 — Strong vs. eventual consistency on AWS:** `S3` enforces **strong read-after-write consistency** immediately; in `DynamoDB`, default **eventually consistent reads** cost 0.5 RCU, while `ConsistentRead=true` hits the leader for a **strongly consistent read** at 2x cost.
 • **Step 4 — Concrete Architecture Trade-off:** Synchronous `RDS` Multi-AZ pays a slight cross-AZ write round-trip for near-zero data loss, whereas async cross-Region replicas keep primary writes fast by accepting brief lag.
 
 **Key Takeaways:**
 
-- S3 Standard pairs 99.999999999% (11-nines) durability with a 99.99% availability SLA.
+- S3 Standard pairs 11-nines durability with 99.99% designed availability (99.9% SLA).
 - Glacier Deep Archive keeps 11-nines durability yet restores take hours, proving they differ.
 - DynamoDB lets you trade half-cost eventual reads for strongly consistent leader reads.
 
@@ -4796,7 +4857,7 @@ Think of writing a big report on your laptop: **RPO** looks backward ('if my lap
 • **Step 1 — Separate backward loss from forward recovery:** Tight RPO forces continuous replication, while tight RTO demands warm standby compute already provisioned in another AWS Region.
 • **Step 2 — Contrast Multi-AZ HA vs. Cross-Region DR:** Inside one Region, synchronous `RDS` Multi-AZ failover typically hits **~0s RPO and ~60s RTO**; across Regions, async `Aurora Global Database` reaches **~1s RPO / <1 min RTO**, whereas nightly `S3` backups sit at **24h RPO / hours RTO**.
 • **Step 3 — Climb the four AWS DR tiers in cost order:** Scale from **Backup & Restore** (`AWS Backup` + `S3` Cross-Region Replication), to **Pilot Light** (live `Aurora` replicas with `EC2` scaled off), to **Warm Standby** (scaled-down live stack), up to **Multi-Site Active-Active** (`Route 53` + `DynamoDB Global Tables`).
-• **Step 4 — Concrete Interview Nuance & Drill Trap:** Tie DR spend directly to hourly outage cost instead of defaulting to Active-Active, and run scheduled restore drills (`AWS Elastic Disaster Recovery`)—untested backups quietly fail your RTO.
+• **Step 4 — Concrete Interview Nuance & Drill Trap:** Tie DR spend directly to hourly outage cost instead of defaulting to Active-Active, and run scheduled restore drills (`AWS Backup` restore testing)—untested backups quietly fail your RTO.
 
 **Key Takeaways:**
 
@@ -4835,7 +4896,7 @@ FROM analytics.events_json;
 - Columnar Parquet skips unused columns and compresses tightly on Amazon S3.
 - Converting JSON to partitioned Parquet cuts Athena data scanned and bills roughly 10x.
 
-### 02 04 Where is Structured Data stored OLAP vs OLTP (`13:05`)
+### 02 04 Where is Structured Data Stored? OLTP vs OLAP (`13:05`)
 
 **Summary:** Structured tables split into row-oriented OLTP (`RDS`, `Aurora`) for fast ACID transactions and columnar OLAP (`Redshift`, `Athena`) for heavy historical analytics.
 
@@ -4843,7 +4904,7 @@ Picture a busy coffee shop: **OLTP** is the front cash register ringing up singl
 
 • **Step 1 — ACID row locking vs. columnar scans:** **OLTP** stores full rows together and uses **ACID transactions with row-level locks** so single orders commit safely without partial writes; **OLAP** stores columns contiguously to aggregate millions of historical rows rapidly without blocking live users.
 • **Step 2 — Map structured AWS engines cleanly:** Power live checkouts, inventory, and accounts in `Amazon RDS` or `Aurora` Multi-AZ, and run historical BI aggregations in `Amazon Redshift` or serverless `Athena` queries over `S3` Parquet.
-• **Step 3 — Offload reporting cleanly from live primaries:** Never point heavy dashboards at your primary `RDS` writer (wide scans lock buffers and starve checkouts)—route light reports to an `Aurora` Read Replica or stream changes into `Redshift` via `AWS DMS` or **Zero-ETL (`Aurora` to `Redshift`)**.
+• **Step 3 — Offload reporting cleanly from live primaries:** Never point heavy dashboards at your primary `RDS` writer (wide analytic scans eat CPU, memory and I/O and starve checkout queries)—route light reports to an `Aurora` Read Replica or stream changes into `Redshift` via `AWS DMS` or **Zero-ETL (`Aurora` to `Redshift`)**.
 • **Step 4 — Concrete Cost & Concurrency Follow-up:** Pick `Athena` pay-per-query for sporadic `S3` SQL reports; step up to `Redshift` once teams run concurrent hourly BI dashboards requiring sub-second caching.
 
 ```dockerfile
@@ -4866,7 +4927,7 @@ GROUP BY 1, 2;
 - Keep heavy BI reports off primary OLTP writers via replicas or Zero-ETL to Redshift.
 - Use Athena for occasional S3 SQL scans and Redshift for high-concurrency BI dashboards.
 
-### 02 05 Where is Semi Structured Data stored NoSQL Databases (`12:41`)
+### 02 05 Where is Semi-Structured Data Stored? NoSQL Databases (`12:41`)
 
 **Summary:** Semi-structured data with evolving schemas or massive throughput fits NoSQL—led on AWS by `DynamoDB`, alongside `DocumentDB`, `Keyspaces`, `Neptune`, and `ElastiCache`.
 
@@ -4896,7 +4957,7 @@ aws dynamodb query --table-name AppCore --key-condition-expression "PK = :pk AND
 - Design high-cardinality DynamoDB PK and SK keys so apps use Query instead of Scan.
 - Choose RDS PostgreSQL JSONB over NoSQL whenever flexible ad-hoc SQL joins dominate.
 
-### 02 06 Where is Unstructured Data stored File, Block, or Object storage (`5:58`)
+### 02 06 Where is Unstructured Data Stored? File, Block, or Object Storage (`5:58`)
 
 **Summary:** Unstructured data belongs in `EBS` block disks, `EFS` or `FSx` shared folders, or `S3` object buckets—with `Amazon S3` as the default for web files, backups, and logs.
 
@@ -4931,7 +4992,7 @@ aws s3 cp ./invoice-901.pdf s3://my-app-uploads-prod/invoices/901.pdf
 Think of block storage as a high-speed NVMe drive plugged straight into your server: your operating system formats it (`ext4`, `XFS`, or `NTFS`) and manages folders, while `Amazon EBS` quietly handles reliable, low-latency block reads underneath.
 
 • **Step 1 — Built for OS boots and random in-place writes:** Apps modify fixed-size blocks directly without HTTP overhead, delivering sub-millisecond or single-digit millisecond latency for OS root drives and self-managed databases on `EC2`.
-• **Step 2 — Master `EBS gp3` vs. `io2` and snapshots:** Every `gp3` SSD provides a **baseline 3,000 IOPS and 125 MB/s** decoupled from GB size (scale up to 16,000 IOPS without over-buying capacity); step up to **`io2` Block Express** for 64,000+ IOPS or 99.999% volume durability, and back up incrementally via `EBS Snapshots` in `S3`.
+• **Step 2 — Master `EBS gp3` vs. `io2` and snapshots:** Every `gp3` SSD provides a **baseline 3,000 IOPS and 125 MB/s** decoupled from GB size (scale up to 80,000 IOPS and 2,000 MiB/s on volumes up to 64 TiB without over-buying capacity); step up to **`io2` Block Express** for sub-millisecond latency, up to 256,000 IOPS, or 99.999% volume durability, and back up incrementally via `EBS Snapshots` in `S3`.
 • **Step 3 — Contrast `EBS` with `EC2 Instance Store`:** Network-attached `EBS` persists safely when an instance stops, whereas physically attached NVMe **Instance Store** gives ultra-fast scratch space that wipes completely on host stop or failure.
 • **Step 4 — Concrete Traps Interviewers Test:** `EBS` stays bound to **one Availability Zone** (snapshot and restore to move across zones), and terminating `EC2` often leaves unattached `Available` volumes quietly billing full allocated GBs.
 
@@ -4945,7 +5006,7 @@ aws ec2 create-snapshot --volume-id vol-0123456789abcdef0 --description "daily-d
 
 **Key Takeaways:**
 
-- EBS gp3 includes 3,000 baseline IOPS decoupled from size; use io2 for extreme DB IOPS.
+- EBS gp3 includes 3,000 baseline IOPS decoupled from size; use io2 for sub-ms latency and durability.
 - EBS persists across EC2 stops, whereas ephemeral Instance Store wipes when stopped.
 - EBS volumes live inside one Availability Zone; delete unattached volumes to cut waste.
 
@@ -5008,12 +5069,12 @@ Think of keeping everyday groceries in your kitchen pantry while storing bulk su
 
 ### 02 11 What is the need for Data Analytics (`7:00`)
 
-**Summary:** Data analytics turns raw clickstreams, orders, and logs into business decisions—kept affordable on AWS by pairing cheap `S3` storage with pay-per-query `Athena` and `Redshift`.
+**Summary:** Data analytics turns raw clickstreams, orders, and logs into business decisions—kept affordable on AWS by pairing cheap `S3` storage with pay-per-query `Athena` or `Redshift Serverless`.
 
 Running a growing business without analytics is like driving at night without headlights: your live `RDS` database handles the turn right in front of you, while analytics lights up the entire road ahead.
 
 • **Step 1 — Climb the four insight stages:** Move from **descriptive** ('what sold yesterday?'), to **diagnostic** ('why did checkouts drop?'), to **predictive** ('which users will churn?'), and **prescriptive** (automated fraud blocking or dynamic pricing).
-• **Step 2 — Decouple cheap `S3` storage from elastic compute:** Instead of paying for idle analytics servers 24/7, stream events via `Kinesis Data Firehose` and DB changes via `AWS DMS` into `Amazon S3` raw-to-curated Parquet layers.
+• **Step 2 — Decouple cheap `S3` storage from elastic compute:** Instead of paying for idle analytics servers 24/7, stream events via `Amazon Data Firehose` and DB changes via `AWS DMS` into `Amazon S3` raw-to-curated Parquet layers.
 • **Step 3 — Catalog, transform, and serve on demand:** Index schemas in `AWS Glue Data Catalog`, run serverless Spark ETL in `AWS Glue`, and query curated data via `Amazon Athena`, `Amazon Redshift`, and `Amazon QuickSight` dashboards.
 • **Step 4 — Concrete Governance & Cost Follow-up:** Enforce row and column permissions centrally with `AWS Lake Formation`, start with `S3` + `Athena` (`$5/TB` scanned on Parquet) for ad-hoc SQL, and adopt `Redshift` when hourly concurrent BI dashboards outgrow ad-hoc scans.
 
@@ -5471,7 +5532,7 @@ Even when asked about cost tools across clouds, every FinOps stack solves three 
 • **Step 4 — Practical tool gotcha & follow-up:** Install the `CloudWatch` Agent to report **memory utilization metrics**—without memory data, `Compute Optimizer` sees CPU only and skips memory rightsizing wins; also estimate designs upfront in `AWS Pricing Calculator`.
 
 ```bash
-# Query last month's AWS spend grouped by service via Cost Explorer CLI
+# Query a given month's AWS spend grouped by service via Cost Explorer CLI
 aws ce get-cost-and-usage \
   --time-period Start=2026-01-01,End=2026-02-01 \
   --granularity MONTHLY \
@@ -5562,7 +5623,7 @@ Think of moving from carving every chair leg out of raw timber to snapping toget
 • **Step 1 — API consumption replaced task-by-task training:** Instead of labeling 50,000 examples per NLP feature, teams invoke pre-trained foundation models in `Amazon Bedrock` over private HTTPS APIs and iterate in days via prompts, RAG context, and `Bedrock Agents`.
 • **Step 2 — Classic MLOps expanded into LLMOps:** Because GenAI outputs are non-deterministic, teams version prompts and RAG pipelines, cache recurring prompt prefixes, stream tokens for lower perceived latency, and run automated **semantic evals** across golden datasets.
 • **Step 3 — Brand-new security & token cost risks:** GenAI opened **prompt injection**, cross-tenant RAG retrieval leaks, and high per-token bills—solved using **`Bedrock Guardrails`**, strict vector-store ACL filtering, and **model routing** (routing easy tasks to small fast models).
-• **Step 4 — What stayed unchanged (interview check):** Classic **predictive ML** (`XGBoost` in `Amazon SageMaker AI`) still wins decisively on structured tabular fraud scoring, churn prediction, and forecasting—faster, explainable, and 100x cheaper.
+• **Step 4 — What stayed unchanged (interview check):** Classic **predictive ML** (`XGBoost` in `Amazon SageMaker AI`) still wins decisively on structured tabular fraud scoring, churn prediction, and forecasting—faster, explainable, and far cheaper per prediction.
 
 **Key Takeaways:**
 
@@ -5606,27 +5667,27 @@ Picture protecting a bank vault: you don't just buy one heavy vault door and lea
 
 ### 07 01 What is Key Management Service (`8:28`)
 
-**Summary:** `AWS KMS` manages FIPS-validated keys and powers envelope encryption—wrapping local DEKs with KMS CMKs to bypass the 4 KB API limit while maintaining `CloudTrail` audit logs and rotation.
+**Summary:** `AWS KMS` manages FIPS-validated keys and powers envelope encryption—wrapping local DEKs with customer managed KMS keys to bypass the 4 KB API limit while maintaining `CloudTrail` audit logs and rotation.
 
 Imagine a hotel vault manager: your application never carries the master key—instead, it asks `AWS KMS` for a temporary room key (`Data Encryption Key`), locks the file fast locally, and discards the plaintext key immediately.
 
 • **Step 1 — Hardware-backed keys & immutable audits:** `AWS KMS` generates and protects cryptographic keys inside FIPS-validated HSMs so master keys never leave KMS unencrypted, while every `Encrypt` or `Decrypt` call records an audit trail in `AWS CloudTrail`.
 • **Step 2 — Envelope encryption & the 4 KB API limit:** Direct `KMS` API calls accept **at most 4 KB (`4,096` bytes)**—for real payloads (`S3`, `EBS`, backups), apps call `GenerateDataKey` to receive a plaintext **DEK** plus a KMS-wrapped DEK, encrypt gigabytes locally, wipe the plaintext DEK from RAM, and store the wrapped DEK beside the file.
-• **Step 3 — Customer-Managed Keys (CMKs) & `Secrets Manager`:** Pick **CMKs** for custom key policies, cross-account sharing, instant revocation, and automatic annual rotation (rotating key material without re-encrypting existing terabytes!); rotate DB credentials automatically via `AWS Secrets Manager`.
+• **Step 3 — Customer managed KMS keys & `Secrets Manager`:** Pick **customer managed KMS keys** for custom key policies, cross-account sharing, instant revocation, and automatic rotation (yearly by default, configurable 90–2,560 days, plus on-demand rotation—no re-encrypting existing terabytes!); rotate DB credentials automatically via `AWS Secrets Manager`.
 • **Step 4 — Separation of duties & follow-up:** Requiring `kms:Decrypt` separately from `s3:GetObject` stops storage admins from reading sensitive buckets—and for single-tenant HSM control, step up to `AWS CloudHSM`.
 
 ```bash
 # Generate a DEK (plaintext + KMS-wrapped copy) for envelope encryption
 aws kms generate-data-key --key-id alias/prod-data-cmk --key-spec AES_256
 
-# Enable automatic annual rotation on a Customer-Managed Key
+# Enable automatic rotation (yearly by default; configurable 90-2560 days) on a customer managed KMS key
 aws kms enable-key-rotation --key-id alias/prod-data-cmk
 ```
 
 **Key Takeaways:**
 
-- Envelope encryption avoids KMS's 4 KB limit: DEK encrypts locally, CMK wraps the DEK.
-- Choose Customer-Managed Keys for custom IAM policies, cross-account access, and key rotation.
+- Envelope encryption avoids KMS's 4 KB limit: DEK encrypts locally, KMS key wraps the DEK.
+- Choose customer managed KMS keys for custom IAM policies, cross-account access, and key rotation.
 - Require separate kms:Decrypt permissions and store rotating credentials in AWS Secrets Manager.
 
 ### 07 02 Encryption at Rest vs Encryption In Transit (`9:09`)
@@ -5694,9 +5755,9 @@ aws inspector2 list-findings --max-results 10
 
 Think of locking every street-level gate and window tightly while leaving a broken side intercom that unlocks the vault whenever someone whispers the right trick: even a tight `VPC` won't save vulnerable app code. The OWASP Top 10 highlights the exact app bugs attackers hunt most.
 
-• **Step 1 — Know the top cloud app risks:** Watch closely for **Broken Access Control** (IDOR reading another user's `S3` file or API row), **Injection** (SQL, NoSQL, or shell command strings sneaking into inputs), **Cryptographic Failures**, and **Security Misconfiguration**.
+• **Step 1 — Know the top cloud app risks:** Watch closely for **Broken Access Control** (IDOR reading another user's `S3` file or API row), **Injection** (SQL, NoSQL, or shell command strings sneaking into inputs), **Cryptographic Failures**, and **Security Misconfiguration**—note the **OWASP Top 10:2025** folds `SSRF` into **A01 Broken Access Control** and adds **Software Supply Chain Failures**.
 • **Step 2 — Map OWASP fixes onto AWS & code:** Enforce tenant authorization in server code backed by **`Amazon Cognito`** JWTs and least-privilege `IAM`; prevent SQL injection with **parameterized queries**; block misconfigs with `S3` Block Public Access, `AWS Config`, and security headers on `CloudFront`.
-• **Step 3 — Stop cloud `SSRF` credential theft with `IMDSv2`:** Server-Side Request Forgery tricks apps into hitting `169.254.169.254` to steal `EC2` `IAM` credentials—enforce **`IMDSv2`** (`HttpTokens=required`) across every launch template and `Organization SCP` so simple GET probes fail.
+• **Step 3 — Stop cloud `SSRF` credential theft with `IMDSv2`:** Server-Side Request Forgery (now part of A01 Broken Access Control) tricks apps into hitting `169.254.169.254` to steal `EC2` `IAM` credentials—enforce **`IMDSv2`** (`HttpTokens=required`) across every launch template and `Organization SCP` so simple GET probes fail.
 • **Step 4 — Layer `AWS WAF`, never replace code fixes:** Attach `AWS WAF` OWASP Core and SQLi managed rule groups on `CloudFront`/`ALB`, yet fix logic flaws in code (`Semgrep` in CI) because WAF can't tell whether User A is authorized to view Invoice B.
 
 ```bash
@@ -5732,18 +5793,18 @@ Picture a nightclub doorman versus an airport X-ray scanner: `Security Groups` a
 
 ### 07 07 Why Shift Left Security (`4:39`)
 
-**Summary:** Shift-left security catches secrets (`gitleaks`), code/CVE bugs (`Semgrep`, `Trivy`), and bad IaC (`Checkov`, `tfsec`) in PRs, connecting into `ECR`, `GuardDuty`, and `Security Hub` runtime defense.
+**Summary:** Shift-left security catches secrets (`gitleaks`), code/CVE bugs (`Semgrep`, `Trivy`), and bad IaC (`Checkov`, `trivy config`) in PRs, connecting into `ECR`, `GuardDuty`, and `Security Hub` runtime defense.
 
 Think of spotting a crack on an architect's blueprint versus discovering it after cars are already driving over the bridge: fixing issues early takes minutes and costs almost nothing, while live production incidents trigger downtime and late-night war rooms.
 
 • **Step 1 — Catch flaws minutes after coding, not months later:** A hardcoded AWS key or public `S3` bucket caught before commit takes two minutes to fix; catching it post-breach triggers `CloudTrail` forensics, emergency key rotation, and incident war rooms.
-• **Step 2 — The concrete Shift-Left toolchain (`IDE` -> `PR`):** Run pre-commit **`gitleaks`** locally so secrets never enter Git; in PR CI, scan app logic via **`Semgrep`** (SAST), packages/images via **`Trivy`** (SCA/CVE), and Terraform via **`Checkov`** or **`tfsec`** to block public `S3`, open SSH, and wildcard `IAM` before merge.
+• **Step 2 — The concrete Shift-Left toolchain (`IDE` -> `PR`):** Run pre-commit **`gitleaks`** locally so secrets never enter Git; in PR CI, scan app logic via **`Semgrep`** (SAST), packages/images via **`Trivy`** (SCA/CVE), and Terraform via **`Checkov`** or **`trivy config`** to block public `S3`, open SSH, and wildcard `IAM` before merge.
 • **Step 3 — Pair Shift-Left with AWS runtime guards:** Gate container pushes in **`Amazon ECR`**, enforce org-wide **`AWS Organizations` SCPs**, and watch live drift and threats using **`Amazon Inspector`**, **`Amazon GuardDuty`**, and **`AWS Security Hub`**—feeding runtime findings back into IaC templates.
 • **Step 4 — Keep gates fast & high-signal:** Blocking every PR on noisy low-severity hints pushes engineers to bypass checks; fail builds strictly on high-confidence criticals (leaked keys, open storage, reachable critical CVEs) and keep PR feedback under two minutes.
 
 **Key Takeaways:**
 
-- Run gitleaks, Semgrep, Trivy, Checkov, and tfsec in PRs before code reaches AWS.
+- Run gitleaks, Semgrep, Trivy (incl. trivy config), and Checkov in PRs before code reaches AWS.
 - Bridge Shift-Left CI checks into ECR scanning, SCPs, GuardDuty, Inspector, and Security Hub.
 - Block builds strictly on high-confidence critical risks so developers trust security gates.
 
@@ -5776,7 +5837,7 @@ Picture building the same house in four neighborhoods—if you build each one fr
 
 • **Step 1 — Keep every environment consistent:** Write parameterized HCL once and pass per-environment inputs to spin up matching VPCs, **Amazon EKS** clusters, and IAM roles with zero manual drift.
 • **Step 2 — Preview and run in DAG order:** Pull requests execute `terraform plan` so reviewers inspect exact `+`, `~`, and `-` AWS diffs before merging, and `terraform apply` runs independent API calls concurrently while honoring dependencies.
-• **Step 3 — Span AWS plus surrounding tools (and OpenTofu):** One graph bridges `hashicorp/aws` with Kubernetes, Helm, and GitHub—and if a team needs an Apache 2.0 license instead of HashiCorp's **BSL 1.1**, **OpenTofu** works as a drop-in fork.
+• **Step 3 — Span AWS plus surrounding tools (and OpenTofu):** One graph bridges `hashicorp/aws` with Kubernetes, Helm, and GitHub—and if a team needs an Apache 2.0 license instead of HashiCorp's **BSL 1.1**, **OpenTofu** works as a near drop-in, open-source fork.
 • **Step 4 — Concrete Example / Edge-Case Gotcha:** Referencing `aws_vpc.app.id` inside `aws_subnet.public` creates an **implicit dependency** so Terraform builds the VPC first automatically; reserve explicit `depends_on` for hidden links like waiting on an IAM role policy before launching **EKS** nodes.
 
 ```hcl
@@ -5804,7 +5865,7 @@ resource "aws_subnet" "public" {
 Terraform is like hiring a general contractor to lay the foundation, frame the walls, and wire the electricity. You wouldn't call that contractor back every evening just to rearrange the furniture or install a toaster.
 
 • **Step 1 — Ideal for repeatable AWS stacks:** Reach for Terraform when managing `dev` through `prod` VPCs, IAM roles, **Amazon RDS**, **EKS** clusters, and SaaS integrations (GitHub, Datadog) that demand Git pull-request reviews.
-• **Step 2 — Keep OS tweaks and rapid deploys elsewhere:** Use **Packer** and **Ansible** (or **AWS Systems Manager**) to configure software inside instances, and let **Argo CD** or **Amazon ECS** CI/CD roll out frequent container image and Helm updates.
+• **Step 2 — Keep OS tweaks and rapid deploys elsewhere:** Use **Packer** and **Ansible** (or **AWS Systems Manager**) to configure software inside instances, and let **Argo CD** with Helm for **EKS**, or an **Amazon ECS** deploy pipeline, handle frequent container image rollouts.
 • **Step 3 — Skip for scratch pads or zero-state AWS shops:** Don't slow down quick sandbox discovery of a brand-new AWS service with state plumbing—and if an AWS-only team strictly refuses separate state files, **AWS CloudFormation** manages stack state natively.
 • **Step 4 — Concrete Example / Edge-Case Gotcha:** Avoid placing Kubernetes application `Deployment`s inside the same Terraform root stack as your **Amazon EKS** cluster—if a Helm chart fails mid-apply, the locked infra state blocks unrelated VPC or IAM fixes.
 
@@ -5820,7 +5881,7 @@ Terraform is like hiring a general contractor to lay the foundation, frame the w
 
 Choosing an IaC tool is like picking a built-in appliance package versus a universal workshop toolkit. Both get dinner cooked, with clear trade-offs around AWS lock-in, language, mutability, and state.
 
-• **Step 1 — AWS CloudFormation & AWS CDK (cloud-managed stacks):** Both deliver day-0 AWS support and keep stack state inside AWS (no S3 backend needed); CloudFormation uses YAML/JSON, while **AWS CDK** compiles TypeScript or Python into CloudFormation—staying strictly AWS-only.
+• **Step 1 — AWS CloudFormation & AWS CDK (cloud-managed stacks):** Both deliver day-0 AWS support and keep stack state inside AWS (no S3 backend needed); CloudFormation uses YAML/JSON, while **AWS CDK** compiles TypeScript or Python into CloudFormation—staying strictly AWS-only (on GCP, Deployment Manager was retired in March 2026; Google points users to **Infrastructure Manager**, which runs Terraform).
 • **Step 2 — Terraform vs. Pulumi (explicit state files):** Both track external state for predictable diffs and deletions; **Pulumi** lets developers write TypeScript, Python, or Go with unit tests, while **Terraform** keeps diffs clean in declarative HCL across AWS, Kubernetes, and SaaS.
 • **Step 3 — Immutable vs. mutable & pairing with Ansible:** Terraform, CloudFormation, CDK, and Pulumi handle **immutable** infra provisioning, whereas **Ansible** excels at **mutable** OS config—so teams pair **Packer + Ansible** to bake AMIs and **Terraform** to deploy them.
 • **Step 4 — Concrete Example / Edge-Case Gotcha:** Beware managing AWS resources solely with **Ansible**—with no state ledger, deleting a bucket task from a playbook leaves the live `aws_s3_bucket` orphaned in AWS, whereas Terraform state spots it and plans cleanup.
@@ -5841,7 +5902,7 @@ resource "aws_s3_bucket" "logs" {
 # new s3.Bucket(this, "LogsBucket", { bucketName: "my-org-logs-prod" });
 
 # 4. Pulumi (TypeScript, explicit state)
-# new aws.s3.BucketV2("logs", { bucket: "my-org-logs-prod" });
+# new aws.s3.Bucket("logs", { bucket: "my-org-logs-prod" });
 
 # 5. Ansible (stateless YAML: OS config paired after Terraform/Packer)
 # - name: Install nginx inside AMI or EC2
@@ -5877,7 +5938,7 @@ Think of Terraform as the builder constructing the office building and wiring po
 
 Creating AWS resources with Terraform works just like reviewing a shopping cart before clicking buy. You list the exact pieces you want, preview every change and price tag, and confirm the build.
 
-• **Step 1 — Pin versions and configure the `aws` provider:** Inside `terraform {}`, pin `required_version` and `hashicorp/aws` (`~> 5.80`), then configure `provider "aws"` with your region so laptops and CI runners run identical plugin code.
+• **Step 1 — Pin versions and configure the `aws` provider:** Inside `terraform {}`, pin `required_version` and `hashicorp/aws` (`~> 6.0`), then configure `provider "aws"` with your region so laptops and CI runners run identical plugin code.
 • **Step 2 — Declare and wire resource blocks:** Write blocks like `aws_s3_bucket`, `aws_s3_bucket_versioning`, and `aws_iam_user`, linking attributes such as `aws_s3_bucket.logs.id` so Terraform orders bucket creation ahead of versioning automatically.
 • **Step 3 — Execute `init`, `plan`, and `apply`:** Run `terraform init` to download the AWS plugin, `terraform plan -out=tfplan` to inspect `+` creates without touching AWS, `terraform apply tfplan` to provision, and `destroy` only for temporary sandboxes.
 • **Step 4 — Concrete Example / Edge-Case Gotcha:** Remember AWS S3 bucket names are globally unique across all accounts—leaving `"logs"` hardcoded fails `apply` with `BucketAlreadyExists`, so include your org prefix or `data.aws_caller_identity.current.account_id`.
@@ -5886,7 +5947,7 @@ Creating AWS resources with Terraform works just like reviewing a shopping cart 
 terraform {
   required_version = ">= 1.11"
   required_providers {
-    aws = { source = "hashicorp/aws", version = "~> 5.80" }
+    aws = { source = "hashicorp/aws", version = "~> 6.0" }
   }
 }
 
@@ -6000,7 +6061,7 @@ Cloud authentication works just like visiting a secure office building: static a
 • **Step 1 — Use IAM OIDC federation in CI/CD:** In **GitHub Actions** or **GitLab CI**, exchange a signed OIDC JWT with AWS STS `AssumeRoleWithWebIdentity` so workflows obtain temporary credentials with zero long-lived `AWS_ACCESS_KEY_ID` secrets stored in repo settings.
 • **Step 2 — Use runtime roles inside AWS and SSO locally:** When running Terraform on EC2, **Amazon ECS**, or **EKS** (via **EKS Pod Identity** or IRSA), attach an IAM role directly; on developer laptops, run `aws sso login` with named profiles in `~/.aws/config`.
 • **Step 3 — Scope blast radius via `assume_role`:** Add an `assume_role` block inside `provider "aws"` so a central CI runner steps into separate least-privilege deployment roles per `dev`, `stage`, and `prod` AWS account.
-• **Step 4 — Concrete Example / Edge-Case Gotcha:** Never hardcode `access_key` or `secret_key` in `.tf` files—and note AWS STS `assume_role` sessions default to **1 hour**, so massive **Amazon RDS** or **EKS** builds can fail with `ExpiredToken` unless you raise `duration` or split stacks smaller.
+• **Step 4 — Concrete Example / Edge-Case Gotcha:** Never hardcode `access_key` or `secret_key` in `.tf` files—and note AWS STS `assume_role` sessions default to **1 hour**, so massive **Amazon RDS** or **EKS** builds can fail with `ExpiredToken` —and because role chaining (OIDC role → `assume_role`) is hard-capped at 1 hour, raising `duration` won't help, so split long applies into smaller stacks or avoid chaining.
 
 ```bash
 provider "aws" {
@@ -6080,7 +6141,10 @@ resource "aws_dynamodb_table" "orders" {
   name         = "${local.prefix}-table"
   billing_mode = "PAY_PER_REQUEST"
   hash_key     = "order_id"
-  attribute { name = "order_id"; type = "S" }
+  attribute {
+    name = "order_id"
+    type = "S"
+  }
   tags = local.tags
 }
 
@@ -6256,9 +6320,9 @@ resource "aws_instance" "web" {
 
 Launching an EC2 instance in Terraform works like assembling a workstation: locate the network outlet (VPC), grab a fresh OS image (AMI), lock the firewall door (Security Group), and attach a boot sticky note (`user_data`).
 
-• **Step 1 — Resolve VPC and AMI dynamically:** Query `data "aws_vpc"` and `data "aws_ami"` (`owners = ["amazon"]`, `most_recent = true`) so Terraform finds valid networking and a patched Amazon Linux 2023 image without hardcoded IDs.
+• **Step 1 — Resolve VPC and AMI dynamically:** Query `data "aws_vpc"` and `data "aws_ami"` (`owners = ["amazon"]`, `most_recent = true`, name `al2023-ami-2023.*-x86_64` so minimal images are skipped) so Terraform finds valid networking and a patched Amazon Linux 2023 image without hardcoded IDs.
 • **Step 2 — Lock down the security group:** Declare `aws_security_group` allowing only needed inbound ports like HTTP `80` or HTTPS `443`, avoid exposing SSH port `22` to `0.0.0.0/0`, and rely on an IAM instance profile with **AWS SSM Session Manager** for shell access.
-• **Step 3 — Boot `aws_instance` with `user_data` and IMDSv2:** Wire the AMI, `instance_type`, security group ID, `user_data`, and `metadata_options { http_tokens = "required" }` to enforce IMDSv2, then export the instance IP with an `output` block.
+• **Step 3 — Boot `aws_instance` with `user_data` and IMDSv2:** Wire the AMI, `instance_type`, security group ID, `iam_instance_profile`, `user_data`, and `metadata_options { http_tokens = "required" }` to enforce IMDSv2, then export the instance IP with an `output "public_ip"` block (the course demo uses a `remote-exec` provisioner over SSH, but `user_data` is the preferred approach).
 • **Step 4 — Concrete Example / Edge-Case Gotcha:** Editing `user_data` alone only updates the EC2 attribute without re-running cloud-init on an already-booted server—set `user_data_replace_on_change = true` if boot script edits should replace the instance, and prefer standalone `aws_vpc_security_group_ingress_rule` resources on larger stacks.
 
 ```hcl
@@ -6269,26 +6333,44 @@ data "aws_vpc" "default" {
 data "aws_ami" "al2023" {
   most_recent = true
   owners      = ["amazon"]
-  filter { name = "name"; values = ["al2023-ami-*-x86_64"] }
+  filter {
+    name   = "name"
+    values = ["al2023-ami-2023.*-x86_64"]
+  }
 }
 
 resource "aws_security_group" "web" {
   name   = "web-sg"
   vpc_id = data.aws_vpc.default.id
-  ingress { from_port = 80; to_port = 80; protocol = "tcp"; cidr_blocks = ["0.0.0.0/0"] }
-  egress  { from_port = 0; to_port = 0; protocol = "-1"; cidr_blocks = ["0.0.0.0/0"] }
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
 }
 
 resource "aws_instance" "web" {
   ami                    = data.aws_ami.al2023.id
   instance_type          = "t3.micro"
   vpc_security_group_ids = [aws_security_group.web.id]
+  iam_instance_profile   = "ec2-ssm-profile" # existing profile with AmazonSSMManagedInstanceCore
   metadata_options { http_tokens = "required" }
   user_data = <<-EOF
     #!/bin/bash
     dnf install -y httpd && systemctl enable --now httpd
   EOF
-  tags = { Name = "apache-web" }
+  tags      = { Name = "apache-web" }
+}
+
+output "public_ip" {
+  value = aws_instance.web.public_ip
 }
 ```
 
@@ -6542,7 +6624,7 @@ Think of Terraform's file extensions like tabs inside a project binder: blueprin
 • **Step 1 — Configuration files (`.tf`, `.tf.json`, `override.tf`):** Terraform merges every `.tf` and `.tf.json` file in one folder into a single configuration—so splitting `main.tf`, `variables.tf`, and `outputs.tf` is purely organizational (avoid `*_override.tf`, which silently overrides blocks!).
 • **Step 2 — Input files (`.tfvars`, `.auto.tfvars`, `.tfvars.json`):** Supply per-environment values via `prod.tfvars` (`-var-file`) or auto-loaded `.auto.tfvars` without modifying source `.tf` code—and never commit secret `.tfvars` files.
 • **Step 3 — Dependency lockfile (`.terraform.lock.hcl`):** Commit `.terraform.lock.hcl` to Git so every laptop and CI runner verifies identical provider versions and SHA-256 hashes; pre-generate **cross-platform hashes** via `terraform providers lock`.
-• **Step 4 — Concrete Example / Edge-Case Gotcha (`.tfstate`, `.tflock`, `tfplan`):** Keep `.tfstate`, `.tfstate.backup`, `.tflock`, `.terraform/`, and saved `tfplan` files out of Git—and if macOS engineers commit `.terraform.lock.hcl` containing only `darwin_arm64` hashes, Linux CI running `terraform init -lockfile=readonly` will fail unless `linux_amd64` hashes are locked too!
+• **Step 4 — Concrete Example / Edge-Case Gotcha (`.tfstate`, lock info, `tfplan`):** Keep `.tfstate`, `.tfstate.backup`, the local `.terraform.tfstate.lock.info`, `.terraform/`, and saved `tfplan` files out of Git—and if macOS engineers commit `.terraform.lock.hcl` containing only `darwin_arm64` hashes, Linux CI running `terraform init -lockfile=readonly` will fail unless `linux_amd64` hashes are locked too!
 
 ```bash
 # Generate cross-platform SHA-256 hashes in .terraform.lock.hcl
@@ -6561,7 +6643,7 @@ terraform init -lockfile=readonly
 - Commit .terraform.lock.hcl with cross-platform hashes via providers lock
 - Enforce terraform init -lockfile=readonly inside CI/CD pipelines
 
-### 04 02 Can you recommended a Terraform Project File Structure? (`2:58`)
+### 04 02 Can you recommend a Terraform Project File Structure? (`2:58`)
 
 **Summary:** Separate reusable `modules/` from isolated `envs/dev`, `envs/stage`, and `envs/prod` folders—and split slow-changing networking/data from fast-changing app roots.
 
@@ -6596,14 +6678,14 @@ infra/
 Think of a Terraform module like a pre-engineered house kit: instead of making every squad design VPCs, route tables, NAT gateways, and flow logs from scratch, platform engineers ship a tested kit taking just a few inputs.
 
 • **Step 1 — Root vs. child modules and sources:** Every directory where you run Terraform is a **root module**, and any folder invoked via `module`—local (`./modules/vpc`), Git release tag (`git::https://...?ref=v2.1.0`), or Registry (`terraform-aws-modules/vpc/aws`)—is a **child module**.
-• **Step 2 — Pin versions and bake in AWS guardrails:** Embed security standards like S3 encryption, VPC flow logs, and tagging inside modules, and always pin exact Registry versions or Git tags so upstream changes never ambush `prod`.
+• **Step 2 — Pin versions and bake in AWS guardrails:** Embed security standards like S3 encryption, VPC flow logs, and tagging inside modules, and always pin Registry versions (e.g. `~> 6.0`) or Git tags so upstream changes never ambush `prod`.
 • **Step 3 — Keep `backend` and `provider` blocks in root:** Never declare a `backend` block or hardcode `provider "aws"` inside reusable child modules—pass multi-region provider aliases down via `providers = { aws.replica = aws.west }` instead.
-• **Step 4 — Concrete Example / Edge-Case Gotcha (Extracting into a module):** Moving existing `aws_vpc.main` into `module.vpc.aws_vpc.this[0]` without a `moved {}` block destroys and rebuilds your live VPC! Add `moved { from = ...; to = ... }` and confirm zero destroys in `terraform plan`.
+• **Step 4 — Concrete Example / Edge-Case Gotcha (Extracting into a module):** Moving existing `aws_vpc.main` into `module.vpc.aws_vpc.this[0]` without a `moved {}` block destroys and rebuilds your live VPC! Add a `moved {}` block with `from = aws_vpc.main` and `to = module.vpc.aws_vpc.this[0]` on separate lines, and confirm zero destroys in `terraform plan`.
 
 ```bash
 module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
-  version = "5.17.0" # pinned version
+  version = "~> 6.0" # pinned major version
 
   name = "orders-${var.env}"
   cidr = var.vpc_cidr
@@ -6695,7 +6777,7 @@ If an interviewer asks for your top Terraform habits, focus on protecting your f
 • **Step 1 — Automate PR `plan` and merge `apply` via OIDC:** On every PR run `terraform fmt -check`, `validate`, **`tflint`** (AWS rules), **`Checkov` / `Trivy`** security scans, and `terraform plan` commented onto the PR; on merge to `main`, run `apply` using **GitHub Actions AWS IAM OIDC**.
 • **Step 2 — Split blast radius across small state files:** Isolate `dev`, `stage`, and `prod` into separate AWS accounts and S3 state keys, and separate foundational VPCs, **Amazon RDS**, and **EKS** control planes from fast-moving app stacks.
 • **Step 3 — Pin versions and enforce global AWS tags:** Pin CLI `required_version`, `hashicorp/aws` (`~>`), and module release versions, commit cross-platform `.terraform.lock.hcl`, and attach FinOps tags globally via `default_tags` on `provider "aws"`.
-• **Step 4 — Concrete Example / Edge-Case Gotcha:** Protect production **RDS** and S3 buckets with `lifecycle { prevent_destroy = true }`, use `create_before_destroy = true` on certificates or launch templates for zero downtime, and keep secrets out of state via TF `1.10/1.11` `ephemeral` + `*_wo` arguments.
+• **Step 4 — Concrete Example / Edge-Case Gotcha:** Protect production **RDS** and S3 buckets with `lifecycle { prevent_destroy = true }`, use `create_before_destroy = true` on certificates or Auto Scaling groups for zero downtime, and keep secrets out of state via TF `1.10/1.11` `ephemeral` + `*_wo` arguments.
 
 ```hcl
 # PR: fmt -check -> validate -> tflint -> trivy/checkov -> plan -out=tfplan
@@ -6725,9 +6807,26 @@ resource "aws_db_instance" "prod" {
 Mutable servers are like repairing a car engine while driving down the highway—every manual hotfix turns the machine into an unrepeatable snowflake. Immutable servers swap in a freshly inspected vehicle and retire the old one.
 
 • **Step 1 — Replace instead of patching running hosts:** Rather than SSHing into live EC2 instances for `dnf update` or config edits, bake OS patches, runtime deps, and hardening cleanly into a versioned **Packer** golden AMI or **Amazon ECR** image.
-• **Step 2 — Roll out cleanly on AWS:** Have Terraform update an `aws_launch_template` (with `create_before_destroy = true`) or ECS/EKS task definition so **EC2 Auto Scaling** or ALB health checks spin up healthy replacements, shift traffic, and terminate old nodes.
+• **Step 2 — Roll out cleanly on AWS:** Have Terraform update an `aws_launch_template` or ECS/EKS task definition so **EC2 Auto Scaling** or ALB health checks spin up healthy replacements, shift traffic, and terminate old nodes.
 • **Step 3 — Externalize state for instant rollbacks:** Keep databases, files, and sessions outside compute in **Amazon RDS**, **Amazon S3**, or **ElastiCache** so rolling back simply re-routes traffic to the prior healthy AMI or ECR digest.
-• **Step 4 — Concrete Example / Edge-Case Gotcha:** Simply bumping the AMI inside an `aws_launch_template` updates the template version without replacing existing running EC2 instances—always configure an `instance_refresh` block on `aws_autoscaling_group` so AWS rolls the fleet automatically!
+• **Step 4 — Concrete Example / Edge-Case Gotcha:** Simply bumping the AMI inside an `aws_launch_template` updates the template version without replacing existing running EC2 instances—always configure an `instance_refresh` block on `aws_autoscaling_group` and point it at `aws_launch_template.app.latest_version` (not `"$Latest"`) so the version bump actually triggers the refresh!
+
+```hcl
+resource "aws_autoscaling_group" "app" {
+  # ...
+  launch_template {
+    id      = aws_launch_template.app.id
+    version = aws_launch_template.app.latest_version # not "$Latest"
+  }
+
+  instance_refresh {
+    strategy = "Rolling"
+    preferences {
+      min_healthy_percentage = 90
+    }
+  }
+}
+```
 
 **Key Takeaways:**
 
@@ -6820,7 +6919,7 @@ Think of Git like taking a Polaroid snapshot of your entire desk at every commit
 • **Step 1 — Diff-based VCS vs. Git snapshots:** Older tools like **CVS** and **SVN** store a base file plus sequential **diffs (deltas)** and must replay patches to rebuild a version; Git records a **full project snapshot** on every commit.
 • **Step 2 — Blob, Tree, and Commit DAG under the hood:** Git forms a content-addressed **Directed Acyclic Graph (DAG)** where a **commit** points to its parent commit(s) and a root **tree** (folders, filenames, permissions), which points down to compressed file **blobs**.
 • **Step 3 — Why unchanged files cost zero duplicate blobs:** Objects are keyed by SHA hash—so if 99 of 100 files did not change, the new tree simply references those existing 99 blob hashes (while `git gc` later delta-compresses objects into **packfiles** on disk).
-• **Step 4 — Concrete Example / Inspect Live Objects:** Branch switching and 3-way merges run in constant time by reading snapshots directly—verify any commit's tree and parent pointers anytime with `git cat-file -p HEAD` and `git ls-tree`.
+• **Step 4 — Concrete Example / Inspect Live Objects:** Branch switching and merges stay fast because Git compares tree hashes and skips folders that didn't change—verify any commit's tree and parent pointers anytime with `git cat-file -p HEAD` and `git ls-tree`.
 
 ```bash
 git cat-file -t HEAD           # 'commit'
@@ -6857,8 +6956,8 @@ Imagine thousands of Linux kernel contributors worldwide suddenly losing free ac
 
 Think of pre-Git tools like one shared filing cabinet in an office hallway—everyone had to walk up and connect to that single cabinet just to commit changes or check past drafts.
 
-• **Step 1 — Early centralized tools (RCS, CVS, SVN):** **RCS** worked on single local files, **CVS** went client-server without atomic commits (crashes could half-commit changes), and **Subversion (SVN)** added atomic commits and directory history—yet all required a live central server.
-• **Step 2 — Distributed contemporaries (Mercurial & Bazaar):** **Mercurial (`hg`)** debuted alongside Git in 2005 with similar distributed snapshots, though Git's cheap pointer branches and **GitHub** network effect won industry dominance.
+• **Step 1 — Early centralized tools (RCS, CVS, SVN):** **RCS** worked on single local files, **CVS** went client-server without atomic commits (crashes could half-commit changes), and **Subversion (SVN)** added atomic commits and directory history (though branches were still copied directory trees on the server)—yet all required a live central server.
+• **Step 2 — Distributed contemporaries (Mercurial & Bazaar):** **Mercurial (`hg`)** (2005) was also distributed, and Canonical's **Bazaar** followed a similar model, but Git's cheap branching and **GitHub**'s popularity won.
 • **Step 3 — Large-binary specialist (Perforce Helix Core):** **Perforce** stays popular in **AAA gaming and VFX** because its centralized server handles multi-gigabyte binary textures and **exclusive file locking** effortlessly.
 • **Step 4 — Concrete Example / Interview Follow-up:** If asked when plain Git struggles, point to huge non-mergeable binaries (3D art or model weights)—teams solve that either by keeping assets in **Perforce** or pairing Git with **Git LFS** backed by **Amazon S3**.
 
@@ -6900,7 +6999,7 @@ Think of it like packing your suitcase at home first, attaching the destination 
 • **Step 1 — Initialize locally with `.gitignore` first:** Run `git init -b main`, add a `.gitignore` before staging so `.env` or build junk stays untracked, then run `git add` and `git commit`.
 • **Step 2 — Create a blank repository on GitHub:** Leave the new **GitHub** repo completely empty (skip auto-creating a README or license if you already have local commits, avoiding unrelated-history errors).
 • **Step 3 — Link `origin` and push with `-u`:** Attach the remote with `git remote add origin <ssh-url>`, confirm with `git remote -v`, and push using **SSH keys** or a fine-grained **PAT** (`git push -u origin main` saves upstream tracking for future short `git push` / `git pull` runs).
-• **Step 4 — Concrete Example / Rescue Unrelated Histories:** Accidentally created a README on GitHub first and hit `non-fast-forward` / `refusing to merge unrelated histories`? Run `git pull origin main --allow-unrelated-histories`, resolve any README clash, and push cleanly.
+• **Step 4 — Concrete Example / Rescue Unrelated Histories:** Accidentally created a README on GitHub first and hit `non-fast-forward` / `refusing to merge unrelated histories`? Run `git pull --no-rebase origin main --allow-unrelated-histories`, resolve any README clash, and push cleanly.
 
 ```bash
 mkdir my-app && cd my-app
@@ -6974,13 +7073,13 @@ git push origin main         # Remote: updates GitHub + origin/main
 
 ### 01 10 What happens in the background when you commit code? (git commit) (`3:01`)
 
-**Summary:** Under the hood, `git commit` runs validation hooks, writes immutable tree and commit objects in `.git/objects/`, and updates your active branch pointer file to the new commit SHA.
+**Summary:** Under the hood, `git commit` runs validation hooks, writes immutable tree and commit objects in `.git/objects/`, and moves your active branch pointer to the new commit SHA.
 
 Think of `git commit` like binding a new page into a photo album: `git add` already printed the file photos (`blobs`), and committing writes the folder index (`tree`) plus a dated cover card (`commit`) linked to the previous page.
 
 • **Step 1 — Run hooks and build Tree objects:** Git triggers `pre-commit` and `commit-msg` hooks; if allowed, it writes `.git/index` into immutable **tree** objects inside `.git/objects/` mapping filenames, permissions, and blob SHAs.
 • **Step 2 — Create the Commit object:** Git writes a **commit** object referencing that root tree SHA, parent commit SHA(s), author/committer timestamps, message, and optional SSH/GPG signature, hashing the result into a new commit ID.
-• **Step 3 — Advance branch pointer and reflog:** Because `HEAD` holds `ref: refs/heads/main`, Git simply updates that 41-byte branch file to the new SHA and logs the move in `git reflog`.
+• **Step 3 — Advance branch pointer and reflog:** Because `HEAD` holds `ref: refs/heads/main`, Git simply moves that branch—just a tiny pointer holding one commit ID—to the new SHA and logs the move in `git reflog`.
 • **Step 4 — Concrete Example / Quick Local Rescue:** Notice a typo right after committing locally? Before pushing, stage the tweak and run `git commit --amend --no-edit`—just remember amending creates a brand-new commit SHA, so never amend commits already pushed to shared `main`.
 
 ```bash
@@ -6995,16 +7094,16 @@ git add fixed_file.py && git commit --amend --no-edit
 **Key Takeaways:**
 
 - `git commit` turns `.git/index` into tree and commit objects keyed by SHA.
-- Updating the active branch simply overwrites one tiny SHA pointer file.
+- Updating the active branch simply moves one tiny pointer holding one commit ID.
 - Use `git commit --amend` only on unpushed commits since it rewrites the SHA.
 
 ### 02 00 Git Branching (`0:55`)
 
-**Summary:** Git branching isolates features and fixes using tiny 41-byte commit pointers—letting teams work concurrently, choose clean merge strategies, and match workflows to release cadence.
+**Summary:** Git branching isolates features and fixes using tiny pointers that each hold one commit ID—letting teams work concurrently, choose clean merge strategies, and match workflows to release cadence.
 
 Picture a branch like clipping a movable bookmark onto one page of a shared book—you can draft an alternate ending without messing up the copy everyone else is reading.
 
-• **Step 1 — Tiny pointers under the hood:** A branch in `.git/refs/heads/` is just a 41-byte text file containing one commit SHA, so creating or switching branches runs instantaneously with zero folder duplication.
+• **Step 1 — Tiny pointers under the hood:** A branch (under `refs/heads/`) is just a tiny pointer holding one commit ID, so creating or switching branches runs instantaneously with zero folder duplication.
 • **Step 2 — Predictable integration mechanics:** Bringing branches together creates a **fast-forward** pointer slide, a **3-way merge commit**, a replayed **`git rebase`**, or a line-level **conflict** resolved with markers.
 • **Step 3 — Pick the right team strategy:** Match your workflow to deployment rhythm—**Gitflow** for scheduled versioned releases, **GitHub Flow** for daily PR deploys to **AWS**, or **Trunk-Based Development** with feature flags.
 • **Step 4 — Concrete Example / Common Mistake:** Mixing unrelated edits onto one giant branch stalls reviews and blocks rollbacks—inspect branch tracking with `git branch -vv`, keep each branch scoped to one ticket, and know **detached HEAD** recovery.
@@ -7017,7 +7116,7 @@ git log --oneline --graph --all -n 10
 
 **Key Takeaways:**
 
-- A Git branch is a 41-byte commit pointer, not a full directory copy.
+- A Git branch is a tiny pointer holding one commit ID, not a full directory copy.
 - Choose Gitflow, GitHub Flow, or Trunk-Based Development by release cadence.
 - Keep branches scoped to one task so PR reviews and rollbacks stay clean.
 
@@ -7123,7 +7222,7 @@ Think of branching models like delivery fleets: **Gitflow** dispatches scheduled
 - GitHub Flow (`main` plus short PRs) is the simple default for AWS services.
 - Trunk-Based Development ships tiny daily updates gated by CI and feature flags.
 
-### 02 05 What is a Forking? (`5:34`)
+### 02 05 What is Forking? (`5:34`)
 
 **Summary:** Forking creates your own server-side repository copy on GitHub so you can push branches freely and contribute back to the original project via pull requests.
 
@@ -7288,7 +7387,7 @@ git tag -d v1.4.2 && git tag -a v1.4.2 <good-sha> -m "Release v1.4.2"
 
 Think of `git stash` like sweeping your messy desk into a labeled drawer during an urgent fire drill—you get an instant clean desk without making sloppy WIP commits, then pull the drawer back out later.
 
-• **Step 1 — Include untracked files and clear labels:** Plain `git stash` ignores brand-new files! Always run `git stash push -u -m "wip: payment retry"` so both modified tracked files and `-u` untracked files get saved safely.
+• **Step 1 — Include untracked files and clear labels:** Plain `git stash` ignores untracked files (staged new files are stashed)! Always run `git stash push -u -m "wip: payment retry"` so both modified tracked files and `-u` untracked files get saved safely.
 • **Step 2 — Understand what happens under the hood:** Git saves temporary snapshots of your working directory and staging index onto a local stack (`refs/stash`) and resets your folder back to `HEAD` so you can switch to `main` cleanly.
 • **Step 3 — Restore with `pop`, `apply`, or inspect diffs:** View saved entries with `git stash list` and `git stash show -p stash@{0}`; restore via `git stash pop` (applies and deletes—or keeps the entry if conflicts happen) or `git stash apply` (keeps a backup).
 • **Step 4 — Concrete Example / Conflict Rescue & Limit:** If popping onto a moved branch hits ugly conflicts, run `git stash branch feat/retry-fix stash@{0}`—Git creates a clean branch from the original commit and applies cleanly. Since stashes never push to **GitHub**, push a WIP branch for multi-day work.
@@ -7340,14 +7439,14 @@ git rm --cached .env
 - Never commit `.env` secrets, `.terraform/`, or `*.tfstate*`—do commit lockfiles.
 - Rotate leaked AWS IAM keys immediately since deleting does not erase history.
 
-### 03 05 Scenario How to Quickly Find the Commit That Introduced a Bug in Git (`5:28`)
+### 03 05 Scenario: How to Quickly Find the Commit That Introduced a Bug in Git (`5:28`)
 
 **Summary:** Use `git bisect` to binary-search between a known-good commit and a broken commit in `O(log N)` steps—or automate the entire hunt with `git bisect run`.
 
 Imagine guessing a secret number between 1 and 1,000 by always checking the midpoint—instead of testing 1,000 commits one by one, `git bisect` cuts the search space in half every round.
 
 • **Step 1 — Bracket the bug with `bad` and `good`:** Run `git bisect start`, mark the broken revision (`git bisect bad HEAD`), and mark an older working commit or release tag (`git bisect good v2.4.0`). Git drops you in detached HEAD right at the midpoint.
-• **Step 2 — Check midpoints or automate with `run`:** Test each midpoint and run `git bisect good` or `git bisect bad`—or let `git bisect run pytest tests/test_checkout.py` run hands-free (`0` = good, `125` = skip unbuildable commit, other non-zero = bad).
+• **Step 2 — Check midpoints or automate with `run`:** Test each midpoint and run `git bisect good` or `git bisect bad`—or let `git bisect run pytest tests/test_checkout.py` run hands-free (`0` = good, `125` = skip unbuildable commit, `1`–`127` except `125` = bad, `128`+ aborts the bisect).
 • **Step 3 — Pinpoint culprits across huge histories fast:** Across 1,024 commits, `git bisect` finds the exact offending commit SHA in just **10 steps**—showing the author, diff, and commit message immediately.
 • **Step 4 — Concrete Example / Clean Exit & Rescue:** Once finished, always run `git bisect reset` to leave detached HEAD and jump back to your branch before writing a fix or `git revert`—and if one midpoint fails to build for unrelated reasons, run `git bisect skip` so search continues cleanly.
 
@@ -7357,7 +7456,7 @@ git bisect bad HEAD
 git bisect good v2.4.0
 
 # Manual: test midpoint -> git bisect good | bad | skip
-# Or fully automated (exit 0=good, 125=skip, non-zero=bad):
+# Or fully automated (exit 0=good, 125=skip, 1-127=bad, 128+=abort):
 git bisect run pytest tests/test_checkout.py
 
 # Always return cleanly to your branch:
@@ -7370,7 +7469,7 @@ git bisect reset
 - Automate searches end to end with `git bisect run` and return `125` to skip.
 - Always run `git bisect reset` afterward to exit detached HEAD cleanly.
 
-### 03 06 Scenario How Can You Create Git Shortcuts to Save Time and Type Less? (`2:23`)
+### 03 06 Scenario: How Can You Create Git Shortcuts to Save Time and Type Less? (`2:23`)
 
 **Summary:** Save custom shortcuts in `~/.gitconfig` using `git config --global alias.<name>` for faster local typing while keeping full standard Git commands inside shared CI/CD pipelines.
 
@@ -7378,7 +7477,7 @@ Think of Git aliases like speed-dial buttons on your phone—you save a long, fl
 
 • **Step 1 — Save aliases globally or per repo:** Run `git config --global alias.st "status -sb"` to store shortcuts in `~/.gitconfig` across every project (omit `--global` for one `.git/config`), and list active aliases anytime via `git config --get-regexp alias`.
 • **Step 2 — Turn multi-flag and shell commands into habits:** Create quick aliases for concise logs (`lg`), unstaging (`unstage`), commits (`cm`), or last-commit diffs (`last`)—and start an alias with `!` whenever it invokes shell pipes or multiple commands.
-• **Step 3 — Know Git's built-in safety limit:** Git refuses to let aliases shadow built-in subcommands like `commit` or `status`, preventing broken tooling—while outer shell shortcuts like `alias g="git"` live in `~/.bashrc` or `~/.zshrc`.
+• **Step 3 — Know Git's built-in safety limit:** Git silently ignores any alias that shadows a built-in subcommand like `commit` or `status` (the built-in always wins), so pick new names—while outer shell shortcuts like `alias g="git"` live in `~/.bashrc` or `~/.zshrc`.
 • **Step 4 — Concrete Example / CI/CD & Team Hygiene:** Enjoy personal aliases on your laptop, yet always write full standard Git commands inside **GitHub Actions** workflows, **AWS CodeBuild** scripts, and team runbooks so CI runners and teammates never fail on missing local config.
 
 ```bash
@@ -7413,8 +7512,10 @@ Think of a `commit-msg` Git hook like a polite bouncer at the door—if a commit
 # Enable for repo: git config core.hooksPath .githooks
 subject=$(grep -v '^#' "$1" | head -n 1)
 pattern='^(feat|fix|chore|docs|refactor)(\([a-z0-9-]+\))?: [A-Za-z0-9].{6,}$'
+# Simpler course rule (capital letter + min length): pattern='^[A-Z].{9,}'
+allow='^(Merge|Revert) '   # let Git's own merge/revert messages through
 
-if [[ ! "$subject" =~ $pattern ]]; then
+if [[ ! "$subject" =~ $allow && ! "$subject" =~ $pattern ]]; then
   echo "ERROR: Use '<type>: <summary>' (e.g., 'feat(eks): add readiness probe')."
   exit 1
 fi
