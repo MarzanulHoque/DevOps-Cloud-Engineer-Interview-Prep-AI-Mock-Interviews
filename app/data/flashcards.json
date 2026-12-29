@@ -97,7 +97,7 @@
       "domain": "devops",
       "difficulty": "advanced",
       "front": "What are SLI, SLO, and SLA in DevOps/SRE?",
-      "back": "• SLI (Indicator): the actual measurement of user experience (e.g., % HTTP 2xx responses under 300 ms).\n• SLO (Objective): the internal reliability target for an SLI (e.g., 99.9% over 30 days, creating an error budget of 43.8 min).\n• SLA (Agreement): the external customer contract with penalties/credits, usually set slightly looser than the SLO.",
+      "back": "• SLI (Indicator): the actual measurement of user experience (e.g., % HTTP 2xx responses under 300 ms).\n• SLO (Objective): the internal reliability target for an SLI (e.g., 99.9% over 30 days, creating an error budget of 43.2 min).\n• SLA (Agreement): the external customer contract with penalties/credits, usually set slightly looser than the SLO.",
       "tags": ["sre", "observability"]
     },
     {
@@ -124,7 +124,7 @@
       "domain": "devops",
       "difficulty": "intermediate",
       "front": "How do you measure whether a DevOps transformation is working?",
-      "back": "Track the four DORA metrics:\n• Deployment Frequency (how often code ships to prod).\n• Lead Time for Changes (commit to prod duration).\n• Change Failure Rate (% of deployments causing an incident or rollback).\n• Mean Time to Recovery / MTTR (how fast service recovers after failure).",
+      "back": "Track the DORA metrics:\n• Deployment Frequency (how often code ships to prod).\n• Lead Time for Changes (commit to prod duration).\n• Change Failure Rate (% of deployments causing an incident or rollback).\n• Failed Deployment Recovery Time (how fast service recovers after a failed deployment; formerly MTTR).\n• Rework Rate (added 2024: share of deployments that were unplanned fixes for user-facing bugs).",
       "tags": ["metrics", "dora"]
     },
     {
@@ -292,7 +292,7 @@
       "domain": "docker",
       "difficulty": "core",
       "front": "What are the main Docker network drivers and when do you use each?",
-      "back": "• `bridge`: default single-host private network (use user-defined bridges for DNS & isolation).\n• `host`: container shares host network namespace directly (low latency, no port isolation).\n• `none`: loopback only; disables external networking.\n• `overlay`: encrypted multi-host container networking (Docker Swarm).\n• `macvlan`: gives container its own MAC address on the physical LAN.",
+      "back": "• `bridge`: default single-host private network (use user-defined bridges for DNS & isolation).\n• `host`: container shares host network namespace directly (low latency, no port isolation).\n• `none`: loopback only; disables external networking.\n• `overlay`: multi-host networking (Swarm); encryption is optional (`--opt encrypted`).\n• `macvlan`: gives container its own MAC address on the physical LAN.",
       "tags": ["networking", "drivers"]
     },
     {
@@ -351,7 +351,7 @@
       "domain": "docker",
       "difficulty": "advanced",
       "front": "What is Docker Content Trust (DCT) and image signing?",
-      "back": "DCT uses Notary/cryptographic signatures to verify the integrity and publisher identity of container images before pulling or running them. Enable it with `DOCKER_CONTENT_TRUST=1` (or modern Sigstore/`cosign` in CI/CD) to prevent supply-chain tampering and man-in-the-middle image substitution.",
+      "back": "DCT used Notary v1 signatures to verify the integrity and publisher identity of container images before pulling or running them. It is now retired (the Notary v1 service shut down in Dec 2026), so don't rely on `DOCKER_CONTENT_TRUST=1`. Instead, sign and verify with Sigstore Cosign or Notation (AWS Signer on AWS) in CI/CD to prevent supply-chain tampering and man-in-the-middle image substitution.",
       "tags": ["security", "dct", "supply-chain"]
     },
     {
@@ -505,7 +505,7 @@
       "domain": "kubernetes",
       "difficulty": "intermediate",
       "front": "Compare an Ingress vs a LoadBalancer Service.",
-      "back": "• `LoadBalancer` Service: provisions a dedicated cloud L4/L7 load balancer per Service — simple, but expensive and messy at dozens of microservices.\n• `Ingress`: routes HTTP/HTTPS (L7) traffic for many Services by hostname and path through a SINGLE shared LoadBalancer managed by an Ingress Controller (e.g., NGINX, AWS ALB, Traefik), centralizing TLS termination.",
+      "back": "• `LoadBalancer` Service: provisions a dedicated cloud L4 load balancer per Service — simple, but expensive and messy at dozens of microservices.\n• `Ingress`: routes HTTP/HTTPS (L7) traffic for many Services by hostname and path through a SINGLE shared LoadBalancer managed by an Ingress Controller (e.g. AWS Load Balancer Controller or Traefik; community ingress-nginx retired Mar 2026, new work → Gateway API), centralizing TLS termination.",
       "tags": ["ingress", "loadbalancer", "networking"]
     },
     {
@@ -568,7 +568,7 @@
       "domain": "kubernetes",
       "difficulty": "intermediate",
       "front": "What are alternatives to Cluster Autoscaler, notably Karpenter?",
-      "back": "Cluster Autoscaler works with pre-defined cloud node groups (ASGs/VMSS/MIGs). **Karpenter** (popular on AWS EKS and expanding to Azure) watches unschedulable Pods directly and provisions right-sized, cost-optimal compute nodes in seconds — supporting Spot/On-Demand consolidation without managing dozens of node groups.",
+      "back": "Cluster Autoscaler works with pre-defined cloud node groups (ASGs/VMSS/MIGs). **Karpenter** (popular on AWS EKS and also on AKS as Node Auto Provisioning) watches unschedulable Pods directly and provisions right-sized, cost-optimal compute nodes in seconds — supporting Spot/On-Demand consolidation without managing dozens of node groups.",
       "tags": ["karpenter", "autoscaling"]
     },
     {
@@ -586,7 +586,7 @@
       "domain": "kubernetes",
       "difficulty": "intermediate",
       "front": "How does the Kubernetes release cycle work, and why does it matter for ops?",
-      "back": "Kubernetes ships roughly 3 minor releases per year (`1.x`), each supported for ~14 months (~1 year). Clusters must upgrade regularly to stay on patched security releases, watch for deprecated API versions (e.g., old Ingress or PodSecurityPolicy), and keep skew policies valid between control plane and kubelets.",
+      "back": "Kubernetes ships roughly 3 minor releases per year (`1.x`), each supported for about 12 months of patches plus a 2-month upgrade window (~14 months). Clusters must upgrade regularly to stay on patched security releases, watch for deprecated API versions (e.g., old Ingress or PodSecurityPolicy), and keep skew policies valid between control plane and kubelets.",
       "tags": ["lifecycle", "upgrades"]
     },
     {
@@ -622,7 +622,7 @@
       "domain": "kubernetes",
       "difficulty": "intermediate",
       "front": "What are Kubernetes PV Access Modes and Reclaim Policies?",
-      "back": "• Access Modes: `ReadWriteOnce` (RWO — single node, block disks like EBS), `ReadOnlyMany` (ROX — many nodes read-only), `ReadWriteMany` (RWX — many nodes read/write, shared file like EFS/Azure Files/Filestore).\n• Reclaim Policies: `Retain` (keeps disk/data when PVC is deleted — safer for prod) vs `Delete` (automatically deletes underlying cloud disk).",
+      "back": "• Access Modes: `ReadWriteOnce` (RWO — single node, block disks like EBS), `ReadOnlyMany` (ROX — many nodes read-only), `ReadWriteMany` (RWX — many nodes read/write, shared file like EFS/Azure Files/Filestore), `ReadWriteOncePod` (RWOP, one Pod only).\n• Reclaim Policies: `Retain` (keeps disk/data when PVC is deleted — safer for prod) vs `Delete` (automatically deletes underlying cloud disk).",
       "tags": ["storage", "pv", "access-modes"]
     },
     {
@@ -667,7 +667,7 @@
       "domain": "kubernetes",
       "difficulty": "core",
       "front": "What is a Kubernetes ServiceAccount, and why is it important?",
-      "back": "A ServiceAccount provides an identity for processes running inside Pods to authenticate to the Kubernetes API (or cloud APIs via IRSA / AKS Workload Identity / GKE Workload Identity). Best practice: create dedicated least-privilege ServiceAccounts per app and set `automountServiceAccountToken: false` when API access isn't needed.",
+      "back": "A ServiceAccount provides an identity for processes running inside Pods to authenticate to the Kubernetes API (or cloud APIs via EKS Pod Identity (or IRSA) / AKS Workload Identity / GKE Workload Identity Federation). Best practice: create dedicated least-privilege ServiceAccounts per app and set `automountServiceAccountToken: false` when API access isn't needed.",
       "tags": ["security", "serviceaccount", "iam"]
     },
     {
@@ -833,7 +833,7 @@
       "domain": "kubernetes",
       "difficulty": "intermediate",
       "front": "Compare Helm vs Kustomize.",
-      "back": "• Helm: Kubernetes package manager using Go templates, `values.yaml`, charts, and versioned releases (`helm upgrade --rollback`) — great for third-party software and parameterized apps.\n• Kustomize: template-free declarative overlays (`base/` + `overlays/prod/`) built into `kubectl apply -k` — cleaner diffs for in-house apps, no built-in release history.",
+      "back": "• Helm: Kubernetes package manager using Go templates, `values.yaml`, charts, and versioned releases (`helm rollback <release> <revision>`) — great for third-party software and parameterized apps.\n• Kustomize: template-free declarative overlays (`base/` + `overlays/prod/`) built into `kubectl apply -k` — cleaner diffs for in-house apps, no built-in release history.",
       "tags": ["helm", "kustomize", "packaging"]
     },
     {
@@ -887,7 +887,7 @@
       "domain": "cloud",
       "difficulty": "core",
       "front": "Summarize the main compute options across AWS, Azure, and GCP.",
-      "back": "• VMs: EC2 / Azure VMs / Compute Engine.\n• Managed K8s: EKS / AKS / GKE.\n• Serverless Containers: Fargate / Container Apps (ACI) / Cloud Run.\n• FaaS: Lambda / Azure Functions / Cloud Run functions.\nChoose VMs for legacy/full OS control, containers for microservices portability, and FaaS for short event-driven bursts.",
+      "back": "• VMs: EC2 / Azure VMs / Compute Engine.\n• Managed K8s: EKS / AKS / GKE.\n• Serverless Containers: Fargate / Container Apps / ACI / Cloud Run.\n• FaaS: Lambda / Azure Functions / Cloud Run functions.\nChoose VMs for legacy/full OS control, containers for microservices portability, and FaaS for short event-driven bursts.",
       "tags": ["compute", "aws", "azure", "gcp"]
     },
     {
@@ -1094,7 +1094,7 @@
       "domain": "cloud",
       "difficulty": "intermediate",
       "front": "What are the major managed AI/ML & GenAI platforms on AWS, Azure, and GCP?",
-      "back": "• End-to-end ML Platforms: Amazon SageMaker AI / Azure Machine Learning / Vertex AI.\n• Foundation Models / GenAI Hubs: Amazon Bedrock / Azure OpenAI Service (AI Foundry) / Vertex AI (Gemini & Model Garden).\nPre-trained APIs handle vision, speech, and NLP without training custom models from scratch.",
+      "back": "• End-to-end ML Platforms: Amazon SageMaker AI / Azure Machine Learning / Vertex AI.\n• Foundation Models / GenAI Hubs: Amazon Bedrock / Azure OpenAI in Microsoft Foundry / Vertex AI (Gemini & Model Garden).\nPre-trained APIs handle vision, speech, and NLP without training custom models from scratch.",
       "tags": ["ai", "ml", "aws", "azure", "gcp"]
     },
     {
@@ -1121,7 +1121,7 @@
       "domain": "cloud",
       "difficulty": "intermediate",
       "front": "Where does OWASP fit in cloud application security?",
-      "back": "OWASP publishes open security standards — notably the **OWASP Top 10** (e.g., Broken Access Control, Injection, Cryptographic Failures, SSRF, Vulnerable Components) and API Security Top 10. Teams use it to guide secure coding, SAST/DAST scanning, WAF rules, and threat modeling.",
+      "back": "OWASP publishes open security standards — notably the **OWASP Top 10** (2025 list, e.g., Broken Access Control (now includes SSRF), Security Misconfiguration, Software Supply Chain Failures, Injection) and API Security Top 10. Teams use it to guide secure coding, SAST/DAST scanning, WAF rules, and threat modeling.",
       "tags": ["security", "owasp"]
     },
     {
@@ -1223,7 +1223,7 @@
       "domain": "terraform",
       "difficulty": "intermediate",
       "front": "What are Terraform Provisioners, and why are they a last resort?",
-      "back": "Provisioners (`local-exec`, `remote-exec`, `file`) run scripts on a created resource or local runner. HashiCorp marks them a **last resort** because they aren't declarative, break idempotency, require SSH/network access, and fail silently when partially executed. Prefer cloud-init/`user_data`, Packer golden images, or Ansible instead.",
+      "back": "Provisioners (`local-exec`, `remote-exec`, `file`) run scripts on a created resource or local runner. HashiCorp marks them a **last resort** because they aren't declarative, break idempotency, require SSH/network access, and a failed create-time provisioner taints the resource and forces a recreate. Prefer cloud-init/`user_data`, Packer golden images, or Ansible instead.",
       "tags": ["provisioners", "best-practices"]
     },
     {
@@ -1250,7 +1250,7 @@
       "domain": "terraform",
       "difficulty": "core",
       "front": "Why use a Remote Backend with State Locking?",
-      "back": "Local state files cannot be safely shared across teams or CI runners and risk loss/leakage in Git. Remote backends (S3 + native lockfile/DynamoDB, Azure Blob Storage lease lock, GCS object lock, HCP Terraform) centralize encrypted, versioned state while **locking** prevents two concurrent `apply` runs from corrupting it.",
+      "back": "Local state files cannot be safely shared across teams or CI runners and risk loss/leakage in Git. Remote backends (S3 with `use_lockfile = true` (DynamoDB locking deprecated), Azure Blob Storage lease lock, GCS object lock, HCP Terraform) centralize encrypted, versioned state while **locking** prevents two concurrent `apply` runs from corrupting it.",
       "tags": ["state", "remote-backend", "locking"]
     },
     {

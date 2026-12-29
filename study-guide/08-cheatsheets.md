@@ -49,7 +49,7 @@ Side-by-side managed service mapping across AWS, Azure, and Google Cloud for mid
 | Object Storage | Amazon S3 | Azure Blob Storage | Cloud Storage (GCS) |
 | Archive / Cold Tier | S3 Glacier / Deep Archive | Blob Archive Tier | Archive Storage Class |
 | Hybrid Cloud Storage | AWS Storage Gateway | Azure File Sync / Azure Data Box | Cloud Storage + Storage Transfer Service / Cloud Storage FUSE (transfer/mount) |
-| Data Migration Appliance | AWS Snowball Edge / AWS DataSync | Azure Data Box | Transfer Appliance |
+| Data Migration Appliance | AWS DataSync / AWS Data Transfer Terminal | Azure Data Box | Transfer Appliance |
 | Content Delivery Network (CDN) | Amazon CloudFront | Azure Front Door (Standard/Premium) | Cloud CDN |
 
 ### Databases & Analytics (OLTP / OLAP / NoSQL / Warehouse / Lake)
@@ -57,11 +57,11 @@ Side-by-side managed service mapping across AWS, Azure, and Google Cloud for mid
 | Capability | AWS | Azure | GCP |
 | --- | --- | --- | --- |
 | Managed Relational DB (OLTP) | Amazon RDS / Aurora | Azure SQL Database / Flexible Server | Cloud SQL / AlloyDB |
-| Globally Distributed SQL | Aurora Global Database / Aurora DSQL | Azure Cosmos DB (PostgreSQL) | Cloud Spanner |
-| NoSQL Document / Key-Value | Amazon DynamoDB | Azure Cosmos DB | Firestore / Cloud Bigtable (wide-column) |
-| In-Memory Cache | Amazon ElastiCache (Redis/Valkey) | Azure Cache for Redis | Memorystore |
+| Globally Distributed SQL | Aurora Global Database / Aurora DSQL | Azure Database for PostgreSQL elastic clusters | Spanner |
+| NoSQL Document / Key-Value | Amazon DynamoDB | Azure Cosmos DB | Firestore / Bigtable (wide-column) |
+| In-Memory Cache | Amazon ElastiCache (Redis/Valkey) | Azure Managed Redis | Memorystore |
 | Data Warehouse (OLAP) | Amazon Redshift | Azure Synapse Analytics / Microsoft Fabric | BigQuery |
-| Data Lake Storage | Amazon S3 + Lake Formation | Azure Data Lake Storage Gen2 (ADLS) | Cloud Storage + Dataplex |
+| Data Lake Storage | Amazon S3 + Lake Formation | Azure Data Lake Storage Gen2 (ADLS) | Cloud Storage + Dataplex Universal Catalog |
 | Big Data / Spark Processing | Amazon EMR / AWS Glue | Azure HDInsight / Databricks | Dataproc / Dataflow |
 | Managed Graph DB | Amazon Neptune | Azure Cosmos DB (Gremlin) | Spanner Graph |
 
@@ -73,7 +73,7 @@ Side-by-side managed service mapping across AWS, Azure, and Google Cloud for mid
 | Pub/Sub Messaging (Push) | Amazon SNS | Azure Service Bus Topics / Event Grid | Cloud Pub/Sub (push subscriptions) |
 | Real-Time Data Streaming | Amazon Kinesis / MSK (Kafka) | Azure Event Hubs | Pub/Sub + Dataflow / Managed Kafka |
 | Event Bus / Routing | Amazon EventBridge | Azure Event Grid | Eventarc |
-| Workflow Orchestration | AWS Step Functions | Azure Logic Apps / Durable Functions | Cloud Workflows / Cloud Composer (Airflow) |
+| Workflow Orchestration | AWS Step Functions | Azure Logic Apps / Durable Functions | Workflows / Cloud Composer (Airflow) |
 
 ### Networking & DNS
 
@@ -98,7 +98,7 @@ Side-by-side managed service mapping across AWS, Azure, and Google Cloud for mid
 | Identity & Access Management | AWS IAM | Microsoft Entra ID + Azure RBAC | Cloud IAM |
 | Key Management (KMS) | AWS KMS | Azure Key Vault (Keys) | Cloud KMS |
 | Secrets Management | AWS Secrets Manager / SSM Parameter Store | Azure Key Vault (Secrets) | Secret Manager |
-| Hardware Security Module | AWS CloudHSM | Azure Dedicated HSM / Managed HSM | Cloud HSM |
+| Hardware Security Module | AWS CloudHSM | Azure Managed HSM / Azure Cloud HSM | Cloud HSM |
 | DDoS Protection | AWS Shield (Standard / Advanced) | Azure DDoS Protection | Cloud Armor (Adaptive Protection) |
 | Threat Detection / Posture | GuardDuty / Security Hub | Microsoft Defender for Cloud | Security Command Center (SCC) |
 | Vulnerability / Image Scanning | Amazon Inspector / ECR Scanning | Defender for Containers | Artifact Analysis (Container Analysis) |
@@ -120,18 +120,18 @@ Side-by-side managed service mapping across AWS, Azure, and Google Cloud for mid
 | Capability | AWS | Azure | GCP |
 | --- | --- | --- | --- |
 | Logs & Metrics | Amazon CloudWatch | Azure Monitor / Log Analytics | Cloud Logging / Cloud Monitoring |
-| Distributed Tracing | AWS X-Ray / CloudWatch App Signals | Application Insights | Cloud Trace |
+| Distributed Tracing | AWS X-Ray / CloudWatch Application Signals | Application Insights | Cloud Trace |
 | Audit Logs | AWS CloudTrail | Azure Activity Log | Cloud Audit Logs |
 | CI/CD Pipelines | CodePipeline / CodeBuild / CodeDeploy | Azure Pipelines / GitHub Actions | Cloud Build / Cloud Deploy |
 | Native IaC | AWS CloudFormation / CDK | Azure Bicep / ARM Templates | Infrastructure Manager / Config Connector |
-| Managed Prometheus / Grafana | AMP / AMG | Azure Monitor managed Prometheus / Grafana | Managed Service for Prometheus |
+| Managed Prometheus / Grafana | Amazon Managed Service for Prometheus / Amazon Managed Grafana | Azure Monitor managed Prometheus / Grafana | Managed Service for Prometheus |
 
 ### AI / ML / GenAI
 
 | Capability | AWS | Azure | GCP |
 | --- | --- | --- | --- |
 | End-to-End ML Platform | Amazon SageMaker AI | Azure Machine Learning | Vertex AI |
-| Foundation Models / GenAI Hub | Amazon Bedrock | Azure OpenAI Service / AI Foundry | Vertex AI (Gemini / Model Garden) |
+| Foundation Models / GenAI Hub | Amazon Bedrock | Azure OpenAI in Microsoft Foundry | Vertex AI (Gemini / Model Garden) |
 | Speech / Vision / Language APIs | Transcribe / Rekognition / Comprehend | Azure AI Speech / Vision / Language | Speech-to-Text / Vision AI / Natural Language |
 | Enterprise AI Coding Assistant | Amazon Q Developer | GitHub Copilot | Gemini Code Assist |
 | Vector Search | OpenSearch Serverless / Aurora pgvector / S3 Vectors | Azure AI Search | Vertex AI Vector Search |
@@ -218,7 +218,7 @@ docker push 123456789012.dkr.ecr.us-east-1.amazonaws.com/api:1.4.0
 - Run as non-root (USER) and use read-only root filesystems (--read-only) with tmpfs for writable paths.
 - Drop all Linux capabilities by default and add back only what is required (--cap-drop=ALL --cap-add=NET_BIND_SERVICE).
 - Prefer minimal base images (Alpine, Distroless, Scratch) to eliminate shells, package managers, and unused CVEs.
-- Enable Docker Content Trust (DOCKER_CONTENT_TRUST=1) or cosign to verify image signatures before deployment.
+- Sign and verify image signatures before deployment with Sigstore Cosign or Notation (AWS Signer on AWS); Docker Content Trust (DOCKER_CONTENT_TRUST=1) is retired.
 - Never bake credentials into ENV/ARG layers; inject secrets at runtime via orchestrator secrets or mount files.
 - Scan images in CI on every build and fail pipelines on unpatched HIGH/CRITICAL CVEs.
 
@@ -278,7 +278,7 @@ networks:
 | --- | --- |
 | Container exits immediately (Exited 0/1) | Check `docker logs <c>` and `docker inspect <c> --format='{{.State.ExitCode}}'` — PID 1 exited |
 | Exit code 137 (SIGKILL / OOM) | Check `docker inspect <c> --format='{{.State.OOMKilled}}'` and `docker events`; raise `--memory` or fix leak |
-| Exit code 125 / 126 / 127 | 125=docker daemon flag error, 126=permission/not executable, 127=command not found in PATH |
+| Exit code 125 / 126 / 127 | 125=the docker run command itself failed (bad flag or daemon error), 126=permission/not executable, 127=command not found in PATH |
 | Port already allocated | Verify host listener (`ss -tulpn` / `netstat`) or change `-p <host>:<container>` mapping |
 | Cannot resolve container name | Containers are on default bridge or different networks; move both to a user-defined bridge |
 | Permission denied on bind mount | UID/GID mismatch between host directory and non-root container user |
@@ -326,10 +326,10 @@ kubectl top nodes && kubectl top pods -n prod
 | --- | --- | --- |
 | ClusterIP (default) | Internal cluster L4 | Virtual IP + DNS: `<svc>.<ns>.svc.cluster.local` |
 | NodePort | Node IP:30000–32767 | Opens static port on every node; basic external access |
-| LoadBalancer | Cloud external L4/L7 LB | Provisions one cloud LB per Service (costly at scale) |
+| LoadBalancer | Cloud external L4 LB | Provisions one cloud LB per Service (costly at scale) |
 | ExternalName | DNS CNAME alias | Maps Service name to an external FQDN without proxying |
 | Headless (clusterIP: None) | Direct pod DNS records | Returns individual pod IPs; used by StatefulSets |
-| Ingress | Cluster HTTP/HTTPS L7 routing | Needs Ingress Controller (NGINX, ALB, Traefik); limited RBAC |
+| Ingress | Cluster HTTP/HTTPS L7 routing | Needs Ingress Controller (e.g. AWS Load Balancer Controller or Traefik; community ingress-nginx retired Mar 2026, new work → Gateway API); limited RBAC |
 | Gateway API | Modern role-oriented L4/L7 routing | Separates GatewayClass (infra), Gateway (ops), HTTPRoute (dev); native header/weight splits |
 
 ### Storage, ConfigMaps & Secrets
@@ -412,7 +412,7 @@ Core Terraform CLI workflow, state & remote backend operations, HCL patterns, wo
 | terraform apply tfplan | Execute the reviewed plan deterministically without re-prompting |
 | terraform destroy | Tear down all managed resources tracked in current state |
 | terraform output / console | Print outputs or interactively evaluate HCL expressions |
-| terraform import <addr> <id> | Bring an existing unmanaged resource under Terraform state control |
+| terraform import <addr> <id> | Bring an existing unmanaged resource under Terraform state control (prefer an `import {}` block, Terraform 1.5+) |
 | terraform taint / -replace=<addr> | Prefer `apply -replace=<addr>` (modern replacement for deprecated taint) |
 
 ### State & Remote Backend Operations
@@ -616,20 +616,20 @@ CI/CD evolution & deployment strategies, IaC comparison, observability pillars, 
 | Metric / Tier | Definition / Allowed Downtime |
 | --- | --- |
 | SLI (Indicator) | Measured metric of user experience (e.g., % HTTP 2xx responses < 300 ms) |
-| SLO (Objective) | Internal reliability target for an SLI (e.g., 99.9% over 30 days → 43.8m error budget) |
+| SLO (Objective) | Internal reliability target for an SLI (e.g., 99.9% over 30 days → 43.2m error budget) |
 | SLA (Agreement) | External contract with customers (usually looser than SLO; carries financial credits) |
 | RTO (Recovery Time Objective) | Maximum acceptable downtime after a disaster before service must be restored |
 | RPO (Recovery Point Objective) | Maximum acceptable data loss measured in time (drives backup/replication frequency) |
-| 99% (Two Nines) | 3.65 days / year  \|  7.2 hours / month |
-| 99.9% (Three Nines) | 8.76 hours / year  \|  43.8 minutes / month |
-| 99.95% | 4.38 hours / year  \|  21.9 minutes / month |
-| 99.99% (Four Nines) | 52.6 minutes / year  \|  4.38 minutes / month |
-| 99.999% (Five Nines) | 5.26 minutes / year  \|  26.3 seconds / month |
+| 99% (Two Nines) | 3.65 days / year  \|  7.2 hours per 30 days |
+| 99.9% (Three Nines) | 8.76 hours / year  \|  43.2 minutes per 30 days |
+| 99.95% | 4.38 hours / year  \|  21.6 minutes per 30 days |
+| 99.99% (Four Nines) | 52.6 minutes / year  \|  4.32 minutes per 30 days |
+| 99.999% (Five Nines) | 5.26 minutes / year  \|  25.9 seconds per 30 days |
 
 ### Container & Cloud Security Checklist (Shift-Left)
 
 - Code & Commit: pre-commit secret scanning (gitleaks), branch protection, PR reviews, signed commits.
 - CI Build: SAST (Semgrep/SonarQube), dependency SCA (Snyk/Dependabot), IaC scanning (Checkov/Trivy config), SBOM generation.
-- Container Registry: minimal distroless/Alpine images, Trivy image CVE scan gate, signed images (cosign/DCT).
+- Container Registry: minimal distroless/Alpine images, Trivy image CVE scan gate, sign and verify with Sigstore Cosign or Notation (AWS Signer on AWS).
 - Deploy & Runtime: least-privilege IAM/RBAC, non-root + dropped capabilities, NetworkPolicies, PSA Restricted, WAF + DDoS protection.
 - Data & Audit: KMS-managed encryption at rest, TLS 1.3 in transit, immutable audit logs (CloudTrail / Activity Log / Cloud Audit Logs).
