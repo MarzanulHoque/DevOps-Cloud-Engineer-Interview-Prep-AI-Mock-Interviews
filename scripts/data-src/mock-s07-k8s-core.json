@@ -34,7 +34,7 @@
       "Uses concrete mechanisms (readiness/liveness probes, ReplicaSets, ClusterIP, HorizontalPodAutoscaler) rather than vague claims."
     ],
     "modelAnswer": {
-      "summary": "Kubernetes provides a declarative container orchestration platform built around continuous reconciliation: it schedules workloads across a pool of machines, self-heals failed containers and nodes, handles service discovery and traffic routing, automates zero-downtime rollouts and scaling, and manages configuration and storage lifecycles. It is not a PaaS or CI/CD suite, so teams still pair it with build pipelines, observability tooling, and ingress/security add-ons.",
+      "summary": "Kubernetes keeps your apps in the state you declared—scheduling, healing, routing, rolling out, and scaling them—but it isn't a full platform, so you still add CI/CD, observability, and security tools.",
       "keyPoints": [
         "Automated bin-packing & scheduling: places Pods based on CPU/memory requests, node capacity, affinity rules, and taints/tolerations.",
         "Self-healing via control loops: restarts failing containers, replaces unhealthy Pods via liveness probes, reschedules Pods off dead nodes, and removes unready Pods from Service endpoints.",
@@ -42,7 +42,7 @@
         "Elasticity & declarative ops: HPA/VPA and Cluster Autoscaler react to demand, while ConfigMaps, Secrets, and PVCs decouple config and storage from container images.",
         "Clear boundaries: Kubernetes does not build source code, run CI/CD, store long-term logs/metrics, or magically eliminate distributed-systems complexity."
       ],
-      "sampleResponse": "I frame Kubernetes around five practical pillars. First is automated scheduling: instead of picking VMs manually, we declare CPU and memory requests and the scheduler places Pods across nodes with room to spare. Second is self-healing—Kubernetes continuously compares actual state against desired state, so crashed containers restart, unready Pods stop receiving traffic, and Pods on a failed node get recreated elsewhere. Third is service discovery and load balancing, giving ephemeral Pods stable DNS names and virtual IPs. Fourth is lifecycle automation: rolling updates, health-gated rollouts, instant rollbacks, and horizontal/vertical autoscaling. Fifth is configuration and storage abstraction through ConfigMaps, Secrets, and PersistentVolumeClaims.\n\nThe biggest mental shift from shell scripts or Ansible is that Kubernetes isn't a one-time runner—it's a set of continuous reconciliation loops watching etcd. At the same time, it's important to be honest about what it doesn't do: it doesn't build images, run CI/CD, or give you centralized logging, tracing, or managed database backups out of the box. For 18 growing microservices with independent deploy cadences, those pillars pay off quickly; for 3 tiny internal APIs, a managed container platform like ECS on Fargate or Amazon ECS Express Mode is usually far less overhead."
+      "sampleResponse": "I frame Kubernetes around five practical pillars. First is automated scheduling: instead of picking VMs manually, we declare CPU and memory requests and the scheduler places Pods across nodes with room to spare. Second is self-healing—Kubernetes continuously compares actual state against desired state, so crashed containers restart, unready Pods stop receiving traffic, and Pods on a failed node get recreated elsewhere. Third is service discovery and load balancing, giving ephemeral Pods stable DNS names and virtual IPs. Fourth is lifecycle automation: rolling updates, health-gated rollouts, instant rollbacks, and horizontal/vertical autoscaling. Fifth is configuration and storage abstraction through ConfigMaps, Secrets, and PersistentVolumeClaims.\n\nThe biggest mental shift from shell scripts or Ansible is that Kubernetes isn't a one-time runner—it's a set of continuous reconciliation loops watching the API server. At the same time, it's important to be honest about what it doesn't do: it doesn't build images, run CI/CD, or give you centralized logging, tracing, or managed database backups out of the box. For 18 growing microservices with independent deploy cadences, those pillars pay off quickly; for 3 tiny internal APIs, a managed container platform like ECS on Fargate or Amazon ECS Express Mode is usually far less overhead."
     }
   },
   {
@@ -80,7 +80,7 @@
       "Explains valid reasons to self-manage Kubernetes (on-prem, air-gapped, custom control-plane requirements)."
     ],
     "modelAnswer": {
-      "summary": "Cloud-managed Kubernetes—AWS EKS, Azure AKS, and Google GKE—offloads control-plane operations (API server, etcd, scheduler, controller manager, HA replication, and patches) while leaving workload configuration, RBAC, add-ons, networking policies, and capacity/security hygiene with your team. The three platforms are largely compatible at the Kubernetes API layer, differing mainly in control-plane pricing, IAM/networking integrations, and managed/serverless node modes.",
+      "summary": "Managed Kubernetes like Amazon EKS runs the control plane for you while your team still owns nodes, add-ons, security, and cost, and Azure AKS and Google GKE work the same way with different integrations.",
       "keyPoints": [
         "Shared responsibility: cloud provider runs HA etcd, API server, backups, and control-plane patching; customer owns Pod specs, RBAC, NetworkPolicies, secrets hygiene, CNI/ingress add-ons, and upgrade scheduling.",
         "AWS EKS: hourly control-plane fee per cluster (plus extended support fees on older versions), deep VPC/IAM integration (IRSA / EKS Pod Identity), Managed Node Groups, Karpenter, and EKS Fargate or EKS Auto Mode.",
@@ -88,7 +88,7 @@
         "Google GKE: industry-standard reference experience with release channels and one free zonal/Autopilot cluster credit, plus GKE Autopilot where Google manages node provisioning, scaling, and hardening end-to-end.",
         "Portability reality: YAML workloads and Helm charts stay portable, but IAM, load balancer annotations, CSI storage classes, CNI plugins, and DNS/cert automation stay cloud-specific."
       ],
-      "sampleResponse": "With EKS, AKS, and GKE, the cloud provider takes over the hardest part of running Kubernetes—operating a highly available control plane including etcd, API servers, schedulers, backups, and security patches. What stays firmly on our plate is everything from the node edge inward: RBAC, Pod security, NetworkPolicies, ingress controllers, secrets management, upgrade testing, observability, and cost governance—unless we opt into a more opinionated serverless mode.\n\nAt a glance, AWS EKS charges a flat hourly fee per control plane and pairs naturally with EKS Pod Identity, Managed Node Groups, Karpenter, Fargate, or Auto Mode. Azure AKS offers a free tier without an uptime SLA for dev alongside paid SLA tiers for production, and shines if your organization already runs Microsoft Entra ID and Azure Virtual Networks. Google GKE still has the smoothest native Kubernetes ergonomics with release channels and GKE Autopilot, which manages the nodes themselves and bills purely by Pod resource requests. I'd only choose self-managed Kubernetes with kubeadm, Talos, or RKE2 for on-prem, air-gapped, or edge environments where managed cloud APIs aren't available."
+      "sampleResponse": "With managed Kubernetes like Amazon EKS, the cloud provider runs the hardest part: the control plane. That means the API server, etcd, the scheduler, backups, high availability, and security patches. What stays with us is everything from the nodes inward. That includes RBAC, Pod security, NetworkPolicies, ingress, secrets, upgrade testing, observability, and cost.\n\nOn EKS, you pay a flat hourly fee per cluster, plus extra for extended support on older versions. It plugs straight into AWS. EKS Pod Identity gives Pods IAM roles. Managed node groups or Karpenter run the nodes. And Fargate or EKS Auto Mode can take node management off your plate entirely. The ongoing work is still real: node and add-on upgrades about three times a year, the VPC CNI, the load balancer controller, storage drivers, and NAT gateway egress costs.\n\nThe other big clouds look the same at the Kubernetes API level. Azure AKS has a free tier with no uptime SLA, and fits best if you already use Microsoft Entra ID. Google GKE offers release channels and Autopilot, which manages the nodes for you.\n\nI'd only self-manage Kubernetes, with kubeadm, Talos, or RKE2, for on-prem, air-gapped, or edge sites where managed services aren't available, or when we need custom control-plane settings."
     }
   },
   {
@@ -126,7 +126,7 @@
       "Correctly distinguishes control-plane outage impact (no new scheduling/reconciliation) from data-plane survival (existing Pods continue running)."
     ],
     "modelAnswer": {
-      "summary": "Kubernetes separates a cluster into the control plane (brain) and worker nodes (compute). Only `kube-apiserver` talks to `etcd`, while the scheduler, controller manager, cloud controller manager, and every node's `kubelet` and `kube-proxy` coordinate asynchronously by watching API resources.",
+      "summary": "A cluster has a control plane (API server, etcd, scheduler, and controllers) and worker nodes (kubelet, container runtime, CNI, and kube-proxy), and every component works by watching the API server, which is the only thing that talks to etcd.",
       "keyPoints": [
         "Control plane: `kube-apiserver` (REST gateway, authN/authZ, admission, validation), `etcd` (consistent Raft key-value store), `kube-scheduler` (assigns unscheduled Pods to nodes), `kube-controller-manager` (runs reconciliation loops), `cloud-controller-manager` (LB, route, node cloud APIs).",
         "Worker node: `kubelet` (watches Pods bound to its node, reports status, runs probes), container runtime like `containerd`/`CRI-O` (pulls images and manages sandboxes via CRI), `kube-proxy` (maintains Service rules in iptables or nftables—nftables GA in 1.33, IPVS deprecated since 1.35—or eBPF via Cilium).",
@@ -171,7 +171,7 @@
       "Explains why bare Pods are unsuitable for production and names appropriate alternative controllers."
     ],
     "modelAnswer": {
-      "summary": "A Pod is the smallest schedulable execution unit, a ReplicaSet ensures a desired count of identical Pods stay running, and a Deployment manages ReplicaSet revisions to support declarative rolling updates, rollbacks, and scaling. You almost never create bare Pods or ReplicaSets directly for stateless services—you declare a Deployment and let it orchestrate the layers beneath it.",
+      "summary": "A Pod runs your containers, a ReplicaSet keeps the right number of Pods running, and a Deployment manages ReplicaSets for rolling updates and rollbacks—so you declare Deployments, not bare Pods.",
       "keyPoints": [
         "Pod: ephemeral wrapper around one or more tightly coupled containers sharing network namespace (`localhost`), IP address, and volumes.",
         "ReplicaSet: watches Pods matching its selector and creates/deletes Pods to keep `status.replicas` equal to `spec.replicas`. It does *not* handle rolling image upgrades cleanly by itself.",
@@ -216,7 +216,7 @@
       "Distinguishes readinessProbe (traffic gating via EndpointSlice) from livenessProbe (container restart)."
     ],
     "modelAnswer": {
-      "summary": "A production microservice in Kubernetes is rarely just a Pod. It lives inside a Namespace and stitches together traffic objects (Ingress/Gateway, TLS Secret, Service, EndpointSlice), workload & lifecycle objects (Deployment, ReplicaSet, Pod, HPA, PDB), config/identity objects (ConfigMap, Secret, ServiceAccount, RBAC), and guardrails (NetworkPolicy, probes, resource requests/limits)—all linked dynamically through labels and selectors.",
+      "summary": "A production microservice is a set of linked objects inside a Namespace—Ingress or Gateway, Service, Deployment, Pods, config, identity, and guardrails like HPA, PDB, and NetworkPolicy—all tied together by labels.",
       "keyPoints": [
         "Traffic path: Client HTTPS -> Cloud LB -> Ingress or Gateway/HTTPRoute (terminating TLS from a Secret) -> Service (ClusterIP) -> EndpointSlice (tracking ready Pod IPs) -> Pod port -> container. On EKS, the usual front door is an ALB via the AWS Load Balancer Controller with the certificate in ACM.",
         "Workload chain: Deployment manages ReplicaSets which create Pods carrying matching labels (e.g., `app: orders-api`).",
@@ -260,7 +260,7 @@
       "Mentions graceful termination / readiness propagation race conditions or Headless Service use cases."
     ],
     "modelAnswer": {
-      "summary": "Pods are ephemeral and frequently replaced with new IP addresses, and Deployments run multiple replicas that need load balancing and health gating. A Kubernetes Service provides a stable DNS name and virtual IP (`ClusterIP`) backed by dynamically updated EndpointSlices, decoupling clients from churn in backend Pods.",
+      "summary": "Pods come and go with new IPs, so a Service gives clients one stable DNS name and virtual IP that always routes to the ready Pods.",
       "keyPoints": [
         "Pod IPs change on every reschedule, crash-replace, or rollout, and pointing at one IP bypasses horizontal replicas and readiness filtering.",
         "A Service uses a label selector to track matching Pods; Kubernetes maintains EndpointSlice objects listing every matching Pod IP (plus ports) with ready/serving/terminating conditions; kube-proxy only routes to the ready ones.",
@@ -306,7 +306,7 @@
       "Addresses source IP preservation / hop trade-off (`externalTrafficPolicy: Local`) or ExternalName DNS-only behavior."
     ],
     "modelAnswer": {
-      "summary": "Kubernetes has four standard Service types—`ClusterIP` (internal default), `NodePort` (opens 30000–32767 on every node), `LoadBalancer` (provisions a cloud L4 load balancer), and `ExternalName` (returns a DNS CNAME)—plus the special Headless Service (`clusterIP: None`) for direct Pod DNS discovery. Most internal microservices should stay `ClusterIP`, fronted by a single Ingress or Gateway backed by one `LoadBalancer` for HTTP traffic.",
+      "summary": "Use `ClusterIP` for internal services, one shared Ingress or Gateway behind a single `LoadBalancer` for HTTP, `ExternalName` for external DNS aliases, and Headless Services for StatefulSets—and avoid `NodePort` for public traffic.",
       "keyPoints": [
         "`ClusterIP` (default): stable internal-only virtual IP reachable strictly within the cluster.",
         "`NodePort`: allocates a port in 30000–32767 on every worker node and forwards to the ClusterIP; rarely used directly for public production apps due to node exposure and port constraints.",
