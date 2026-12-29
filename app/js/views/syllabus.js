@@ -627,6 +627,8 @@ export function render(container, ctx) {
   const expandedAnswers = new Set();
   const expandedReels = new Set();
   const expandedLabs = new Set();
+  // item id -> function that hides that row's Answer / Reel / Lab panels (rebuilt every render).
+  const itemPanelClosers = new Map();
   let showAllAnswers = false;
   if (deepItemId) {
     expandedDescs.add(deepItemId);
@@ -898,6 +900,7 @@ export function render(container, ctx) {
     clear(listHost);
     reelUIRefs.clear();
     reelRowButtons.clear();
+    itemPanelClosers.clear();
     renderedSectionsState = [];
     renderedItemsMap = new Map();
 
@@ -1073,9 +1076,16 @@ export function render(container, ctx) {
             let reelToggle = null;
             let answerToggle = null;
 
+            // Opening a panel on this row hides the panels on every other row ("Show All Answers" keeps them all open).
+            const closeOtherRows = () => {
+              if (showAllAnswers) return;
+              for (const [id, close] of itemPanelClosers) if (id !== item.id) close();
+            };
+
             const setReelOpen = (open) => {
               if (!hasReel) return;
               if (open) {
+                closeOtherRows();
                 setAnswerOpen(false);
                 expandedReels.add(item.id);
                 if (!reelNode) {
@@ -1102,6 +1112,7 @@ export function render(container, ctx) {
             const setAnswerOpen = (open) => {
               if (!hasAnswer) return;
               if (open) {
+                closeOtherRows();
                 setReelOpen(false);
                 expandedAnswers.add(item.id);
                 if (!answerNode) {
@@ -1168,6 +1179,7 @@ export function render(container, ctx) {
                     onClick: (e) => {
                       const btn = e.currentTarget;
                       const nextOpen = !expandedLabs.has(item.id);
+                      if (nextOpen) closeOtherRows();
                       if (nextOpen) expandedLabs.add(item.id);
                       else expandedLabs.delete(item.id);
                       if (nextOpen && !labNode) {
@@ -1183,6 +1195,17 @@ export function render(container, ctx) {
                   labOpen ? 'Hide Lab' : 'Hands-On Lab'
                 )
               : null;
+
+            itemPanelClosers.set(item.id, () => {
+              if (expandedAnswers.has(item.id)) setAnswerOpen(false);
+              if (expandedReels.has(item.id)) setReelOpen(false);
+              if (expandedLabs.has(item.id)) {
+                expandedLabs.delete(item.id);
+                if (labNode) labNode.hidden = true;
+                labToggle.setAttribute('aria-expanded', 'false');
+                labToggle.textContent = 'Hands-On Lab';
+              }
+            });
 
             const descNode = hasDesc
               ? el(
