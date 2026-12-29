@@ -36,7 +36,7 @@ Side-by-side managed service mapping across AWS, Azure, and Google Cloud for mid
 | Capability | AWS | Azure | GCP |
 | --- | --- | --- | --- |
 | Functions as a Service (FaaS) | AWS Lambda | Azure Functions | Cloud Run functions (Cloud Functions) |
-| PaaS Web Apps | Elastic Beanstalk / App Runner | Azure App Service | App Engine / Cloud Run |
+| PaaS Web Apps | Elastic Beanstalk / ECS Express Mode | Azure App Service | App Engine / Cloud Run |
 | API Management | Amazon API Gateway | Azure API Management (APIM) | Apigee / API Gateway |
 | Batch Processing | AWS Batch | Azure Batch | Cloud Batch |
 
